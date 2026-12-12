@@ -1,0 +1,39 @@
+# EditorConfig: https://editorconfig.org
+# General formatting rules shared by every IDE and OS.
+# Language-specific formatters / code style (Java, TypeScript) are configured separately later.
+root = true
+
+[*]
+charset = utf-8
+# LF everywhere, so Windows (CRLF) and macOS/Linux (LF) don't create noisy diffs
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+# Default: 4 spaces (Java and anything not listed below)
+indent_size = 4
+
+# ── 2 spaces ─────────────────────────────────────────────
+[*.{yml,yaml,json}]
+indent_size = 2
+
+[*.{ts,tsx,js,jsx,mjs,cjs}]
+indent_size = 2
+
+[*.{css,scss,html}]
+indent_size = 2
+
+[{Dockerfile,Dockerfile.*,*.sh}]
+indent_size = 2
+
+# ── Markdown: keep trailing spaces (two spaces = line break)
+[*.md]
+trim_trailing_whitespace = false
+
+# ── Makefile requires tabs ───────────────────────────────
+[Makefile]
+indent_style = tab
+
+# ── Windows-only scripts must stay CRLF ──────────────────
+[*.{bat,cmd}]
+end_of_line = crlf

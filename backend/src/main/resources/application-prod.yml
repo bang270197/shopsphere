@@ -1,0 +1,5 @@
+# No defaults for secrets: JWT_SECRET and SPRING_DATASOURCE_PASSWORD must be supplied and must not be the
+# CHANGE_ME_LOCAL_ONLY placeholder (enforced by ProductionSecretsGuard).
+logging:
+  level:
+    com.shopsphere: INFO

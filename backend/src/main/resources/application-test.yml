@@ -1,0 +1,4 @@
+# Tests get their datasource from Testcontainers (@ServiceConnection); only non-secret test values here.
+app:
+  jwt:
+    secret: test-only-secret-not-for-real-use-0123456789abcdef
