@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. Components use these utilities (bg-ink, text-lagoon, font-display...)
+ * Design tokens. Components use these utilities (bg-ink, text-lagoon, bg-sale, font-display...)
  * and never raw hex values.
  */
 @theme {
@@ -9,15 +9,40 @@
   --color-ink-soft: #46546e;
   --color-lagoon: #0b7a86;
   --color-lagoon-deep: #085b64;
+  --color-lagoon-soft: #e0f1f3;
   --color-marigold: #f4b63f;
+  --color-marigold-soft: #fff4d6;
   --color-mist: #eef3f7;
   --color-shell: #ffffff;
   --color-line: #d5dee7;
+  /* Discounts and sale badges only. */
+  --color-sale: #d62839;
+  --color-sale-deep: #a81c2b;
+  --color-sale-soft: #fde8ea;
+
+  /* Category tones: a soft tint for placeholder artwork, a deep ink for its pictogram. */
+  --color-sky-soft: #dcecf8;
+  --color-sky-deep: #1f5f8f;
+  --color-indigo-soft: #e4e5f8;
+  --color-indigo-deep: #3b3f9a;
+  --color-teal-soft: #d9f0ef;
+  --color-teal-deep: #0b6b73;
+  --color-amber-soft: #fbeecb;
+  --color-amber-deep: #8a5a00;
+  --color-rose-soft: #fbe1e6;
+  --color-rose-deep: #a3283f;
+  --color-peach-soft: #fde5d6;
+  --color-peach-deep: #9a4a1c;
+  --color-green-soft: #e0f1dc;
+  --color-green-deep: #2f6b2a;
+  --color-slate-soft: #e6e9ee;
+  --color-slate-deep: #3a4660;
 
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-bevietnam), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-slot: 1.75rem;
+  --radius-slot: 1.25rem;
+  --radius-tile: 0.75rem;
 
   --animate-orbit-in: orbit-in 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
@@ -45,13 +70,35 @@ body {
 
 :focus-visible {
   outline: 3px solid var(--color-lagoon);
-  outline-offset: 3px;
+  outline-offset: 2px;
   border-radius: 0.25rem;
+}
+
+/* Horizontal strips scroll without a visible bar on touch; keep it on desktop for orientation. */
+.scroll-strip {
+  scroll-snap-type: x proximity;
+}
+.scroll-strip > * {
+  scroll-snap-align: start;
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
     transition: none !important;
+    scroll-behavior: auto !important;
   }
+}
+
+/* Swipeable strips (product gallery) hide their scrollbar; arrows and thumbnails stay available. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Units held by an active reservation (inventory, 0020): marigold diagonal stripes, so "held" reads the same in every bar. */
+.hold-stripes {
+  background-image: repeating-linear-gradient(135deg, var(--color-marigold) 0 4px, var(--color-marigold-soft) 4px 8px);
 }

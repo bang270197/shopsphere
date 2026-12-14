@@ -7,3 +7,4 @@
 - **Styling:** design tokens over literals; no inline magic numbers where a token exists.
 - **Strings:** no hardcoded user-facing copy if the project is localized — add keys in every supported language.
 - **Tests:** cover view logic and data wiring; report counts. No merge on red.
+- **Component tests:** Vitest has no globals, so `vitest.setup.ts` registers `afterEach(cleanup)`; keep it. Run npm/npx from PowerShell on Windows.

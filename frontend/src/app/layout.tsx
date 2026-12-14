@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { Be_Vietnam_Pro, Bricolage_Grotesque } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ShopChrome } from "@/components/ShopChrome";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   variable: "--font-bricolage",
   display: "swap",
 });
 
-const body = Figtree({
-  subsets: ["latin"],
-  variable: "--font-figtree",
+const body = Be_Vietnam_Pro({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-bevietnam",
   display: "swap",
 });
 
@@ -20,25 +22,23 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "ShopSphere",
-  description: "Browse the ShopSphere catalog, build a cart and check out in one place.",
+  title: { default: "ShopSphere: mua sắm trực tuyến", template: "%s | ShopSphere" },
+  description: "ShopSphere: mua sắm trực tuyến nhiều ngành hàng, giá rõ ràng, giao hàng toàn quốc.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="vi" className={`${display.variable} ${body.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-shell"
         >
-          Skip to content
+          Bỏ qua và đến nội dung chính
         </a>
-        <SiteHeader />
-        <main id="main" className="flex-1">
+        <ShopChrome header={<SiteHeader />} footer={<SiteFooter />}>
           {children}
-        </main>
-        <SiteFooter />
+        </ShopChrome>
       </body>
     </html>
   );

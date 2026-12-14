@@ -11,13 +11,13 @@ function stubFetch(status: number, body: unknown) {
 
 describe("api client", () => {
   it("defaults the base URL", () => {
-    expect(getApiBaseUrl()).toBe("http://localhost:8080/api");
+    expect(getApiBaseUrl()).toBe("http://localhost:8081/api");
   });
 
   it("returns parsed JSON on success", async () => {
     const fn = stubFetch(200, { ok: true });
     await expect(apiFetch<{ ok: boolean }>("/ping")).resolves.toEqual({ ok: true });
-    expect(fn.mock.calls[0][0]).toBe("http://localhost:8080/api/ping");
+    expect(fn.mock.calls[0][0]).toBe("http://localhost:8081/api/ping");
   });
 
   it("throws ApiError carrying {code,message,details}", async () => {
