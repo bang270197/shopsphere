@@ -38,7 +38,7 @@ class ApplicationIntegrationTest {
     void flywayCreatesOneSchemaPerModule() {
         List<String> schemas = jdbc.queryForList(
                 "select schema_name from information_schema.schemata", String.class);
-        assertThat(schemas).contains("identity", "catalog", "cart", "order", "inventory", "payment");
+        assertThat(schemas).contains("identity", "catalog", "cart", "orders", "inventory", "payment");
     }
 
     @Test
