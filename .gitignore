@@ -111,3 +111,6 @@ $RECYCLE.BIN/
 # ── Machine-local AI harness settings ────────────────────
 **/.claude/settings.local.json
 **/.codex/config.local.toml
+
+# QA evidence screenshots (large, kept local)
+management/docs/**/*.png
