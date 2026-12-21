@@ -14,7 +14,7 @@ export function Logo({ className = "" }: { className?: string }) {
         />
         <circle cx="25" cy="9.5" r="3.4" className="fill-marigold" />
       </svg>
-      <span className="font-display text-xl font-bold tracking-tight">ShopSphere</span>
+      <span className="font-display text-xl font-bold tracking-tight max-[359px]:text-lg">ShopSphere</span>
     </span>
   );
 }

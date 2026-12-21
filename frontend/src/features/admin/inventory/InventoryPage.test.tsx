@@ -177,6 +177,15 @@ describe("adjusting", () => {
   });
 });
 
+describe("narrow screens", () => {
+  it("keeps the tab row scrolling inside its own container so the page never scrolls sideways", async () => {
+    await renderAs("admin");
+    const tablist = screen.getByRole("tablist");
+    expect(tablist).toHaveClass("overflow-x-auto");
+    for (const tab of within(tablist).getAllByRole("tab")) expect(tab).toHaveClass("shrink-0", "whitespace-nowrap");
+  });
+});
+
 describe("holds and history", () => {
   it("lists a hold with its order link, quantity, type and a live countdown that drops out when it lapses", async () => {
     const made = await newProduct("AUR-7", 10);

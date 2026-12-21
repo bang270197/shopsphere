@@ -51,7 +51,7 @@ Quy ước: **Bước** là việc bạn làm, **Mong đợi** là điều phả
 | SF-02 | Rê chuột vào mega-menu (desktop) | Hiện danh mục con, bấm vào đi tới `/danh-muc/<slug>` |
 | SF-03 | Thu nhỏ về mobile, mở menu hamburger | Drawer mở, đóng được, bấm danh mục đi đúng trang |
 | SF-04 | Mở một URL không tồn tại, ví dụ `/abc` | Trang not-found tiếng Việt, có đường quay về trang chủ |
-| SF-05 | Bấm các link footer / header như `/ho-tro`, `/ve-chung-toi`, `/khuyen-mai`, `/hang-moi`, `/flash-sale` | Mỗi trang mở được, không 404 chết |
+| SF-05 | Bấm các link footer / header như `/ho-tro/trung-tam-tro-giup`, `/ve-chung-toi`, `/khuyen-mai`, `/hang-moi`, `/flash-sale` | Mỗi trang mở được, không 404 chết. `/hang-moi`, `/khuyen-mai`, `/flash-sale` là trang giữ chỗ: hiện tiêu đề, dòng "Trang đang được xây dựng" và nút "Về trang chủ" (chưa có nội dung thật, không phải lỗi) |
 
 ### B. Danh sách, danh mục, tìm kiếm
 
@@ -126,7 +126,7 @@ Chuẩn bị: đăng nhập `minhanh@example.vn`, có sản phẩm trong giỏ.
 | SF-71 | Thêm/sửa/xóa/đặt mặc định địa chỉ ngay trong màn thanh toán | Hoạt động, dùng chung sổ địa chỉ với trang tài khoản |
 | SF-72 | Kiểm tra có ô nào cho sửa giá hoặc tổng tiền không | **Không có**. Giá và tổng do hệ thống tính |
 | SF-73 | Đặt hàng bằng COD | Chuyển sang `/don-hang/<mã>`, banner "Đặt hàng thành công" kèm "Bạn sẽ thanh toán khi nhận hàng". Giỏ được dọn |
-| SF-74 | Đặt hàng bằng thanh toán trực tuyến mô phỏng | Chuyển sang cổng thanh toán mô phỏng `/thanh-toan/cong-thanh-toan/<mã>`. Có thể chọn thành công / thất bại |
+| SF-74 | Đặt hàng bằng thanh toán trực tuyến mô phỏng | Chuyển sang `/don-hang/<mã>` (không vào thẳng cổng): hiện "Đang kiểm tra tồn kho", sau đó banner "Đơn hàng đang chờ thanh toán" kèm đồng hồ giữ hàng và nút "Thanh toán ngay". Bấm "Thanh toán ngay" mới mở cổng mô phỏng `/thanh-toan/cong-thanh-toan/<mã>`, tại đó chọn thành công / thất bại |
 | SF-75 | Cổng thanh toán: chọn thất bại | Quay lại đơn với banner "Thanh toán không thành công", có đồng hồ đếm ngược giữ hàng, nút "Thanh toán lại" và "Hủy đơn hàng" |
 | SF-76 | Cổng thanh toán: chọn thành công | Đơn chuyển sang đã xác nhận, banner "Thanh toán thành công — cảm ơn bạn" |
 | SF-77 | Đặt hàng khi một sản phẩm hết tồn kho thực tế | Đơn bị từ chối, banner "Không thể đặt hàng do không đủ tồn kho", bảng yêu cầu/hiện có từng dòng. **Giỏ hàng không bị xóa** (lỗi đã được sửa) |
@@ -138,7 +138,7 @@ Chuẩn bị: đăng nhập `minhanh@example.vn`, có sản phẩm trong giỏ.
 | ID | Bước | Mong đợi |
 |---|---|---|
 | SF-80 | `/don-hang` khi chưa đăng nhập | Chuyển sang `/dang-nhap?next=/don-hang` |
-| SF-81 | `/don-hang` khi đã đăng nhập | Khoảng 14 đơn mẫu, mới nhất trước. Mỗi đơn: mã, ngày, ảnh sản phẩm đầu, "và N sản phẩm khác", tổng tiền, phương thức, **hai huy hiệu riêng** (trạng thái đơn và trạng thái thanh toán), nút "Xem chi tiết" |
+| SF-81 | `/don-hang` khi đã đăng nhập | 15 đơn mẫu (trải đủ mọi trạng thái đơn và thanh toán), mới nhất trước. Mỗi đơn: mã, ngày, ảnh sản phẩm đầu, "và N sản phẩm khác", tổng tiền, phương thức, **hai huy hiệu riêng** (trạng thái đơn và trạng thái thanh toán), nút "Xem chi tiết" |
 | SF-82 | Xem các tab (Tất cả, Chờ thanh toán, Đã xác nhận, Đang xử lý, Đang giao hàng, Đã hoàn thành, Đã hủy) | Mỗi tab có số đếm. Tab chỉ lọc đúng một trạng thái. Đơn "Đang kiểm tra tồn kho", "Đã hết hạn", "Bị từ chối do hết hàng" chỉ có ở tab Tất cả, **không** gộp vào "Đã hủy" |
 | SF-83 | Tìm theo mã đơn (một phần, sai hoa thường, có khoảng trắng) | Tìm được |
 | SF-84 | Lọc theo trạng thái thanh toán, khoảng ngày (nhanh 7/30/90 ngày và tùy chọn) | Đúng kết quả. Từ ngày lớn hơn đến ngày thì báo lỗi |

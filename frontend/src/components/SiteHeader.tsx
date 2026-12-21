@@ -52,13 +52,13 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2 md:gap-6 md:px-8 md:py-3">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2 max-[359px]:gap-1 max-[359px]:px-2 md:gap-6 md:px-8 md:py-3">
         <MobileDrawer />
         <Link href="/" aria-label="ShopSphere, trang chủ" className="shrink-0">
           <Logo />
         </Link>
         <SearchBox className="hidden flex-1 md:flex" />
-        <nav aria-label="Tài khoản và giỏ hàng" className="ml-auto flex items-center gap-1 md:ml-0">
+        <nav aria-label="Tài khoản và giỏ hàng" className="ml-auto flex items-center gap-1 max-[359px]:gap-0 md:ml-0">
           <HeaderAccount />
           <Link
             href="/gio-hang"

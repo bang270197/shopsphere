@@ -2,6 +2,8 @@
 
 import { useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
 
+import { PasswordToggle } from "./PasswordToggle";
+
 const control =
   "mt-1 block min-h-11 w-full rounded-tile border-2 border-line bg-shell px-3 text-base placeholder:text-ink-soft/70 focus:border-lagoon aria-[invalid=true]:border-sale read-only:bg-mist read-only:text-ink-soft";
 
@@ -58,24 +60,16 @@ export function PasswordField({ id, label, error, hint, extra, ...rest }: FieldP
       <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
-      <div className="relative">
+      <div className="relative mt-1">
         <input
           id={id}
           type={shown ? "text" : "password"}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, error, hint)}
-          className={`${control} pr-24`}
+          className={`${control} !mt-0 pr-12`}
           {...rest}
         />
-        <button
-          type="button"
-          onClick={() => setShown((s) => !s)}
-          aria-pressed={shown}
-          aria-controls={id}
-          className="absolute right-1 top-2 grid h-9 place-items-center rounded-tile px-3 text-sm font-semibold text-lagoon hover:bg-lagoon-soft"
-        >
-          {shown ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-        </button>
+        <PasswordToggle shown={shown} onToggle={() => setShown((s) => !s)} controls={id} />
       </div>
       {extra}
       <Messages id={id} error={error} hint={hint} />

@@ -49,7 +49,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto max-w-7xl px-3 pb-12 pt-4 md:px-8">
       <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, ...(current.href === "/tai-khoan" ? [{ label: "Tài khoản" }] : [{ label: "Tài khoản", href: "/tai-khoan" }, { label: current.label }])]} />
-      <div className="mt-4 grid items-start gap-4 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="mt-4 grid grid-cols-1 items-start gap-4 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className="rounded-slot bg-shell p-3 ring-1 ring-line md:p-4">
           <div className="flex items-center gap-3 px-1 pb-3 md:pb-4">
             <Avatar name={user.name} />

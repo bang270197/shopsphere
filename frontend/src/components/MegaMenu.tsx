@@ -8,19 +8,42 @@ import { listCategoriesSync } from "@/lib/api/catalog";
 import { TONE_CLASSES } from "@/lib/tones";
 import { ChevronIcon, MenuIcon } from "./Icons";
 
+/** Grace period before a pointer-leave closes the menu: lets the pointer cross the gap between the button and the panel. */
+export const HOVER_CLOSE_DELAY_MS = 200;
+
 /**
- * Desktop category dropdown: opens on click, hover or keyboard; closes on Escape or focus leaving. It lists the categories
+ * Desktop category dropdown: opens on click, hover or keyboard; closes on Escape, focus leaving, or shortly after the pointer leaves. It lists the categories
  * staff leave visible (0018): the seed in the server HTML, the saved catalog right after hydration.
  */
 export function MegaMenu() {
   const categories = useCatalogData(listCategoriesSync);
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const cancelClose = () => clearTimeout(closeTimer.current);
+  const openNow = () => {
+    cancelClose();
+    setOpen(true);
+  };
+  const closeNow = () => {
+    cancelClose();
+    setOpen(false);
+  };
+  const closeSoon = () => {
+    cancelClose();
+    closeTimer.current = setTimeout(() => setOpen(false), HOVER_CLOSE_DELAY_MS);
+  };
+
+  useEffect(() => cancelClose, []);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        clearTimeout(closeTimer.current);
+        setOpen(false);
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -29,17 +52,20 @@ export function MegaMenu() {
   return (
     <div
       ref={wrapper}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={openNow}
+      onMouseLeave={closeSoon}
       onBlur={(e) => {
-        if (!wrapper.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+        if (!wrapper.current?.contains(e.relatedTarget as Node | null)) closeNow();
       }}
     >
       <button
         type="button"
         aria-expanded={open}
         aria-controls="mega-menu-panel"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          cancelClose();
+          setOpen((v) => !v);
+        }}
         className="inline-flex items-center gap-2 rounded-tile bg-lagoon px-4 py-2 text-sm font-semibold text-shell hover:bg-lagoon-deep"
       >
         <MenuIcon className="size-5" />
@@ -59,7 +85,7 @@ export function MegaMenu() {
               <li key={category.slug}>
                 <Link
                   href={`/danh-muc/${category.slug}`}
-                  onClick={() => setOpen(false)}
+                  onClick={closeNow}
                   className="flex items-center gap-2.5 font-display font-semibold hover:text-lagoon"
                 >
                   <span className={`grid size-9 shrink-0 place-items-center rounded-full ${tone.bg} ${tone.fg}`}>
@@ -72,7 +98,7 @@ export function MegaMenu() {
                     <li key={child.slug}>
                       <Link
                         href={`/danh-muc/${category.slug}?nhom=${child.slug}`}
-                        onClick={() => setOpen(false)}
+                        onClick={closeNow}
                         className="text-sm text-ink-soft hover:text-lagoon hover:underline"
                       >
                         {child.name}

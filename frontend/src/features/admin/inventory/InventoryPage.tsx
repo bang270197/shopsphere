@@ -30,7 +30,7 @@ function Tabs({ state, holdsUnits }: { state: InventoryState; holdsUnits?: numbe
     { id: "holds", label: holdsUnits !== undefined && holdsUnits > 0 ? `${T.tabs.holds} (${holdsUnits})` : T.tabs.holds },
   ];
   return (
-    <div role="tablist" aria-label={T.tabs.group} className="flex gap-1 border-b border-line">
+    <div role="tablist" aria-label={T.tabs.group} className="flex gap-1 overflow-x-auto border-b border-line">
       {tabs.map((tab) => {
         const on = state.tab === tab.id;
         return (
@@ -41,7 +41,7 @@ function Tabs({ state, holdsUnits }: { state: InventoryState; holdsUnits?: numbe
             href={buildInventoryHref(state, { tab: tab.id })}
             replace
             scroll={false}
-            className={`-mb-px min-h-11 whitespace-nowrap border-b-4 px-4 py-2.5 text-sm font-semibold ${on ? "border-lagoon text-lagoon-deep" : "border-transparent text-ink-soft hover:text-ink"}`}
+            className={`-mb-px min-h-11 shrink-0 whitespace-nowrap border-b-4 px-4 py-2.5 text-sm font-semibold ${on ? "border-lagoon text-lagoon-deep" : "border-transparent text-ink-soft hover:text-ink"}`}
           >
             {tab.label}
           </Link>

@@ -28,8 +28,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" className={`${display.variable} ${body.variable}`}>
-      <body className="flex min-h-dvh flex-col antialiased">
+    // suppressHydrationWarning (one level only): browser extensions (Grammarly, dark-mode, password
+    // managers) add attributes to <html>/<body> before React hydrates. Bug 0005.
+    <html lang="vi" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+      <body className="flex min-h-dvh flex-col antialiased" suppressHydrationWarning>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-shell"
