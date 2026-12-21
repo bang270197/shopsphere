@@ -1,0 +1,27 @@
+{
+ "steps": [
+  "login -> /tai-khoan",
+  "home -> /",
+  "product -> /san-pham/chuot-khong-day-glide-m3-yen-tinh",
+  "cart -> /gio-hang",
+  "checkout -> /thanh-toan",
+  "after place order -> /don-hang/SS202612200003",
+  "orders -> /don-hang",
+  "account -> /tai-khoan"
+ ],
+ "fonts": {
+  "body": "\"Be Vietnam Pro\", \"Be Vietnam Pro Fallback\", ui-sans-serif, system-ui, sans-seri",
+  "h1": "\"Bricolage Grotesque\", \"Bricolage Grotesque Fallback\", ui-sans-serif, system-ui,",
+  "loaded": [
+   "Bricolage Grotesque",
+   "Bricolage Grotesque",
+   "Bricolage Grotesque",
+   "Be Vietnam Pro",
+   "Be Vietnam Pro",
+   "Be Vietnam Pro"
+  ],
+  "htmlClass": "bricolage_grotesque_30ef8184-module__KjDm4q__variable be_vietnam_pro_7089ce28-mo"
+ },
+ "overlay": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position.         ",
+ "logs": []
+}

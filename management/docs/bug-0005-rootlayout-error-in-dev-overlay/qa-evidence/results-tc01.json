@@ -1,0 +1,81 @@
+[
+ {
+  "label": "TC-01",
+  "url": "/",
+  "status": 200,
+  "logs": [],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": null,
+  "htmlAttr": null
+ },
+ {
+  "label": "TC-01",
+  "url": "/danh-muc/laptop",
+  "status": 200,
+  "logs": [],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": null,
+  "htmlAttr": null
+ },
+ {
+  "label": "TC-01",
+  "url": "/san-pham/chuot-khong-day-glide-m3-yen-tinh",
+  "status": 200,
+  "logs": [],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": null,
+  "htmlAttr": null
+ },
+ {
+  "label": "TC-01",
+  "url": "/gio-hang",
+  "status": 200,
+  "logs": [],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": null,
+  "htmlAttr": null
+ },
+ {
+  "label": "TC-01",
+  "url": "/dang-nhap",
+  "status": 200,
+  "logs": [],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": null,
+  "htmlAttr": null
+ },
+ {
+  "label": "TC-01",
+  "url": "/admin/dang-nhap",
+  "status": 200,
+  "logs": [],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": null,
+  "htmlAttr": null
+ },
+ {
+  "label": "TC-01-404",
+  "url": "/khong-ton-tai-xyz",
+  "status": 404,
+  "logs": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": null,
+  "htmlAttr": null
+ }
+]

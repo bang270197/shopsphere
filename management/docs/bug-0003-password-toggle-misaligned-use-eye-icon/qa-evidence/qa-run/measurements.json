@@ -1,0 +1,458 @@
+{
+ "signin-d-f0-clean": {
+  "inp": {
+   "x": 621.65625,
+   "y": 440,
+   "width": 448,
+   "height": 44
+  },
+  "tb": {
+   "x": 1025.65625,
+   "y": 440,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 1037.65625,
+   "y": 452,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0
+ },
+ "signin-d-f0-error": {
+  "inp": {
+   "x": 621.65625,
+   "y": 461,
+   "width": 448,
+   "height": 44
+  },
+  "tb": {
+   "x": 1025.65625,
+   "y": 461,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 1037.65625,
+   "y": 473,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0,
+  "errText": "!\nNhập mật khẩu.",
+  "errOverlap": false,
+  "errBottomGap": 4
+ },
+ "signup-d-f0-clean": {
+  "inp": {
+   "x": 621.65625,
+   "y": 636,
+   "width": 448,
+   "height": 44
+  },
+  "tb": {
+   "x": 1025.65625,
+   "y": 636,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 1037.65625,
+   "y": 648,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0
+ },
+ "signup-d-f1-clean": {
+  "inp": {
+   "x": 621.65625,
+   "y": 768,
+   "width": 448,
+   "height": 44
+  },
+  "tb": {
+   "x": 1025.65625,
+   "y": 768,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 1037.65625,
+   "y": 780,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0
+ },
+ "signup-d-f0-error": {
+  "inp": {
+   "x": 621.65625,
+   "y": 699,
+   "width": 448,
+   "height": 44
+  },
+  "tb": {
+   "x": 1025.65625,
+   "y": 699,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 1037.65625,
+   "y": 711,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0,
+  "errText": "!\nNhập mật khẩu.",
+  "errOverlap": false,
+  "errBottomGap": 48
+ },
+ "signup-d-f1-error": {
+  "inp": {
+   "x": 621.65625,
+   "y": 852,
+   "width": 448,
+   "height": 44
+  },
+  "tb": {
+   "x": 1025.65625,
+   "y": 852,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 1037.65625,
+   "y": 864,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0,
+  "errText": "!\nNhập lại mật khẩu.",
+  "errOverlap": false,
+  "errBottomGap": 4
+ },
+ "admin-d-f0-clean": {
+  "inp": {
+   "x": 491,
+   "y": 468,
+   "width": 384,
+   "height": 44
+  },
+  "tb": {
+   "x": 831,
+   "y": 468,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 843,
+   "y": 480,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0
+ },
+ "admin-d-f0-error": {
+  "inp": {
+   "x": 491,
+   "y": 468,
+   "width": 384,
+   "height": 44
+  },
+  "tb": {
+   "x": 831,
+   "y": 468,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 843,
+   "y": 480,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0,
+  "errText": "!\nNhập mật khẩu.",
+  "errOverlap": false,
+  "errBottomGap": 4
+ },
+ "signin-m-f0-clean": {
+  "inp": {
+   "x": 32,
+   "y": 385,
+   "width": 326,
+   "height": 44
+  },
+  "tb": {
+   "x": 314,
+   "y": 385,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 326,
+   "y": 397,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0
+ },
+ "signin-m-f0-error": {
+  "inp": {
+   "x": 32,
+   "y": 406,
+   "width": 326,
+   "height": 44
+  },
+  "tb": {
+   "x": 314,
+   "y": 406,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 326,
+   "y": 418,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0,
+  "errText": "!\nNhập mật khẩu.",
+  "errOverlap": false,
+  "errBottomGap": 4
+ },
+ "signup-m-f0-clean": {
+  "inp": {
+   "x": 32,
+   "y": 601,
+   "width": 326,
+   "height": 44
+  },
+  "tb": {
+   "x": 314,
+   "y": 601,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 326,
+   "y": 613,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0
+ },
+ "signup-m-f1-clean": {
+  "inp": {
+   "x": 32,
+   "y": 733,
+   "width": 326,
+   "height": 44
+  },
+  "tb": {
+   "x": 314,
+   "y": 733,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 326,
+   "y": 745,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0
+ },
+ "signup-m-f0-error": {
+  "inp": {
+   "x": 32,
+   "y": 664,
+   "width": 326,
+   "height": 44
+  },
+  "tb": {
+   "x": 314,
+   "y": 664,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 326,
+   "y": 676,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0,
+  "errText": "!\nNhập mật khẩu.",
+  "errOverlap": false,
+  "errBottomGap": 48
+ },
+ "signup-m-f1-error": {
+  "inp": {
+   "x": 32,
+   "y": 817,
+   "width": 326,
+   "height": 44
+  },
+  "tb": {
+   "x": 314,
+   "y": 817,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 326,
+   "y": 829,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0,
+  "errText": "!\nNhập lại mật khẩu.",
+  "errOverlap": false,
+  "errBottomGap": 4
+ },
+ "admin-m-f0-clean": {
+  "inp": {
+   "x": 40,
+   "y": 500,
+   "width": 310,
+   "height": 44
+  },
+  "tb": {
+   "x": 306,
+   "y": 500,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 318,
+   "y": 512,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0
+ },
+ "admin-m-f0-error": {
+  "inp": {
+   "x": 40,
+   "y": 500,
+   "width": 310,
+   "height": 44
+  },
+  "tb": {
+   "x": 306,
+   "y": 500,
+   "width": 44,
+   "height": 44
+  },
+  "sv": {
+   "x": 318,
+   "y": 512,
+   "width": 20,
+   "height": 20
+  },
+  "dyBtn": 0,
+  "dySvg": 0,
+  "rightInset": 12,
+  "btnInside": true,
+  "btnW": 44,
+  "btnH": 44,
+  "dy": 0,
+  "errText": "!\nNhập mật khẩu.",
+  "errOverlap": false,
+  "errBottomGap": 4
+ }
+}

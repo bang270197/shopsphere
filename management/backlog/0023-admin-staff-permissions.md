@@ -1,0 +1,39 @@
+# Backlog 0023: Admin — staff accounts, roles and permissions (Quản lý nhân viên và phân quyền)
+
+**Status:** Awaiting Owner  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
+**Epic:** ShopSphere Admin (back-office, mock data) — tickets 0017–0023
+
+## Context
+Owner's admin requirements (2026-12-12). Admin lives under `/admin/**` in `frontend/`, desktop-first (usable down to tablet), all Vietnamese, same design tokens as the storefront but denser and calmer. It runs on the same mock adapter and persisted stores as the storefront, so changes made here show up there. **Read first:** 0010 (order/stock/payment contract), 0011 (state catalogue + labels), 0017 (staff session, roles, permission model, admin shell) — every admin screen obeys its permission guard. **Never expose raw status codes; keep order status and payment status separate; never infer delivery from payment; no reviews/returns/complaints (outside the MVP).** **Auto-persisted:** No — Owner supplied the requirements.
+
+## Requirements (Owner)
+List of staff accounts · account information · role **Staff / Admin** · **permission** for each function · **activate or deactivate** an account. Routes `/admin/nhan-vien`, `/admin/nhan-vien/[id]`; view = `staff.view`, change = `staff.manage` (Admin only by default).
+
+## PM calls
+- **List:** name, email, phone, **role badge**, **status** (Đang hoạt động / Đã vô hiệu hóa), last sign-in; search by name/email; filters role and status; URL state.
+- **Account page (Thông tin tài khoản):** read view of the profile; Admin can edit name and phone (email is the sign-in identity, read-only). **Role** switch Staff ↔ Admin: choosing Admin grants every permission and locks them; choosing Staff resets to the Staff defaults from 0017 unless customised afterwards.
+- **Permissions (phân quyền theo chức năng):** checkboxes grouped by function — Tổng quan, Sản phẩm (xem / quản lý), Danh mục, Tồn kho (xem / điều chỉnh), Đơn hàng (xem / xử lý), Xử lý giao hàng, Nhân viên (xem / quản lý) — each with a one-line Vietnamese explanation; "manage"-type permissions auto-check their "view"; a "Khôi phục mặc định theo vai trò" button. **Effective permissions = the saved `permissions[]` set** (0017's model), so the guards and menus need no change. The change history of the account (who changed role/permissions/status and when) is listed on the page.
+- **Activate / deactivate** with a confirmation dialog; takes effect immediately (the session re-validation from 0017 rejects the next navigation).
+- **Safety rules (tested, enforced in the adapter):** you cannot deactivate yourself, change your own role, or remove your own `staff.manage`; there must always be **at least one active Admin**; a deactivated account cannot sign in. Typed errors `LAST_ADMIN`, `CANNOT_MODIFY_SELF`, `VALIDATION_FAILED`, `FORBIDDEN`.
+- **Not built (not requested):** creating staff accounts, deleting accounts, password reset/change, invitations, two-factor — the seeded accounts are the demo data; list them as candidates (creating accounts is the one a real back-office needs first).
+- Adapter: `listStaff`, `getStaff`, `updateStaffProfile`, `setStaffRole`, `setStaffPermissions`, `setStaffActive`, `listStaffChanges`.
+
+## Plan
+- app: design plan first; build list, detail, permission editor, dialogs. Tests: each safety rule, dependency auto-check, role switch behaviour, effective permissions driving the menu and guards for the edited account (sign in as that staff after changes), deactivation invalidating an open session, change history entries, permission checks.
+- Out of scope: backend, account creation.
+
+## Carried over from 0017–0022 (PM)
+Permissions, `can()`, `requireStaffCan`, `ADMIN_NAV`, `permissionForPath`, the staff session re-validation and the shared admin module `features/admin/shared/` already exist; effective permissions = the saved `permissions[]` set, so guards/menus must need no change. Note that `orders.manage` and `fulfilment.manage` are independent (a Staff with only one can use only the matching screen) — show that in the permission descriptions. The staff-change history must record who/when for role, permissions and status. Run the browser flows with the persistent profile signing out between users. A 0020/0021 gap to check here: the seeded Staff `thuha@` default permissions must match 0017's defaults.
+
+## Verification
+`npm run lint`, `npm test` (counts), `npm run build`; dev smoke signed in as the seeded Admin **and** as a seeded Staff (permission differences visible); screenshots (desktop ~1366px and ~1024px) of each screen, its empty/error states and its dialogs; PM re-runs lint/test and spot-checks the rules called out above.
+
+## Outcome
+- Built (`frontend/src`): `lib/api/{staffAdmin,staffRules}.ts` (`listStaff`, `getStaff`, `updateStaffProfile`, `setStaffRole`, `setStaffPermissions`, `setStaffActive`, `listStaffChanges`), `lib/permissions.ts` helpers (`setPermission`, `dependentsIn`, `diffPermissions`, `samePermissions`), `mockDb.staffChanges?`; `features/admin/staff/*` (list with filters/URL state, account page, permission matrix editor with visible dependencies "Cần cho: …", role card, profile edit, deactivate/role dialogs, change history); `/admin/nhan-vien` and `/admin/nhan-vien/[id]`; `AdminUnderConstruction.tsx` deleted.
+- Verified via (agent): tsc/lint clean; 1377 tests / 90 files; build green (33 pages); browser run 43/43 checks, console clean: permission edit reaches the account (Staff's menu and 403s change at next navigation; an already open page's menu updates by itself); deactivating an account with an open session ends it at the next navigation with the "vô hiệu hóa" notice and refuses a new sign-in; role switch Staff→Admin locks all 11, Admin→Staff restores defaults; own-account protections (no deactivate, role locked, `staff.manage` cannot be unchecked); `LAST_ADMIN` message when a Staff given `staff.manage` tries to demote/deactivate the only Admin; Staff without `staff.view` gets 403 on list and account; filters survive reload; diacritic-free search; profile validation. Screenshots 1366/1024/768 (viewed: list, account, 403, LAST_ADMIN dialog; others not individually viewed).
+- Verified via (PM, independent): `npm run lint` exit 0; `npm test` 90 files / 1377 passed; `npm run build` exit 0; no dev server left; grep: no `/admin/**` page.tsx references an under-construction component. PM did not view screenshots.
+- Contract (draft, accepted): `CommerceErrorCode` + `LAST_ADMIN` (409), `CANNOT_MODIFY_SELF` (403); `MockDb.staffChanges?`; types `StaffChange`, `StaffListQuery`, `StaffListResult`, `StaffProfileInput`, `StaffProfileFieldErrors`. No change to `Staff`, `Permission`, `can()`, `requireStaffCan`, `ADMIN_NAV`.
+- Notes: Thu Hà's seeded defaults match 0017 (0020/0021 doubt closed); unknown account → `VALIDATION_FAILED` read as "not found"; editing an Admin's permissions refused (locked); history records profile edits, role, permissions and status, not refused or no-op saves; the reset-to-defaults button resets the draft and the user still clicks "Lưu phân quyền"; `categories.manage` does not give the Danh mục menu entry (needs `products.view`; the hint says so). Storefront `UnderConstruction` remains on `/flash-sale`, `/hang-moi`, `/khuyen-mai`, `/ve-chung-toi`, `/ho-tro/[slug]` (not admin).
+- Candidates (not built): creating/deleting staff accounts (the first a real back-office needs), password reset, invitations, two-factor, unique phone across staff, list paging.
+- Follow-up for the PM: `frontend/documents/architecture/01-overview.md` has no "Admin staff (0023)" entry/stamp yet.
+- Harness delta: the staff session is one storage key per browser — to prove "open session sees another user's edit" use a second page that edits as Admin then restores the first page's token, parking page A on `about:blank` before deactivation (a live page reacts to storage events and hides the next-navigation path).

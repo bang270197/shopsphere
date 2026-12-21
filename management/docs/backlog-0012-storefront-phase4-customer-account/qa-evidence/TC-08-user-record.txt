@@ -1,0 +1,10 @@
+{
+ "id": "u002",
+ "name": "QA Tester",
+ "email": "qa+8000732@example.vn",
+ "phone": "0978000732",
+ "role": "CUSTOMER",
+ "createdAt": "2026-12-20T14:46:49.125Z",
+ "passwordSalt": "973fc996b3f0ca99818723bd6c920306",
+ "passwordHash": "f3bf4bbe33cf6ab9e3720f668c43f8db0711b8a4537daf92e4c10d46f54b2289"
+}

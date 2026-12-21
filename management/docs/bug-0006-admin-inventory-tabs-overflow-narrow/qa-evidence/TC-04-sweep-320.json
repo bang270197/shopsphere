@@ -1,0 +1,226 @@
+[
+ {
+  "who": "admin",
+  "u": "/admin",
+  "final": "/admin",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/san-pham",
+  "final": "/admin/san-pham",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/san-pham/moi",
+  "final": "/admin/san-pham/moi",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/danh-muc",
+  "final": "/admin/danh-muc",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/don-hang",
+  "final": "/admin/don-hang",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/xu-ly-giao-hang",
+  "final": "/admin/xu-ly-giao-hang",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/nhan-vien",
+  "final": "/admin/nhan-vien",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/ton-kho",
+  "final": "/admin/ton-kho",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/ton-kho?tab=giu-cho",
+  "final": "/admin/ton-kho?tab=giu-cho",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/san-pham/p038",
+  "final": "/admin/san-pham/p038",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/san-pham/p011",
+  "final": "/admin/san-pham/p011",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/don-hang/SS202612200002",
+  "final": "/admin/don-hang/SS202612200002",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/don-hang/SS202612200001",
+  "final": "/admin/don-hang/SS202612200001",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/nhan-vien/s001",
+  "final": "/admin/nhan-vien/s001",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "admin",
+  "u": "/admin/nhan-vien/s003",
+  "final": "/admin/nhan-vien/s003",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin",
+  "final": "/admin",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin/san-pham",
+  "final": "/admin/san-pham",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin/san-pham/moi",
+  "final": "/admin/san-pham/moi",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin/danh-muc",
+  "final": "/admin/danh-muc",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin/don-hang",
+  "final": "/admin/don-hang",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin/xu-ly-giao-hang",
+  "final": "/admin/xu-ly-giao-hang",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin/nhan-vien",
+  "final": "/admin/nhan-vien",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin/ton-kho",
+  "final": "/admin/ton-kho",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin/ton-kho?tab=giu-cho",
+  "final": "/admin/ton-kho?tab=giu-cho",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin/san-pham/p038",
+  "final": "/admin/san-pham/p038",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin/san-pham/p011",
+  "final": "/admin/san-pham/p011",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin/don-hang/SS202612200002",
+  "final": "/admin/don-hang/SS202612200002",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "who": "staff",
+  "u": "/admin/don-hang/SS202612200001",
+  "final": "/admin/don-hang/SS202612200001",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ }
+]

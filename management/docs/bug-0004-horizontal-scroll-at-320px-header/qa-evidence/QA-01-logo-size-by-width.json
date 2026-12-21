@@ -1,0 +1,32 @@
+[
+ {
+  "w": 320,
+  "logoFont": "18px",
+  "logoW": 146,
+  "rowPadL": "8px"
+ },
+ {
+  "w": 359,
+  "logoFont": "20px",
+  "logoW": 158,
+  "rowPadL": "12px"
+ },
+ {
+  "w": 360,
+  "logoFont": "20px",
+  "logoW": 158,
+  "rowPadL": "12px"
+ },
+ {
+  "w": 390,
+  "logoFont": "20px",
+  "logoW": 158,
+  "rowPadL": "12px"
+ },
+ {
+  "w": 1366,
+  "logoFont": "20px",
+  "logoW": 158,
+  "rowPadL": "32px"
+ }
+]

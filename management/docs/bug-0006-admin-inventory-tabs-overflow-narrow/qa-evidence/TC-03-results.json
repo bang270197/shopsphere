@@ -1,0 +1,137 @@
+{
+ "320": {
+  "initial": [
+   "Tồn kho theo SKU=true",
+   "Hàng đang giữ chỗ (1=false"
+  ],
+  "sc0": 1,
+  "mouse_holds": {
+   "state": [
+    "Tồn kho theo SKU=false",
+    "Hàng đang giữ chỗ (1=true"
+   ],
+   "url": "?tab=giu-cho",
+   "m": {
+    "sw": 320,
+    "cw": 320
+   }
+  },
+  "holdsContent": "Tồn kho Số lượng từng mã SKU: tồn thực tế, hàng đang giữ chỗ cho đơn chưa giao và số có thể bán. Thay đổi hiện ngay trên cửa hàng. Có thể bán = Tồn thực tế − ",
+  "mouse_skus": {
+   "state": [
+    "Tồn kho theo SKU=true",
+    "Hàng đang giữ chỗ (1=false"
+   ],
+   "url": "",
+   "m": {
+    "sw": 320,
+    "cw": 320
+   }
+  },
+  "focusedAfterTab": "Hàng đang giữ chỗ (13)",
+  "tlScrollLeftAfterFocus": 0,
+  "kb_holds": {
+   "state": [
+    "Tồn kho theo SKU=false",
+    "Hàng đang giữ chỗ (1=true"
+   ],
+   "url": "?tab=giu-cho"
+  },
+  "focusedAfterShiftTab": "Tồn kho theo SKU",
+  "kb_skus": {
+   "state": [
+    "Tồn kho theo SKU=true",
+    "Hàng đang giữ chỗ (1=false"
+   ],
+   "url": ""
+  },
+  "arrowRight": {
+   "state": [
+    "Tồn kho theo SKU=true",
+    "Hàng đang giữ chỗ (1=false"
+   ],
+   "focus": "Tồn kho theo SKU"
+  },
+  "rows": 38,
+  "adjustBtn": 1,
+  "dialog": "Điều chỉnh tồn kho: Bộ xếp hình gỗ thông minh Bloxy 100 chi tiết SKU BLO-00029 Tồn thực tế 0 Đang giữ chỗ 0 Có thể bán 0 Cách cập nhật Đặt số lượng ",
+  "dlgM": {
+   "sw": 320,
+   "cw": 320
+  },
+  "histBtn": 1,
+  "hist": "Lịch sử và giữ chỗ Bộ xếp hình gỗ thông minh Bloxy 100 chi tiết SKU BLO-00029 Tồn thực tế 0 Đang giữ chỗ 0 Có thể bán 0 Hàng đang giữ chỗ Hiện khô",
+  "hM": {
+   "sw": 320,
+   "cw": 320
+  },
+  "errs": []
+ },
+ "1366": {
+  "initial": [
+   "Tồn kho theo SKU=true",
+   "Hàng đang giữ chỗ (1=false"
+  ],
+  "sc0": 1,
+  "mouse_holds": {
+   "state": [
+    "Tồn kho theo SKU=false",
+    "Hàng đang giữ chỗ (1=true"
+   ],
+   "url": "?tab=giu-cho",
+   "m": {
+    "sw": 1366,
+    "cw": 1366
+   }
+  },
+  "holdsContent": "Tồn kho Số lượng từng mã SKU: tồn thực tế, hàng đang giữ chỗ cho đơn chưa giao và số có thể bán. Thay đổi hiện ngay trên cửa hàng. Có thể bán = Tồn thực tế − ",
+  "mouse_skus": {
+   "state": [
+    "Tồn kho theo SKU=true",
+    "Hàng đang giữ chỗ (1=false"
+   ],
+   "url": "",
+   "m": {
+    "sw": 1366,
+    "cw": 1366
+   }
+  },
+  "focusedAfterTab": "Hàng đang giữ chỗ (13)",
+  "kb_holds": {
+   "state": [
+    "Tồn kho theo SKU=false",
+    "Hàng đang giữ chỗ (1=true"
+   ],
+   "url": "?tab=giu-cho"
+  },
+  "focusedAfterShiftTab": "Tồn kho theo SKU",
+  "kb_skus": {
+   "state": [
+    "Tồn kho theo SKU=true",
+    "Hàng đang giữ chỗ (1=false"
+   ],
+   "url": ""
+  },
+  "arrowRight": {
+   "state": [
+    "Tồn kho theo SKU=true",
+    "Hàng đang giữ chỗ (1=false"
+   ],
+   "focus": "Tồn kho theo SKU"
+  },
+  "rows": 38,
+  "adjustBtn": 1,
+  "dialog": "Điều chỉnh tồn kho: Bộ xếp hình gỗ thông minh Bloxy 100 chi tiết SKU BLO-00029 Tồn thực tế 0 Đang giữ chỗ 0 Có thể bán 0 Cách cập nhật Đặt số lượng ",
+  "dlgM": {
+   "sw": 1366,
+   "cw": 1366
+  },
+  "histBtn": 1,
+  "hist": "Lịch sử và giữ chỗ Bộ xếp hình gỗ thông minh Bloxy 100 chi tiết SKU BLO-00029 Tồn thực tế 0 Đang giữ chỗ 0 Có thể bán 0 Hàng đang giữ chỗ Hiện khô",
+  "hM": {
+   "sw": 1366,
+   "cw": 1366
+  },
+  "errs": []
+ }
+}

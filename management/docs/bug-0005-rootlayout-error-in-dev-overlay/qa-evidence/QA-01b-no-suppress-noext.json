@@ -1,0 +1,12 @@
+{
+ "label": "QA-01b-no-suppress-noext",
+ "url": "/",
+ "status": 200,
+ "logs": [],
+ "overlayDialog": false,
+ "issuesBadge": false,
+ "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+ "bodyAttr": null,
+ "htmlAttr": null,
+ "mismatchText": null
+}

@@ -1,0 +1,1172 @@
+[
+ {
+  "set": "public",
+  "w": 320,
+  "p": "/",
+  "final": "/",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 320,
+  "p": "/danh-muc/laptop",
+  "final": "/danh-muc/laptop",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 320,
+  "p": "/san-pham/laptop-zenbook-s14-core-i5-16gb-512gb",
+  "final": "/san-pham/laptop-zenbook-s14-core-i5-16gb-512gb",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 320,
+  "p": "/tim-kiem?q=laptop",
+  "final": "/tim-kiem",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 320,
+  "p": "/tim-kiem?q=zzzzqqq",
+  "final": "/tim-kiem",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 320,
+  "p": "/gio-hang",
+  "final": "/gio-hang",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 320,
+  "p": "/dang-nhap",
+  "final": "/dang-nhap",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 320,
+  "p": "/dang-ky",
+  "final": "/dang-ky",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 320,
+  "p": "/ho-tro/huy-don-hang",
+  "final": "/ho-tro/huy-don-hang",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 320,
+  "p": "/ve-chung-toi",
+  "final": "/ve-chung-toi",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 320,
+  "p": "/khuyen-mai",
+  "final": "/khuyen-mai",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 320,
+  "p": "/khong-ton-tai-xyz",
+  "final": "/khong-ton-tai-xyz",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 340,
+  "p": "/",
+  "final": "/",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 340,
+  "p": "/danh-muc/laptop",
+  "final": "/danh-muc/laptop",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 340,
+  "p": "/san-pham/laptop-zenbook-s14-core-i5-16gb-512gb",
+  "final": "/san-pham/laptop-zenbook-s14-core-i5-16gb-512gb",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 340,
+  "p": "/tim-kiem?q=laptop",
+  "final": "/tim-kiem",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 340,
+  "p": "/tim-kiem?q=zzzzqqq",
+  "final": "/tim-kiem",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 340,
+  "p": "/gio-hang",
+  "final": "/gio-hang",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 340,
+  "p": "/dang-nhap",
+  "final": "/dang-nhap",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 340,
+  "p": "/dang-ky",
+  "final": "/dang-ky",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 340,
+  "p": "/ho-tro/huy-don-hang",
+  "final": "/ho-tro/huy-don-hang",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 340,
+  "p": "/ve-chung-toi",
+  "final": "/ve-chung-toi",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 340,
+  "p": "/khuyen-mai",
+  "final": "/khuyen-mai",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 340,
+  "p": "/khong-ton-tai-xyz",
+  "final": "/khong-ton-tai-xyz",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 360,
+  "p": "/",
+  "final": "/",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 360,
+  "p": "/danh-muc/laptop",
+  "final": "/danh-muc/laptop",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 360,
+  "p": "/san-pham/laptop-zenbook-s14-core-i5-16gb-512gb",
+  "final": "/san-pham/laptop-zenbook-s14-core-i5-16gb-512gb",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 360,
+  "p": "/tim-kiem?q=laptop",
+  "final": "/tim-kiem",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 360,
+  "p": "/tim-kiem?q=zzzzqqq",
+  "final": "/tim-kiem",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 360,
+  "p": "/gio-hang",
+  "final": "/gio-hang",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 360,
+  "p": "/dang-nhap",
+  "final": "/dang-nhap",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 360,
+  "p": "/dang-ky",
+  "final": "/dang-ky",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 360,
+  "p": "/ho-tro/huy-don-hang",
+  "final": "/ho-tro/huy-don-hang",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 360,
+  "p": "/ve-chung-toi",
+  "final": "/ve-chung-toi",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 360,
+  "p": "/khuyen-mai",
+  "final": "/khuyen-mai",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 360,
+  "p": "/khong-ton-tai-xyz",
+  "final": "/khong-ton-tai-xyz",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 390,
+  "p": "/",
+  "final": "/",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 390,
+  "p": "/danh-muc/laptop",
+  "final": "/danh-muc/laptop",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 390,
+  "p": "/san-pham/laptop-zenbook-s14-core-i5-16gb-512gb",
+  "final": "/san-pham/laptop-zenbook-s14-core-i5-16gb-512gb",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 390,
+  "p": "/tim-kiem?q=laptop",
+  "final": "/tim-kiem",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 390,
+  "p": "/tim-kiem?q=zzzzqqq",
+  "final": "/tim-kiem",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 390,
+  "p": "/gio-hang",
+  "final": "/gio-hang",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 390,
+  "p": "/dang-nhap",
+  "final": "/dang-nhap",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 390,
+  "p": "/dang-ky",
+  "final": "/dang-ky",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 390,
+  "p": "/ho-tro/huy-don-hang",
+  "final": "/ho-tro/huy-don-hang",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 390,
+  "p": "/ve-chung-toi",
+  "final": "/ve-chung-toi",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 390,
+  "p": "/khuyen-mai",
+  "final": "/khuyen-mai",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 390,
+  "p": "/khong-ton-tai-xyz",
+  "final": "/khong-ton-tai-xyz",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 1366,
+  "p": "/",
+  "final": "/",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 1366,
+  "p": "/danh-muc/laptop",
+  "final": "/danh-muc/laptop",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 1366,
+  "p": "/san-pham/laptop-zenbook-s14-core-i5-16gb-512gb",
+  "final": "/san-pham/laptop-zenbook-s14-core-i5-16gb-512gb",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 1366,
+  "p": "/tim-kiem?q=laptop",
+  "final": "/tim-kiem",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 1366,
+  "p": "/tim-kiem?q=zzzzqqq",
+  "final": "/tim-kiem",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 1366,
+  "p": "/gio-hang",
+  "final": "/gio-hang",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 1366,
+  "p": "/dang-nhap",
+  "final": "/dang-nhap",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 1366,
+  "p": "/dang-ky",
+  "final": "/dang-ky",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 1366,
+  "p": "/ho-tro/huy-don-hang",
+  "final": "/ho-tro/huy-don-hang",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 1366,
+  "p": "/ve-chung-toi",
+  "final": "/ve-chung-toi",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 1366,
+  "p": "/khuyen-mai",
+  "final": "/khuyen-mai",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "public",
+  "w": 1366,
+  "p": "/khong-ton-tai-xyz",
+  "final": "/khong-ton-tai-xyz",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 320,
+  "p": "/tai-khoan",
+  "final": "/tai-khoan",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 320,
+  "p": "/tai-khoan/cap-nhat",
+  "final": "/tai-khoan/cap-nhat",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 320,
+  "p": "/tai-khoan/dia-chi",
+  "final": "/tai-khoan/dia-chi",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 320,
+  "p": "/don-hang",
+  "final": "/don-hang",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 320,
+  "p": "/don-hang/SS202612200002",
+  "final": "/don-hang/SS202612200002",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 320,
+  "p": "/don-hang/SS202612200002/theo-doi",
+  "final": "/don-hang/SS202612200002",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 320,
+  "p": "/thanh-toan",
+  "final": "/gio-hang",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 340,
+  "p": "/tai-khoan",
+  "final": "/tai-khoan",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 340,
+  "p": "/tai-khoan/cap-nhat",
+  "final": "/tai-khoan/cap-nhat",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 340,
+  "p": "/tai-khoan/dia-chi",
+  "final": "/tai-khoan/dia-chi",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 340,
+  "p": "/don-hang",
+  "final": "/don-hang",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 340,
+  "p": "/don-hang/SS202612200002",
+  "final": "/don-hang/SS202612200002",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 340,
+  "p": "/don-hang/SS202612200002/theo-doi",
+  "final": "/don-hang/SS202612200002",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 340,
+  "p": "/thanh-toan",
+  "final": "/gio-hang",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 360,
+  "p": "/tai-khoan",
+  "final": "/tai-khoan",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 360,
+  "p": "/tai-khoan/cap-nhat",
+  "final": "/tai-khoan/cap-nhat",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 360,
+  "p": "/tai-khoan/dia-chi",
+  "final": "/tai-khoan/dia-chi",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 360,
+  "p": "/don-hang",
+  "final": "/don-hang",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 360,
+  "p": "/don-hang/SS202612200002",
+  "final": "/don-hang/SS202612200002",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 360,
+  "p": "/don-hang/SS202612200002/theo-doi",
+  "final": "/don-hang/SS202612200002",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 360,
+  "p": "/thanh-toan",
+  "final": "/gio-hang",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 390,
+  "p": "/tai-khoan",
+  "final": "/tai-khoan",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 390,
+  "p": "/tai-khoan/cap-nhat",
+  "final": "/tai-khoan/cap-nhat",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 390,
+  "p": "/tai-khoan/dia-chi",
+  "final": "/tai-khoan/dia-chi",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 390,
+  "p": "/don-hang",
+  "final": "/don-hang",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 390,
+  "p": "/don-hang/SS202612200002",
+  "final": "/don-hang/SS202612200002",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 390,
+  "p": "/don-hang/SS202612200002/theo-doi",
+  "final": "/don-hang/SS202612200002",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 390,
+  "p": "/thanh-toan",
+  "final": "/gio-hang",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 1366,
+  "p": "/tai-khoan",
+  "final": "/tai-khoan",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 1366,
+  "p": "/tai-khoan/cap-nhat",
+  "final": "/tai-khoan/cap-nhat",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 1366,
+  "p": "/tai-khoan/dia-chi",
+  "final": "/tai-khoan/dia-chi",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 1366,
+  "p": "/don-hang",
+  "final": "/don-hang",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 1366,
+  "p": "/don-hang/SS202612200002",
+  "final": "/don-hang/SS202612200002",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 1366,
+  "p": "/don-hang/SS202612200002/theo-doi",
+  "final": "/don-hang/SS202612200002",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "customer",
+  "w": 1366,
+  "p": "/thanh-toan",
+  "final": "/gio-hang",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 320,
+  "p": "/admin",
+  "final": "/admin",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 320,
+  "p": "/admin/san-pham",
+  "final": "/admin/san-pham",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 320,
+  "p": "/admin/danh-muc",
+  "final": "/admin/danh-muc",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 320,
+  "p": "/admin/don-hang",
+  "final": "/admin/don-hang",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 320,
+  "p": "/admin/xu-ly-giao-hang",
+  "final": "/admin/xu-ly-giao-hang",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 320,
+  "p": "/admin/nhan-vien",
+  "final": "/admin/nhan-vien",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 320,
+  "p": "/admin/san-pham/moi",
+  "final": "/admin/san-pham/moi",
+  "sw": 320,
+  "cw": 320,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 340,
+  "p": "/admin",
+  "final": "/admin",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 340,
+  "p": "/admin/san-pham",
+  "final": "/admin/san-pham",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 340,
+  "p": "/admin/danh-muc",
+  "final": "/admin/danh-muc",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 340,
+  "p": "/admin/don-hang",
+  "final": "/admin/don-hang",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 340,
+  "p": "/admin/xu-ly-giao-hang",
+  "final": "/admin/xu-ly-giao-hang",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 340,
+  "p": "/admin/nhan-vien",
+  "final": "/admin/nhan-vien",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 340,
+  "p": "/admin/san-pham/moi",
+  "final": "/admin/san-pham/moi",
+  "sw": 340,
+  "cw": 340,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 360,
+  "p": "/admin",
+  "final": "/admin",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 360,
+  "p": "/admin/san-pham",
+  "final": "/admin/san-pham",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 360,
+  "p": "/admin/danh-muc",
+  "final": "/admin/danh-muc",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 360,
+  "p": "/admin/don-hang",
+  "final": "/admin/don-hang",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 360,
+  "p": "/admin/xu-ly-giao-hang",
+  "final": "/admin/xu-ly-giao-hang",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 360,
+  "p": "/admin/nhan-vien",
+  "final": "/admin/nhan-vien",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 360,
+  "p": "/admin/san-pham/moi",
+  "final": "/admin/san-pham/moi",
+  "sw": 360,
+  "cw": 360,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 390,
+  "p": "/admin",
+  "final": "/admin",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 390,
+  "p": "/admin/san-pham",
+  "final": "/admin/san-pham",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 390,
+  "p": "/admin/danh-muc",
+  "final": "/admin/danh-muc",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 390,
+  "p": "/admin/don-hang",
+  "final": "/admin/don-hang",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 390,
+  "p": "/admin/xu-ly-giao-hang",
+  "final": "/admin/xu-ly-giao-hang",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 390,
+  "p": "/admin/nhan-vien",
+  "final": "/admin/nhan-vien",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 390,
+  "p": "/admin/san-pham/moi",
+  "final": "/admin/san-pham/moi",
+  "sw": 390,
+  "cw": 390,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 1366,
+  "p": "/admin",
+  "final": "/admin",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 1366,
+  "p": "/admin/san-pham",
+  "final": "/admin/san-pham",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 1366,
+  "p": "/admin/danh-muc",
+  "final": "/admin/danh-muc",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 1366,
+  "p": "/admin/don-hang",
+  "final": "/admin/don-hang",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 1366,
+  "p": "/admin/xu-ly-giao-hang",
+  "final": "/admin/xu-ly-giao-hang",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 1366,
+  "p": "/admin/nhan-vien",
+  "final": "/admin/nhan-vien",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ },
+ {
+  "set": "staff",
+  "w": 1366,
+  "p": "/admin/san-pham/moi",
+  "final": "/admin/san-pham/moi",
+  "sw": 1366,
+  "cw": 1366,
+  "ok": true
+ }
+]

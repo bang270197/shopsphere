@@ -1,0 +1,68 @@
+[
+ {
+  "label": "TC-02@1366",
+  "url": "/",
+  "status": 200,
+  "logs": [],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": "1",
+  "htmlAttr": "1"
+ },
+ {
+  "label": "TC-02@1366",
+  "url": "/gio-hang",
+  "status": 200,
+  "logs": [],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": "1",
+  "htmlAttr": "1"
+ },
+ {
+  "label": "TC-02@1366",
+  "url": "/dang-nhap",
+  "status": 200,
+  "logs": [],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": "1",
+  "htmlAttr": "1"
+ },
+ {
+  "label": "TC-02@1366",
+  "url": "/admin/dang-nhap",
+  "status": 200,
+  "logs": [],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": "1",
+  "htmlAttr": "1"
+ },
+ {
+  "label": "TC-02@390",
+  "url": "/",
+  "status": 200,
+  "logs": [],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": "1",
+  "htmlAttr": "1"
+ },
+ {
+  "label": "TC-02@390",
+  "url": "/gio-hang",
+  "status": 200,
+  "logs": [],
+  "overlayDialog": false,
+  "issuesBadge": false,
+  "portalText": "Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position. ",
+  "bodyAttr": "1",
+  "htmlAttr": "1"
+ }
+]

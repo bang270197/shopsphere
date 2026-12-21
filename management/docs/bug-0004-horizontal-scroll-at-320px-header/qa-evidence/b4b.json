@@ -1,0 +1,92 @@
+{
+ "out": [
+  {
+   "p": "/don-hang/SS202612200001/theo-doi",
+   "sw": 320,
+   "cw": 320
+  },
+  {
+   "p": "/thanh-toan(cart filled) -> /thanh-toan",
+   "sw": 320,
+   "cw": 320
+  },
+  {
+   "p": "/tai-khoan",
+   "sw": 320,
+   "cw": 320
+  }
+ ],
+ "tabs": [
+  {
+   "t": "Trang chủ",
+   "h": "/",
+   "r": {
+    "x": 12,
+    "y": 131,
+    "width": 67.3125,
+    "height": 20,
+    "top": 131,
+    "right": 79.3125,
+    "bottom": 151,
+    "left": 12
+   }
+  },
+  {
+   "t": "Thông tinThông tin cá nhân",
+   "h": "/tai-khoan",
+   "r": {
+    "x": 28,
+    "y": 256,
+    "width": 63,
+    "height": 44,
+    "top": 256,
+    "right": 91,
+    "bottom": 300,
+    "left": 28
+   }
+  },
+  {
+   "t": "Cập nhậtCập nhật hồ sơ",
+   "h": "/tai-khoan/cap-nhat",
+   "r": {
+    "x": 95,
+    "y": 256,
+    "width": 63,
+    "height": 44,
+    "top": 256,
+    "right": 158,
+    "bottom": 300,
+    "left": 95
+   }
+  },
+  {
+   "t": "Địa chỉĐịa chỉ giao hàng",
+   "h": "/tai-khoan/dia-chi",
+   "r": {
+    "x": 162,
+    "y": 256,
+    "width": 63,
+    "height": 44,
+    "top": 256,
+    "right": 225,
+    "bottom": 300,
+    "left": 162
+   }
+  },
+  {
+   "t": "Đơn hàngĐơn hàng của tôi",
+   "h": "/don-hang",
+   "r": {
+    "x": 229,
+    "y": 256,
+    "width": 63,
+    "height": 44,
+    "top": 256,
+    "right": 292,
+    "bottom": 300,
+    "left": 229
+   }
+  }
+ ],
+ "errs": []
+}

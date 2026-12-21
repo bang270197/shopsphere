@@ -1,0 +1,14 @@
+{
+ "label": "QA-01-positive-control-no-suppress-ext",
+ "url": "/",
+ "status": 200,
+ "logs": [
+  "error: A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` wh"
+ ],
+ "overlayDialog": true,
+ "issuesBadge": false,
+ "portalText": " 1/ 1 Next.js 16.5.1 (unknown) Turbopack Console Error A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used: - A server/client branch `if (typeof window !== 'undefined')`. - Var",
+ "bodyAttr": "1",
+ "htmlAttr": "1",
+ "mismatchText": null
+}

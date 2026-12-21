@@ -1,0 +1,67 @@
+[
+ {
+  "t": "Mở menu danh mục",
+  "r": {
+   "x": 8,
+   "y": 8,
+   "width": 44,
+   "height": 44,
+   "top": 8,
+   "right": 52,
+   "bottom": 52,
+   "left": 8
+  }
+ },
+ {
+  "t": "ShopSphere, trang chủ",
+  "r": {
+   "x": 56,
+   "y": 11,
+   "width": 146.3125,
+   "height": 38,
+   "top": 11,
+   "right": 202.3125,
+   "bottom": 49,
+   "left": 56
+  }
+ },
+ {
+  "t": "Đăng nhập / Đăng kýĐăng nhập h",
+  "r": {
+   "x": 216,
+   "y": 8,
+   "width": 48,
+   "height": 44,
+   "top": 8,
+   "right": 264,
+   "bottom": 52,
+   "left": 216
+  }
+ },
+ {
+  "t": "Giỏ hàngGiỏ hàng0",
+  "r": {
+   "x": 264,
+   "y": 8,
+   "width": 48,
+   "height": 44,
+   "top": 8,
+   "right": 312,
+   "bottom": 52,
+   "left": 264
+  }
+ },
+ {
+  "t": "Tìm kiếm",
+  "r": {
+   "x": 260,
+   "y": 60,
+   "width": 48,
+   "height": 44,
+   "top": 60,
+   "right": 308,
+   "bottom": 104,
+   "left": 260
+  }
+ }
+]
