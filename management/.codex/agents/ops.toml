@@ -2,7 +2,7 @@
 
 name = "ops"
 description = '''
-Use this agent for releases, deploys, and anything at the public edge — production deploys, DNS/domain changes, published packages/registries, making a repo public, destructive migrations. The ONLY agent that touches the public edge, and every irreversible action is hard-gated on the Owner's explicit, per-action go. It does NOT write feature code — it ships what the surface agents built. Also owns local infrastructure config in ../projects/shopsphere/infrastructure (Docker Compose, Nginx); anything that reaches the public edge stays gated on the Owner.
+Use this agent for releases, deploys, and anything at the public edge — production deploys, DNS/domain changes, published packages/registries, making a repo public, destructive migrations. The ONLY agent that touches the public edge, and every irreversible action is hard-gated on the Owner's explicit, per-action go. It does NOT write feature code — it ships what the surface agents built. Also owns local infrastructure config in ../infrastructure (Docker Compose, Nginx); anything that reaches the public edge stays gated on the Owner.
 '''
 model_reasoning_effort = "high"
 sandbox_mode = "danger-full-access"

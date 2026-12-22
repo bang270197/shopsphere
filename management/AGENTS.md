@@ -2,7 +2,7 @@
 
 **ShopSphere** — an e-commerce web app built as a learning project: a web storefront integrated with a microservice backend.
 
-**Launch your coding agent from this folder (`management/`).** This is the hub of a Gangline workspace — the operating layer. Your code lives in sibling folders under `../projects/`.
+**Launch your coding agent from this folder (`management/`).** This is the hub of a Gangline workspace — the operating layer. Your code lives in sibling folders (`../backend`, `../frontend`, `../infrastructure`).
 
 ## Core rule
 
@@ -64,9 +64,9 @@ Each sub-project is a **stub** slot you flesh out, carrying its own docs in `<su
 
 | Sub-project | Folder | Agent | Example stack |
 |---|---|---|---|
-| Backend (Modular Monolith → microservices) | `../projects/shopsphere/backend` | `java-api` | Java 21 · Spring Boot · Maven · Postgres/Flyway (module-per-bounded-context) |
-| Web client | `../projects/shopsphere/frontend` | `app` | Next.js · React · TypeScript · Tailwind |
-| Infrastructure | `../projects/shopsphere/infrastructure` | `ops` | Docker Compose · Nginx · HTTPS |
+| Backend (Modular Monolith → microservices) | `../backend` | `java-api` | Java 21 · Spring Boot · Maven · Postgres/Flyway (module-per-bounded-context) |
+| Web client | `../frontend` | `app` | Next.js · React · TypeScript · Tailwind |
+| Infrastructure | `../infrastructure` | `ops` | Docker Compose · Nginx · HTTPS |
 
 Adding a real sub-project = drop code into the folder, fill in its `documents/`, write the role body at `agents/<name>.md`, register it in `agents/manifest.json`, run `node scripts/sync-agents.mjs`, and commit the generated output (see [templates/agent.md](templates/agent.md)).
 

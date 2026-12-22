@@ -3,7 +3,7 @@
   "agents": [
     {
       "name": "app",
-      "description": "Use this agent for the ShopSphere web storefront at ../projects/shopsphere/frontend — Next.js (App Router) · React · TypeScript · Tailwind. Owns routes, components, client state, the typed API client, and view-level tests. Do NOT use for the backend (java-api), infrastructure (ops), the hub, or the board.",
+      "description": "Use this agent for the ShopSphere web storefront at ../frontend — Next.js (App Router) · React · TypeScript · Tailwind. Owns routes, components, client state, the typed API client, and view-level tests. Do NOT use for the backend (java-api), infrastructure (ops), the hub, or the board.",
       "codex": {
         "model_reasoning_effort": "high",
         "sandbox_mode": "workspace-write"
@@ -11,7 +11,7 @@
     },
     {
       "name": "java-api",
-      "description": "Use this agent for the ShopSphere Java backend at ../projects/shopsphere/backend — Java 21 · Spring Boot 3 · Maven · JPA · Postgres/Flyway, built as a Modular Monolith (modules per bounded context; microservices later). Owns REST controllers, services, repositories, Flyway migrations, security, module boundaries, and backend tests. Do NOT use for the web client (app), infrastructure (ops), the hub, or the board.",
+      "description": "Use this agent for the ShopSphere Java backend at ../backend — Java 21 · Spring Boot 3 · Maven · JPA · Postgres/Flyway, built as a Modular Monolith (modules per bounded context; microservices later). Owns REST controllers, services, repositories, Flyway migrations, security, module boundaries, and backend tests. Do NOT use for the web client (app), infrastructure (ops), the hub, or the board.",
       "codex": {
         "model_reasoning_effort": "high",
         "sandbox_mode": "workspace-write"
@@ -27,7 +27,7 @@
     },
     {
       "name": "ops",
-      "description": "Use this agent for releases, deploys, and anything at the public edge — production deploys, DNS/domain changes, published packages/registries, making a repo public, destructive migrations. The ONLY agent that touches the public edge, and every irreversible action is hard-gated on the Owner's explicit, per-action go. It does NOT write feature code — it ships what the surface agents built. Also owns local infrastructure config in ../projects/shopsphere/infrastructure (Docker Compose, Nginx); anything that reaches the public edge stays gated on the Owner.",
+      "description": "Use this agent for releases, deploys, and anything at the public edge — production deploys, DNS/domain changes, published packages/registries, making a repo public, destructive migrations. The ONLY agent that touches the public edge, and every irreversible action is hard-gated on the Owner's explicit, per-action go. It does NOT write feature code — it ships what the surface agents built. Also owns local infrastructure config in ../infrastructure (Docker Compose, Nginx); anything that reaches the public edge stays gated on the Owner.",
       "codex": {
         "model_reasoning_effort": "high",
         "sandbox_mode": "danger-full-access"

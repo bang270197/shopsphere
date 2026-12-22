@@ -40,3 +40,11 @@ What becomes easier. What becomes harder. What we'll need to watch.
 | [0003](0003-modular-monolith-first.md) | Modular Monolith first, microservices later | 2026-12-12 |
 | [0004](0004-technology-stack.md) | Stack: Next.js + Spring Boot 3 + Postgres/Flyway + Docker Compose/Nginx | 2026-12-12 |
 | [0005](0005-git-workflow-and-repo-boundary.md) | Git workflow; only `projects/shopsphere/` goes to GitHub, `management/` stays local | 2026-12-12 |
+| [0006](0006-vietnamese-javadoc-comment-convention.md) | Javadoc tiếng Việt ngắn gọn cho mỗi class và method | 2026-12-22 |
+| [0007](0007-rbac-standard-model.md) | Phân quyền theo RBAC chuẩn (users, roles, permissions, role_permissions, user_roles) | 2026-12-22 |
+| [0008](0008-lombok-for-entities.md) | Dùng Lombok cho entity/DTO (cấm `@Data` và `@EqualsAndHashCode` tự động trên entity) | 2026-12-22 |
+| [0009](0009-adopt-identity-access-design-v1.md) | Dùng "Identity & Access Database Design v1.0" làm thiết kế gốc (6 bảng, UUID, soft delete, mã quyền `resource:action`) | 2026-12-22 |
+| [0010](0010-reconcile-coding-conventions.md) | Đối chiếu bộ quy ước code tham khảo: lấy `ErrorCode`/`@FieldDefaults`/MapStruct/validator, bỏ `ApiResponse` và `IXxxService` | 2026-12-22 |
+| [0011](0011-customer-profile-columns-stay-in-users.md) | Cột hồ sơ khách ở lại `users`; username do người dùng nhập; thêm sự kiện `REGISTERED` | 2026-12-22 |
+
+Tài liệu tham chiếu (không đánh số): [ShopSphere_Identity_Access_Database_Design_v1.0.md](ShopSphere_Identity_Access_Database_Design_v1.0.md) (thiết kế dữ liệu identity) · [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md) (phong cách code của dự án tham khảo; bản áp dụng ở `backend/documents/coding-conventions.md`, xem ADR 0010).
