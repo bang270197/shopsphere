@@ -1,6 +1,6 @@
 # Backlog 0015: Storefront — order tracking screen (Theo dõi đơn hàng)
 
-**Status:** Open (after 0014; same folder, so sequential)  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12  ·  **Doc tier:** Light
+**Status:** Done (Owner duyệt 2026-12-22) (after 0014; same folder, so sequential)  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12  ·  **Doc tier:** Light
 **Epic:** ShopSphere Storefront UI (order management: list 0013, detail 0014, tracking = this ticket)
 
 ## Context

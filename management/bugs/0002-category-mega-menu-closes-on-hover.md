@@ -1,6 +1,6 @@
 # Bug 0002: Category mega menu closes while the pointer moves from the button into the menu
 
-**Status:** Open
+**Status:** Done (Owner duyệt 2026-12-22)
 **Priority:** Medium
 **Surfaces:** app
 **Doc tier:** Light

@@ -1,6 +1,6 @@
 # Backlog 0008: Storefront phase 2b — product detail page
 
-**Status:** Awaiting Owner  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
+**Status:** Done (Owner duyệt 2026-12-22)  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
 **Epic:** ShopSphere Storefront UI (phase 2b; design = ticket 0005)
 
 ## Context

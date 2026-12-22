@@ -1,6 +1,6 @@
 # Backlog 0023: Admin — staff accounts, roles and permissions (Quản lý nhân viên và phân quyền)
 
-**Status:** Awaiting Owner  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
+**Status:** Done (Owner duyệt 2026-12-22)  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
 **Epic:** ShopSphere Admin (back-office, mock data) — tickets 0017–0023
 
 ## Context

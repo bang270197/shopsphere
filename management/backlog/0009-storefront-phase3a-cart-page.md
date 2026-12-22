@@ -1,6 +1,6 @@
 # Backlog 0009: Storefront phase 3a — cart page
 
-**Status:** Awaiting Owner  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
+**Status:** Done (Owner duyệt 2026-12-22)  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
 **Epic:** ShopSphere Storefront UI (phase 3 "buying", part a; checkout = 3b, orders = 3c, requirements not yet given)
 
 ## Context

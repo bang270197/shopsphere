@@ -1,6 +1,6 @@
 # Bug 0006: `/admin/ton-kho` scrolls horizontally on narrow screens (tab row)
 
-**Status:** Open
+**Status:** Done (Owner duyệt 2026-12-22)
 **Priority:** Low
 **Surfaces:** app
 **Doc tier:** Light

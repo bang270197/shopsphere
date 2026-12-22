@@ -1,6 +1,6 @@
 # Bug 0001: Cart is emptied even when the order is rejected for lack of stock
 
-**Status:** Awaiting Owner
+**Status:** Done (Owner duyệt 2026-12-22)
 **Priority:** Medium
 **Surfaces:** app
 **Doc tier:** Light

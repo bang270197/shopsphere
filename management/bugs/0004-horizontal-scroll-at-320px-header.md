@@ -1,6 +1,6 @@
 # Bug 0004: Page scrolls horizontally at 320px wide (site header)
 
-**Status:** Open
+**Status:** Done (Owner duyệt 2026-12-22)
 **Priority:** Low
 **Surfaces:** app
 **Doc tier:** Light

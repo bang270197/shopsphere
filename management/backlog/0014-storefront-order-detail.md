@@ -1,6 +1,6 @@
 # Backlog 0014: Storefront — order detail page (Chi tiết đơn hàng)
 
-**Status:** Open (after 0013; same folder, so sequential)  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12  ·  **Doc tier:** Light
+**Status:** Done (Owner duyệt 2026-12-22) (after 0013; same folder, so sequential)  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12  ·  **Doc tier:** Light
 **Epic:** ShopSphere Storefront UI (order management: list = 0013, detail = this ticket, tracking screen = next, requirements not yet given)
 
 ## Context

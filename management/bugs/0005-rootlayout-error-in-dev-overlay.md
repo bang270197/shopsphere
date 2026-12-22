@@ -1,6 +1,6 @@
 # Bug 0005: Error reported at `RootLayout` (src/app/layout.tsx 32:7) in the Next.js dev overlay
 
-**Status:** Open
+**Status:** Done (Owner duyệt 2026-12-22)
 **Priority:** Medium
 **Surfaces:** app
 **Doc tier:** Light

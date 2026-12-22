@@ -1,6 +1,6 @@
 # Backlog 0010: Storefront phase 3b — checkout and order placement
 
-**Status:** Awaiting Owner  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12  ·  **Doc tier:** Full
+**Status:** Done (Owner duyệt 2026-12-22)  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12  ·  **Doc tier:** Full
 **Epic:** ShopSphere Storefront UI (phase 3 "buying", part b; orders list/tracking = 3c, requirements not yet given)
 
 ## Context

@@ -1,6 +1,6 @@
 # Bug 0003: Show/hide password control is misaligned — replace with an eye icon
 
-**Status:** Open
+**Status:** Done (Owner duyệt 2026-12-22)
 **Priority:** Low
 **Surfaces:** app
 **Doc tier:** Light

@@ -1,6 +1,6 @@
 # Backlog 0018: Admin — category management (Quản lý danh mục)
 
-**Status:** Awaiting Owner  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
+**Status:** Done (Owner duyệt 2026-12-22)  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
 **Epic:** ShopSphere Admin (back-office, mock data) — tickets 0017–0023
 
 ## Context

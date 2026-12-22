@@ -1,6 +1,6 @@
 # Backlog 0013: Storefront — customer order list (Danh sách đơn hàng)
 
-**Status:** Open (after 0012; same folder, so sequential)  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12  ·  **Doc tier:** Full
+**Status:** Done (Owner duyệt 2026-12-22) (after 0012; same folder, so sequential)  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12  ·  **Doc tier:** Full
 **Epic:** ShopSphere Storefront UI (order management: list = this ticket; detail and tracking screens = next ticket, requirements not yet given)
 
 ## Context

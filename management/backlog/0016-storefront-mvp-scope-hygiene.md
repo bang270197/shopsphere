@@ -1,6 +1,6 @@
 # Backlog 0016: Storefront — remove surfaces that imply out-of-MVP features
 
-**Status:** Awaiting Owner  ·  **Priority:** Medium  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
+**Status:** Done (Owner duyệt 2026-12-22)  ·  **Priority:** Medium  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
 **Epic:** ShopSphere Storefront UI
 
 ## Context

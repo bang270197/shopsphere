@@ -1,6 +1,6 @@
 # Backlog 0007: Storefront phase 2a — product listing, category browsing, search
 
-**Status:** Awaiting Owner  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
+**Status:** Done (Owner duyệt 2026-12-22)  ·  **Priority:** High  ·  **Surfaces:** app  ·  **Opened:** 2026-12-12
 **Epic:** ShopSphere Storefront UI (phase 2 of 5; design = ticket 0005). Product detail page is phase 2b (separate ticket, requirements not yet given).
 
 ## Context
