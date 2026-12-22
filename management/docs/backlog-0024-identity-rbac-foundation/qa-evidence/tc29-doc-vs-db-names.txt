@@ -1,0 +1,5 @@
+# TC-29: index/constraint names in doc vs DB (pg_indexes + pg_constraint)
+DB names:       16  doc names:       16
+in DB not in doc:
+in doc not in DB:
+(empty above = match)

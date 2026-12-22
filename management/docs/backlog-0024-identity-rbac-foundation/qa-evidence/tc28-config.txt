@@ -1,0 +1,11 @@
+# TC-28 config
+12-    properties:
+13-      hibernate:
+14-        jdbc:
+15:          time_zone: UTC # thời gian lưu và đọc theo UTC (Design v1.0 mục 2)
+(timestamptz check: see sql-d-tc28-29-32-33.txt, non_timestamptz = 0)
+24:select count(*) non_timestamptz from information_schema.columns where table_schema='identity' and (column_name like '%\_at' or column_name='locked_until') and data_type<>'timestamp with time zone';
+25: non_timestamptz 
+26------------------
+27-               0
+28-(1 row)

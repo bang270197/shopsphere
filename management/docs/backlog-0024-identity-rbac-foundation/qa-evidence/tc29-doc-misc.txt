@@ -1,0 +1,33 @@
+--- refresh_tokens mentions in doc:
+none
+--- erDiagram count:
+1
+--- ER tables:
+    users {
+    roles {
+    permissions {
+    user_roles {
+    role_permissions {
+    user_security_events {
+--- event types doc vs design:
+  `description`     VARCHAR(500)           Mô tả
+  `metadata`        JSONB                  Thông tin bổ sung không nhạy cảm
+  `created_at`      TIMESTAMPTZ            Thời điểm xảy ra
+
+#### Các loại sự kiện dự kiến
+
+  Event type           Ý nghĩa
+  -------------------- ------------------------
+  `LOGIN_SUCCESS`      Đăng nhập thành công
+  `LOGIN_FAILED`       Đăng nhập thất bại
+  `LOGOUT`             Đăng xuất
+  `PASSWORD_CHANGED`   Đổi mật khẩu
+  `PASSWORD_RESET`     Reset mật khẩu
+  `ACCOUNT_LOCKED`     Khóa tài khoản
+  `ACCOUNT_UNLOCKED`   Mở khóa tài khoản
+  `ACCOUNT_DISABLED`   Vô hiệu hóa tài khoản
+  `ROLE_ASSIGNED`      Gán Role cho User
+  `ROLE_REVOKED`       Thu hồi Role khỏi User
+
+#### Quy ước bảo mật
+

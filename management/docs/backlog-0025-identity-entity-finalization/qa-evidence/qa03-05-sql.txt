@@ -1,0 +1,86 @@
+=== QA-03 (clean data: emails/usernames not used before)
+NOTICE:  1 insert Carol / Carol@X.com -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  2 insert carol / carol@x.com while 1 is live (expect both ux_ rejected) -> REJECTED sqlstate=23505 constraint=ux_users_username_lower
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  3 only email differs-case dup (expect ux_users_email_lower) -> REJECTED sqlstate=23505 constraint=ux_users_email_lower
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  4 only username differs-case dup (expect ux_users_username_lower) -> REJECTED sqlstate=23505 constraint=ux_users_username_lower
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  5 after soft delete: same email other case + same username other case (expect ACCEPTED) -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  6 third live with same email (expect ux_users_email_lower) -> REJECTED sqlstate=23505 constraint=ux_users_email_lower
+ try 
+-----
+ 
+(1 row)
+
+ username |    email    | deleted 
+----------+-------------+---------
+ Carol    | Carol@X.com | t
+ cAROL    | cAROL@x.com | f
+(2 rows)
+
+=== QA-04 role code duplicates (DB level)
+NOTICE:  role code ADMIN dup (expect ux_roles_code) -> REJECTED sqlstate=23505 constraint=ux_roles_code
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  role code admin lowercase (case-sensitive index => ACCEPTED expected) -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  role code SUPPORT new -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  role code SUPPORT dup -> REJECTED sqlstate=23505 constraint=ux_roles_code
+ try 
+-----
+ 
+(1 row)
+
+=== QA-05 lockedUntil timestamptz boundaries
+NOTICE:  locked_until microsecond precision -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  failed_login_attempts -1 (expect ck_users_failed_login_attempts) -> REJECTED sqlstate=23514 constraint=ck_users_failed_login_attempts
+ try 
+-----
+ 
+(1 row)
+
+         locked_until          
+-------------------------------
+ 2026-12-22 10:15:00.123456+00
+(1 row)
+

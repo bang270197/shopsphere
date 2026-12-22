@@ -1,0 +1,72 @@
+package com.shopsphere.identity.domain;
+
+import java.util.Arrays;
+import java.util.Optional;
+
+/**
+ * 12 mã quyền được seed sẵn trong bảng {@code permissions} (mục 3.3 của thiết kế v1.0), dạng {@code resource:action}.
+ * Mã chuỗi ổn định nằm ở {@link #getCode()} (dùng cho {@code hasAuthority('order:update')}), không dựa vào {@code name()}.
+ * {@code Permission.code} vẫn là {@code String} vì module khác sẽ thêm quyền mới bằng migration riêng.
+ */
+public enum PermissionCode {
+    /** Xem sản phẩm. */
+    PRODUCT_READ("product", "read"),
+    /** Quản lý sản phẩm. */
+    PRODUCT_MANAGE("product", "manage"),
+    /** Tạo đơn hàng. */
+    ORDER_CREATE("order", "create"),
+    /** Xem đơn hàng của chính mình. */
+    ORDER_READ_OWN("order", "read_own"),
+    /** Xem mọi đơn hàng. */
+    ORDER_READ("order", "read"),
+    /** Cập nhật đơn hàng. */
+    ORDER_UPDATE("order", "update"),
+    /** Quản lý toàn bộ đơn hàng. */
+    ORDER_MANAGE("order", "manage"),
+    /** Quản lý tồn kho. */
+    INVENTORY_MANAGE("inventory", "manage"),
+    /** Xem người dùng. */
+    USER_READ("user", "read"),
+    /** Cập nhật người dùng. */
+    USER_UPDATE("user", "update"),
+    /** Quản lý vai trò. */
+    ROLE_MANAGE("role", "manage"),
+    /** Quản lý quyền. */
+    PERMISSION_MANAGE("permission", "manage");
+
+    private final String resource;
+    private final String action;
+    private final String code;
+
+    /** Ghép mã quyền từ tài nguyên và hành động để mã luôn khớp {@code resource:action}. */
+    PermissionCode(String resource, String action) {
+        this.resource = resource;
+        this.action = action;
+        this.code = resource + ":" + action;
+    }
+
+    /** Mã quyền {@code resource:action}, đúng như cột {@code permissions.code}. */
+    public String getCode() {
+        return code;
+    }
+
+    /** Tài nguyên, ví dụ {@code order}. */
+    public String getResource() {
+        return resource;
+    }
+
+    /** Hành động, ví dụ {@code read_own}. */
+    public String getAction() {
+        return action;
+    }
+
+    /** So sánh một mã quyền dạng chuỗi (ví dụ {@code Permission.getCode()}) với quyền này. */
+    public boolean matches(String otherCode) {
+        return code.equals(otherCode);
+    }
+
+    /** Tìm quyền theo mã chuỗi; rỗng nếu mã không thuộc 12 quyền seed. */
+    public static Optional<PermissionCode> fromCode(String code) {
+        return Arrays.stream(values()).filter(p -> p.matches(code)).findFirst();
+    }
+}

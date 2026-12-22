@@ -1,0 +1,212 @@
+delete from identity.user_security_events;
+DELETE 6
+delete from identity.user_roles;
+DELETE 5
+delete from identity.users;
+DELETE 11
+=== QA-01 lower() with accented letters (db locale below)
+select datcollate, datctype, pg_encoding_to_char(encoding) enc from pg_database where datname='shopsphere';
+ datcollate |  datctype  | enc  
+------------+------------+------
+ en_US.utf8 | en_US.utf8 | UTF8
+(1 row)
+
+select lower('ÁNH'), lower('Đạt'), lower('İ');
+ lower | lower | lower 
+-------+-------+-------
+ ánh   | đạt   | i
+(1 row)
+
+insert into identity.users(username,email,password_hash) values ('ÁNH','anh@x.com','x');
+INSERT 0 1
+insert into identity.users(username,email,password_hash) values ('ánh','anh2@x.com','x');
+ERROR:  duplicate key value violates unique constraint "ux_users_username_lower"
+DETAIL:  Key (lower(username::text))=(ánh) already exists.
+insert into identity.users(username,email,password_hash) values ('ANH','anh3@x.com','x');
+INSERT 0 1
+select username from identity.users order by 1;
+ username 
+----------
+ ANH
+ ÁNH
+(2 rows)
+
+=== QA-02 two users same email both soft deleted, then a new one
+insert into identity.users(username,email,password_hash,deleted_at) values ('d1','dup@x.com','x',now()),('d2','dup@x.com','x',now());
+INSERT 0 2
+insert into identity.users(username,email,password_hash) values ('d3','DUP@x.com','x');
+INSERT 0 1
+insert into identity.users(username,email,password_hash) values ('d4','dup@x.com','x');
+select username,email,deleted_at is not null deleted from identity.users where lower(email)='dup@x.com' order by username;
+ERROR:  duplicate key value violates unique constraint "ux_users_email_lower"
+DETAIL:  Key (lower(email::text))=(dup@x.com) already exists.
+ username |   email   | deleted 
+----------+-----------+---------
+ d1       | dup@x.com | t
+ d2       | dup@x.com | t
+ d3       | DUP@x.com | f
+(3 rows)
+
+=== QA-03 assigned_by = the user itself (expect accepted; no FK)
+insert into identity.user_roles(user_id,role_id,assigned_by) select u.id,r.id,u.id from identity.users u, identity.roles r where u.username='d3' and r.code='CUSTOMER';
+INSERT 0 1
+select count(*) self_assigned from identity.user_roles where assigned_by=user_id;
+ self_assigned 
+---------------
+             1
+(1 row)
+
+=== QA-04 hard delete user that still has user_roles (expect FK ERROR)
+delete from identity.users where username='d3';
+ERROR:  update or delete on table "users" violates foreign key constraint "user_roles_user_id_fkey" on table "user_roles"
+DETAIL:  Key (id)=(d8bbd1f4-11d7-4af4-9287-a8289bf72ca4) is still referenced from table "user_roles".
+=== QA-04b hard delete role with role_permissions / user_roles (expect FK ERROR); permission with mapping
+delete from identity.roles where code='STAFF';
+ERROR:  update or delete on table "roles" violates foreign key constraint "role_permissions_role_id_fkey" on table "role_permissions"
+DETAIL:  Key (id)=(d80bb483-4479-4426-bf2f-879e2052f847) is still referenced from table "role_permissions".
+delete from identity.permissions where code='order:read';
+ERROR:  update or delete on table "permissions" violates foreign key constraint "role_permissions_permission_id_fkey" on table "role_permissions"
+DETAIL:  Key (id)=(fbde9178-5912-46e3-9214-18b050d7e405) is still referenced from table "role_permissions".
+select (select count(*) from identity.roles) roles, (select count(*) from identity.permissions) perms;
+ roles | perms 
+-------+-------
+     3 |    12
+(1 row)
+
+=== QA-05 metadata: non-JSON, NULL, scalar/array JSON
+insert into identity.user_security_events(event_type,result,metadata) values ('LOGIN_FAILED','FAILURE','not json');
+ERROR:  invalid input syntax for type json
+LINE 1: ...result,metadata) values ('LOGIN_FAILED','FAILURE','not json'...
+                                                             ^
+DETAIL:  Token "not" is invalid.
+CONTEXT:  JSON data, line 1: not...
+insert into identity.user_security_events(event_type,result,metadata) values ('LOGIN_FAILED','FAILURE',null);
+insert into identity.user_security_events(event_type,result,metadata) values ('LOGIN_FAILED','FAILURE','[1,2]');
+ERROR:  null value in column "metadata" of relation "user_security_events" violates not-null constraint
+DETAIL:  Failing row contains (6a1b6eaa-3e74-4c06-9d98-ba9080bc6822, null, null, LOGIN_FAILED, FAILURE, null, null, null, null, 2026-12-22 07:14:57.595224+00).
+INSERT 0 1
+insert into identity.user_security_events(event_type,result,metadata) values ('LOGIN_FAILED','FAILURE','{"role":"STAFF","ip":"1.2.3.4"}');
+INSERT 0 1
+select metadata, jsonb_typeof(metadata) from identity.user_security_events order by created_at;
+              metadata              | jsonb_typeof 
+------------------------------------+--------------
+ [1, 2]                             | array
+ {"ip": "1.2.3.4", "role": "STAFF"} | object
+(2 rows)
+
+=== QA-06 event_type empty / 50 / 51 chars / NULL
+insert into identity.user_security_events(event_type,result) values ('','SUCCESS');
+INSERT 0 1
+insert into identity.user_security_events(event_type,result) values (repeat('x',50),'SUCCESS');
+INSERT 0 1
+insert into identity.user_security_events(event_type,result) values (repeat('x',51),'SUCCESS');
+ERROR:  value too long for type character varying(50)
+insert into identity.user_security_events(event_type,result) values (null,'SUCCESS');
+ERROR:  null value in column "event_type" of relation "user_security_events" violates not-null constraint
+DETAIL:  Failing row contains (2a55b67a-f370-4fef-8813-53d7a1b6731f, null, null, null, SUCCESS, null, null, null, {}, 2026-12-22 07:14:57.5971+00).
+insert into identity.user_security_events(event_type,result) values ('NOT_A_KNOWN_TYPE','SUCCESS');
+INSERT 0 1
+select length(event_type) len from identity.user_security_events where result='SUCCESS' order by 1;
+ len 
+-----
+   0
+  16
+  50
+(3 rows)
+
+=== QA-07 LOCKED with past locked_until; LOCKED with null locked_until; ACTIVE with future locked_until
+insert into identity.users(username,email,password_hash,status,locked_until) values ('l1','l1@x.com','x','LOCKED', now()-interval '1 day');
+INSERT 0 1
+insert into identity.users(username,email,password_hash,status) values ('l2','l2@x.com','x','LOCKED');
+INSERT 0 1
+insert into identity.users(username,email,password_hash,status,locked_until) values ('l3','l3@x.com','x','ACTIVE', now()+interval '1 day');
+INSERT 0 1
+select username,status,locked_until is not null as has_lock, locked_until<now() as past from identity.users where username like 'l_' order by 1;
+ username | status | has_lock | past 
+----------+--------+----------+------
+ l1       | LOCKED | t        | t
+ l2       | LOCKED | f        | 
+ l3       | ACTIVE | t        | f
+(3 rows)
+
+=== QA-08 length limits: username 101, email 256, password_hash 256, ip 46, user_agent 501
+insert into identity.users(username,email,password_hash) values (repeat('u',101),'len1@x.com','x');
+ERROR:  value too long for type character varying(100)
+insert into identity.users(username,email,password_hash) values ('len2',repeat('e',250)||'@x.com','x');
+ERROR:  value too long for type character varying(255)
+insert into identity.users(username,email,password_hash) values ('len3','len3@x.com',repeat('h',256));
+ERROR:  value too long for type character varying(255)
+insert into identity.user_security_events(event_type,result,ip_address) values ('LOGOUT','SUCCESS',repeat('1',46));
+insert into identity.user_security_events(event_type,result,user_agent) values ('LOGOUT','SUCCESS',repeat('a',501));
+insert into identity.user_security_events(event_type,result,ip_address,user_agent) values ('LOGOUT','SUCCESS','2001:0db8:85a3:0000:0000:8a2e:0370:7334', repeat('a',500));
+ERROR:  value too long for type character varying(45)
+ERROR:  value too long for type character varying(500)
+INSERT 0 1
+=== QA-09 empty/whitespace values: username  , email with trailing space (observation)
+insert into identity.users(username,email,password_hash) values ('','empty@x.com','x');
+INSERT 0 1
+insert into identity.users(username,email,password_hash) values ('sp','l1@x.com ','x');
+INSERT 0 1
+select username, email from identity.users where username in ('','sp');
+ username |    email    
+----------+-------------
+          | empty@x.com
+ sp       | l1@x.com 
+(2 rows)
+
+=== QA-10 NOT NULL: user without password_hash / username / email
+insert into identity.users(username,email) values ('np','np@x.com');
+insert into identity.users(email,password_hash) values ('nu@x.com','x');
+ERROR:  null value in column "password_hash" of relation "users" violates not-null constraint
+DETAIL:  Failing row contains (eba07e36-4368-4e1a-a7de-e4ec0dc57e69, np, np@x.com, null, ACTIVE, 0, null, null, null, 2026-12-22 07:14:57.600619+00, 2026-12-22 07:14:57.600619+00, null).
+ERROR:  null value in column "username" of relation "users" violates not-null constraint
+DETAIL:  Failing row contains (1360fbec-77ed-49f7-bda7-d6b51eff1e84, null, nu@x.com, x, ACTIVE, 0, null, null, null, 2026-12-22 07:14:57.600698+00, 2026-12-22 07:14:57.600698+00, null).
+=== QA-11 permission code case: Order:Read coexists with order:read (observation)
+insert into identity.permissions(code,name,resource,action) values ('Order:Read','n','Order','Read');
+INSERT 0 1
+insert into identity.permissions(code,name,resource,action) values ('order:read','dup','order','read');
+select code from identity.permissions where lower(code)='order:read' order by 1;
+ERROR:  duplicate key value violates unique constraint "ux_permissions_code"
+DETAIL:  Key (code)=(order:read) already exists.
+    code    
+------------
+ Order:Read
+ order:read
+(2 rows)
+
+delete from identity.permissions where code='Order:Read';
+DELETE 1
+=== QA-12 role code case: duplicate code with different case (observation)
+insert into identity.roles(code,name) values ('admin','dup');
+INSERT 0 1
+insert into identity.roles(code,name) values ('ADMIN','dup2');
+ERROR:  duplicate key value violates unique constraint "ux_roles_code"
+DETAIL:  Key (code)=(ADMIN) already exists.
+select code from identity.roles where lower(code)='admin' order by 1;
+ code  
+-------
+ ADMIN
+ admin
+(2 rows)
+
+delete from identity.roles where code='admin';
+DELETE 1
+=== QA-13 updated_at is not auto-maintained by DB on UPDATE (observation: JPA does it)
+update identity.users set email='l1b@x.com' where username='l1';
+UPDATE 1
+select updated_at=created_at as updated_at_unchanged from identity.users where username='l1';
+ updated_at_unchanged 
+----------------------
+ t
+(1 row)
+
+=== QA-14 soft delete of a role that still has active mappings: allowed, effective set excludes it (see TC-22a)
+=== QA-15 user_roles for soft-deleted user: accepted by DB (no cross check)
+insert into identity.user_roles(user_id,role_id) select u.id,r.id from identity.users u, identity.roles r where u.username='d1' and r.code='CUSTOMER';
+INSERT 0 1
+select count(*) from identity.user_roles ur join identity.users u on u.id=ur.user_id where u.deleted_at is not null;
+ count 
+-------
+     1
+(1 row)
+

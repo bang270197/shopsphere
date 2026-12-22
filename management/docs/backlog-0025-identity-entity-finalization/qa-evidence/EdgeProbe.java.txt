@@ -1,0 +1,64 @@
+import com.shopsphere.identity.domain.*;
+import java.time.*;
+import java.lang.reflect.*;
+import java.util.UUID;
+
+public class EdgeProbe {
+    static final Instant NOW = Instant.parse("2026-12-22T10:00:00Z");
+    static final Duration F = Duration.ofMinutes(15);
+    static User u() { return new User("alice","a@x.com","SECRETHASH","Ho Ten Bi Mat","0911111111"); }
+    static void p(String s) { System.out.println(s); }
+    public static void main(String[] a) throws Exception {
+        User x = u();
+        p("QA-06 max=1 first failure: " + x.recordLoginFailure(NOW,1,F) + " counter=" + x.getFailedLoginAttempts() + " until=" + x.getLockedUntil());
+        // repeated failures after already locked
+        boolean r2 = x.recordLoginFailure(NOW.plusSeconds(60),1,F);
+        p("QA-07 failure again while locked (max=1): ret=" + r2 + " until=" + x.getLockedUntil() + " (extended from " + NOW.plus(F) + ") counter=" + x.getFailedLoginAttempts());
+        User y = u();
+        for (int i=1;i<=12;i++) { boolean r = y.recordLoginFailure(NOW.plusSeconds(i),5,F); p("  max=5 call#"+i+" ret="+r+" counter="+y.getFailedLoginAttempts()+" until="+y.getLockedUntil()+" status="+y.getStatus()); }
+        // lockedUntil == now
+        User z = u(); z.recordLoginFailure(NOW,1,F); Instant until = NOW.plus(F);
+        p("QA-08 now==lockedUntil: isTempLocked=" + z.isTemporarilyLocked(until) + " canLogin=" + z.canLogin(until) + "; until-1ns locked=" + z.isTemporarilyLocked(until.minusNanos(1)) + "; until+1ns locked=" + z.isTemporarilyLocked(until.plusNanos(1)));
+        // activate after lock with status LOCKED + temp lock
+        User w = u(); w.recordLoginFailure(NOW,1,F); w.lock(); p("before activate: status="+w.getStatus()+" until="+w.getLockedUntil()+" canLogin(NOW)="+w.canLogin(NOW));
+        w.activate(); p("QA-09 after activate: status="+w.getStatus()+" until="+w.getLockedUntil()+" counter="+w.getFailedLoginAttempts()+" canLogin(NOW)="+w.canLogin(NOW));
+        // activate does not touch deleted
+        User d = u(); d.markDeleted(NOW); d.activate(); p("QA-10 deleted+activate canLogin=" + d.canLogin(NOW) + " deletedAt=" + d.getDeletedAt());
+        // changePassword blank variants
+        for (String s : new String[]{"", " ", "\t\n", " ", " "}) {
+            User c = u();
+            try { c.changePassword(s, NOW); p("changePassword(" + s.codePoints().boxed().toList() + ") ACCEPTED hash now=" + c.getPasswordHash().codePoints().boxed().toList()); }
+            catch (Exception e) { p("changePassword(" + s.codePoints().boxed().toList() + ") -> " + e.getClass().getSimpleName() + " hash unchanged=" + c.getPasswordHash() + " changedAt=" + c.getPasswordChangedAt()); }
+        }
+        // overflow instants
+        User o = u();
+        try { o.recordLoginFailure(Instant.MAX,1,F); p("QA-11 Instant.MAX: no exception until=" + o.getLockedUntil()); }
+        catch (Exception e) { p("QA-11 Instant.MAX -> " + e.getClass().getSimpleName() + ": state counter=" + o.getFailedLoginAttempts() + " lockedUntil=" + o.getLockedUntil() + " status=" + o.getStatus()); }
+        User o2 = u();
+        try { o2.recordLoginFailure(NOW,5,Duration.ofSeconds(Long.MAX_VALUE)); p("QA-11b huge lockFor: no exception"); o2.recordLoginFailure(NOW,1,Duration.ofSeconds(Long.MAX_VALUE)); }
+        catch (Exception e) { p("QA-11b huge lockFor max=1 -> " + e.getClass().getSimpleName() + ": counter=" + o2.getFailedLoginAttempts() + " until=" + o2.getLockedUntil()); }
+        User o3 = u(); o3.recordLoginFailure(Instant.MIN,5,F); p("QA-11c Instant.MIN accepted counter="+o3.getFailedLoginAttempts());
+        // Integer.MAX max
+        User m = u(); p("QA-12 max=Integer.MAX_VALUE: " + m.recordLoginFailure(NOW,Integer.MAX_VALUE,F));
+        // toString
+        User t = u();
+        Field f = Class.forName("com.shopsphere.common.persistence.BaseEntity").getDeclaredField("id"); f.setAccessible(true);
+        UUID id = UUID.randomUUID(); f.set(t, id);
+        t.changePassword("NEWSECRETHASH", NOW); t.updateProfile("Ho Ten Moi", "0922222222", Gender.MALE, LocalDate.of(2000,1,1)); t.lock(); t.markDeleted(NOW);
+        String ts = t.toString();
+        p("TC-24 toString=" + ts);
+        p("  contains id=" + ts.contains(id.toString()) + " username=" + ts.contains("alice") + " email=" + ts.contains("a@x.com") + " status=" + ts.contains("LOCKED"));
+        for (String bad : new String[]{"SECRETHASH","NEWSECRETHASH","0911111111","0922222222","Ho Ten","passwordHash","phone","fullName","gender","birth","2000-01-01"}) p("  leaks '" + bad + "': " + ts.contains(bad));
+        // no public setters
+        int setters = 0; for (Method me : User.class.getDeclaredMethods()) if (me.getName().startsWith("set") && Modifier.isPublic(me.getModifiers())) { setters++; p("  PUBLIC SETTER " + me); }
+        p("public setters on User: " + setters);
+        for (Class<?> c : new Class<?>[]{Role.class, UserRole.class, RolePermission.class}) for (Method me : c.getDeclaredMethods()) if (me.getName().startsWith("set") && Modifier.isPublic(me.getModifiers())) p("  PUBLIC SETTER " + me);
+        // Role edge
+        try { new Role("", "n", null, false, true); p("QA-13 Role empty code ACCEPTED by entity (service must validate)"); } catch (Exception e) { p("QA-13 Role empty code -> " + e); }
+        Role sys = new Role("ADMIN","Quản trị",null,true,true); sys.updateDetails("X","Y"); sys.changeAssignable(false);
+        p("QA-14 system role entity: code=" + sys.getCode() + " system=" + sys.isSystem() + " name=" + sys.getName() + " assignable=" + sys.isAssignable() + " (entity doesn't block, per design)");
+        // revoke twice / revoke null
+        UserRole ur = new UserRole(UUID.randomUUID(), UUID.randomUUID(), null); ur.revoke(NOW); ur.revoke(NOW.plusSeconds(99)); p("QA-15 revoke twice: deletedAt=" + ur.getDeletedAt() + " (second overwrote)");
+        try { ur.revoke(null); } catch (Exception e) { p("QA-15 revoke(null) -> " + e.getClass().getSimpleName()); }
+    }
+}

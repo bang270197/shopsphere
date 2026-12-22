@@ -1,0 +1,23 @@
+$ sh ./mvnw -B clean verify   (TC-26)
+[INFO] Running com.shopsphere.identity.repository.IdentityRepositoryTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.823 s -- in com.shopsphere.identity.repository.IdentityRepositoryTest
+[INFO] Running com.shopsphere.identity.IdentityEnumTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.862 s -- in com.shopsphere.identity.IdentityEnumTest
+[INFO] Running com.shopsphere.identity.IdentitySchemaTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.461 s -- in com.shopsphere.identity.IdentitySchemaTest
+[INFO] Running com.shopsphere.identity.UserToStringTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.shopsphere.identity.UserToStringTest
+[INFO] Running com.shopsphere.common.config.ProductionSecretsGuardTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.shopsphere.common.config.ProductionSecretsGuardTest
+[INFO] Running com.shopsphere.common.persistence.BaseEntityTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.900 s -- in com.shopsphere.common.persistence.BaseEntityTest
+[INFO] Running com.shopsphere.common.error.GlobalExceptionHandlerTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.066 s -- in com.shopsphere.common.error.GlobalExceptionHandlerTest
+[INFO] Running com.shopsphere.ApplicationIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.966 s -- in com.shopsphere.ApplicationIntegrationTest
+[INFO] Running com.shopsphere.ModuleBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.786 s -- in com.shopsphere.ModuleBoundaryTest
+[INFO] Tests run: 61, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  14.540 s
+[INFO] Finished at: 2026-12-22T14:15:23+07:00

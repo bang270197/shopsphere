@@ -1,0 +1,216 @@
+=== TC-03 phone (expect ck_users_phone x3)
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  phone 9 digits 091234567 -> REJECTED sqlstate=23514 constraint=ck_users_phone msg=new row for relation "users" violates check constraint "ck_users_phone"
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  phone 10 digits starting 1 (1912345678) -> REJECTED sqlstate=23514 constraint=ck_users_phone msg=new row for relation "users" violates check constraint "ck_users_phone"
+NOTICE:  phone with letter 09123456a8 -> REJECTED sqlstate=23514 constraint=ck_users_phone msg=new row for relation "users" violates check constraint "ck_users_phone"
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  QA phone 11 digits -> REJECTED sqlstate=22001 constraint= msg=value too long for type character varying(10)
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  QA phone empty string -> REJECTED sqlstate=23514 constraint=ck_users_phone msg=new row for relation "users" violates check constraint "ck_users_phone"
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  QA phone leading space " 912345678" -> REJECTED sqlstate=23514 constraint=ck_users_phone msg=new row for relation "users" violates check constraint "ck_users_phone"
+ try 
+-----
+ 
+(1 row)
+
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  QA phone with plus +912345678 -> REJECTED sqlstate=23514 constraint=ck_users_phone msg=new row for relation "users" violates check constraint "ck_users_phone"
+ try 
+-----
+ 
+(1 row)
+
+=== TC-04 gender
+NOTICE:  QA phone arabic-indic digits 0٩١٢٣٤٥٦٧٨ -> REJECTED sqlstate=23514 constraint=ck_users_phone msg=new row for relation "users" violates check constraint "ck_users_phone"
+NOTICE:  gender X -> REJECTED sqlstate=23514 constraint=ck_users_gender msg=new row for relation "users" violates check constraint "ck_users_gender"
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  gender lowercase female -> REJECTED sqlstate=23514 constraint=ck_users_gender msg=new row for relation "users" violates check constraint "ck_users_gender"
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  gender empty string -> REJECTED sqlstate=23514 constraint=ck_users_gender msg=new row for relation "users" violates check constraint "ck_users_gender"
+ try 
+-----
+ 
+(1 row)
+
+=== TC-06 NOT NULL
+NOTICE:  missing full_name -> REJECTED sqlstate=23502 constraint= msg=null value in column "full_name" of relation "users" violates not-null constraint
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  missing phone -> REJECTED sqlstate=23502 constraint= msg=null value in column "phone" of relation "users" violates not-null constraint
+ try 
+-----
+ 
+(1 row)
+
+=== TC-10 enum values vs constraint
+NOTICE:  MALE -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  FEMALE -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  OTHER -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  NULL -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  OUT-OF-ENUM UNKNOWN -> REJECTED sqlstate=23514 constraint=ck_users_gender msg=new row for relation "users" violates check constraint "ck_users_gender"
+ try 
+-----
+ 
+(1 row)
+
+=== QA-01 birth_date extremes (DB records behaviour only)
+NOTICE:  birth_date 2099-12-31 (future) -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  birth_date 9999-12-31 -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  birth_date 0001-01-01 -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  birth_date infinity -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  birth_date 1800-01-01 -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+=== QA-02 full_name empty / whitespace / overlong
+NOTICE:  full_name empty -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  full_name 3 spaces -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  full_name 151 chars -> REJECTED sqlstate=22001 constraint= msg=value too long for type character varying(150)
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  full_name 150 chars -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  full_name 150 Vietnamese multibyte chars -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+=== QA-03 email/username case + soft delete
+NOTICE:  first A@X.com -> REJECTED sqlstate=23505 constraint=ux_users_email_lower msg=duplicate key value violates unique constraint "ux_users_email_lower"
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  dup email a@x.COM same case-insens (expect ux_users_email_lower) -> REJECTED sqlstate=23505 constraint=ux_users_email_lower msg=duplicate key value violates unique constraint "ux_users_email_lower"
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  dup username BOB (expect ux_users_username_lower) -> ACCEPTED
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  after soft-deleting first: a@x.COM again -> REJECTED sqlstate=23505 constraint=ux_users_email_lower msg=duplicate key value violates unique constraint "ux_users_email_lower"
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  after soft-deleting first: BOB again -> REJECTED sqlstate=23505 constraint=ux_users_username_lower msg=duplicate key value violates unique constraint "ux_users_username_lower"
+ try 
+-----
+ 
+(1 row)
+
+NOTICE:  now 2 live with a@x.COM? (expect ux_users_email_lower) -> REJECTED sqlstate=23505 constraint=ux_users_email_lower msg=duplicate key value violates unique constraint "ux_users_email_lower"
+ try 
+-----
+ 
+(1 row)
+
+ username |  email  | deleted 
+----------+---------+---------
+ alice    | a@x.com | f
+(1 row)
+

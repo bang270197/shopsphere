@@ -1,0 +1,362 @@
+# Mô hình dữ liệu — module `identity`
+
+Nguồn sự thật: migration `src/main/resources/db/migration/V2__identity_rbac.sql` (tickets [0024](../../../management/backlog/0024-identity-rbac-foundation.md) và [0025](../../../management/backlog/0025-identity-entity-finalization.md), ADR [0009](../../../management/decisions/0009-adopt-identity-access-design-v1.md) và [0011](../../../management/decisions/0011-customer-profile-columns-stay-in-users.md)), theo thiết kế gốc [`ShopSphere_Identity_Access_Database_Design_v1.0.md`](../../../management/decisions/ShopSphere_Identity_Access_Database_Design_v1.0.md). Mọi bảng nằm trong schema `identity`. Mọi migration sau này đổi bảng của `identity` **phải cập nhật tài liệu này trong cùng thay đổi**.
+
+**Khác thiết kế gốc v1.0 (mục 5.1 `users`):** theo ADR 0011, bốn cột hồ sơ khách `full_name`, `phone`, `gender`, `birth_date` **ở lại trong `users`** (v1.0 đã bỏ chúng sang một schema `customer` chưa tồn tại); `username` do người dùng nhập; thêm sự kiện `REGISTERED`. Mọi phần khác theo v1.0.
+
+Mô hình RBAC: **quyền gắn vào vai trò, người dùng chỉ được gán vai trò**. Quyền hiệu lực của một người = hợp quyền của mọi vai trò họ đang có, tính trên các bản ghi chưa xóa mềm (mục 6).
+
+*Cập nhật lần cuối: 2026-12-22 (ticket 0025: cột hồ sơ trong `users`, enum `Gender`, sự kiện `REGISTERED`, hành vi entity).*
+
+## 1. Sơ đồ quan hệ (ER)
+
+Đường nét liền là khóa ngoại thật (4 cái). `user_security_events` và các cột `assigned_by`, `actor_user_id` chỉ là tham chiếu logic tới `users.id` (không có khóa ngoại).
+
+```mermaid
+erDiagram
+    users ||--o{ user_roles : "được gán (FK)"
+    roles ||--o{ user_roles : "gán cho (FK)"
+    roles ||--o{ role_permissions : "chứa (FK)"
+    permissions ||--o{ role_permissions : "thuộc (FK)"
+    users ||..o{ user_security_events : "phát sinh (logic, không FK)"
+
+    users {
+        uuid id PK
+        varchar username "unique lower(), chưa xóa"
+        varchar email "unique lower(), chưa xóa"
+        varchar password_hash
+        varchar full_name "NOT NULL"
+        varchar phone "NOT NULL, 0 + 9 chữ số, không unique"
+        varchar gender "MALE FEMALE OTHER, null được"
+        date birth_date "null được"
+        varchar status "ACTIVE LOCKED DISABLED"
+        int failed_login_attempts
+        timestamptz locked_until
+        timestamptz password_changed_at
+        timestamptz last_login_at
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz deleted_at
+    }
+    roles {
+        uuid id PK
+        varchar code "unique, chưa xóa"
+        varchar name
+        varchar description
+        boolean is_system
+        boolean is_assignable
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz deleted_at
+    }
+    permissions {
+        uuid id PK
+        varchar code "unique, chưa xóa"
+        varchar name
+        varchar resource
+        varchar action
+        varchar description
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz deleted_at
+    }
+    user_roles {
+        uuid id PK
+        uuid user_id FK
+        uuid role_id FK
+        timestamptz assigned_at
+        uuid assigned_by "logic, không FK"
+        timestamptz deleted_at
+    }
+    role_permissions {
+        uuid id PK
+        uuid role_id FK
+        uuid permission_id FK
+        timestamptz assigned_at
+        timestamptz deleted_at
+    }
+    user_security_events {
+        uuid id PK
+        uuid user_id "logic, có thể null"
+        uuid actor_user_id "logic, có thể null"
+        varchar event_type
+        varchar result "SUCCESS FAILURE"
+        varchar ip_address
+        varchar user_agent
+        varchar description
+        jsonb metadata
+        timestamptz created_at
+    }
+```
+
+## 2. Quy ước chung
+
+- **Khóa chính:** cả 6 bảng đều `uuid PRIMARY KEY DEFAULT gen_random_uuid()`. Hai bảng nối (`user_roles`, `role_permissions`) có id UUID riêng, không dùng khóa kép.
+- **Thời gian:** mọi cột `*_at`, `locked_until` là `timestamptz`; ứng dụng đọc/ghi theo UTC (`spring.jpa.properties.hibernate.jdbc.time_zone=UTC`).
+- **Xóa mềm:** `users`, `roles`, `permissions`, `user_roles`, `role_permissions` có `deleted_at`; `NULL` là hiện hành. `user_security_events` chỉ ghi thêm. Mọi truy vấn "hiện hành" phải lọc `deleted_at IS NULL` viết rõ trong câu truy vấn.
+- **Duy nhất có điều kiện:** các unique index đều `WHERE deleted_at IS NULL`, nên sau khi xóa mềm có thể dùng lại giá trị (chính sách tái sử dụng chưa được Owner xác nhận về nghiệp vụ, ADR 0009 điểm 2).
+- **Khóa ngoại:** đúng 4 FK nội bộ (bảng dưới). `assigned_by`, `actor_user_id`, `user_security_events.user_id` là tham chiếu logic, cố ý không FK.
+
+| Bảng nguồn | Cột | Bảng đích |
+|---|---|---|
+| `user_roles` | `user_id` | `users.id` |
+| `user_roles` | `role_id` | `roles.id` |
+| `role_permissions` | `role_id` | `roles.id` |
+| `role_permissions` | `permission_id` | `permissions.id` |
+
+## 3. Các bảng
+
+### 3.1 `users`
+**Mục đích:** tài khoản đăng nhập dùng chung cho khách và nhân viên (phân biệt bằng vai trò). Chứa hồ sơ khách cơ bản (họ tên, số điện thoại, giới tính, ngày sinh) theo ADR 0011; sổ địa chỉ **chưa** có (ticket riêng sau).
+
+| Cột | Kiểu | Null | Mặc định | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | uuid | không | `gen_random_uuid()` | Khóa chính |
+| `username` | varchar(100) | không | | Tên đăng nhập |
+| `email` | varchar(255) | không | | Email |
+| `password_hash` | varchar(255) | không | | Mật khẩu đã băm (BCrypt ở lát sau), không bao giờ plaintext |
+| `full_name` | varchar(150) | không | | Họ và tên đầy đủ |
+| `phone` | varchar(10) | không | | Số điện thoại: 10 chữ số, bắt đầu bằng 0; **không unique** |
+| `gender` | varchar(10) | có | | Giới tính (enum `Gender`) |
+| `birth_date` | date | có | | Ngày sinh |
+| `status` | varchar(30) | không | `'ACTIVE'` | Trạng thái tài khoản (enum `UserStatus`) |
+| `failed_login_attempts` | int | không | `0` | Số lần đăng nhập sai |
+| `locked_until` | timestamptz | có | | Mốc hết khóa tạm thời |
+| `password_changed_at` | timestamptz | có | | Lần đổi mật khẩu gần nhất |
+| `last_login_at` | timestamptz | có | | Lần đăng nhập thành công gần nhất |
+| `created_at` | timestamptz | không | `now()` | Mốc tạo |
+| `updated_at` | timestamptz | không | `now()` | Mốc sửa |
+| `deleted_at` | timestamptz | có | | Mốc xóa mềm |
+
+**Khóa / chỉ mục / ràng buộc:**
+- `ux_users_username_lower` unique `(lower(username)) WHERE deleted_at IS NULL`
+- `ux_users_email_lower` unique `(lower(email)) WHERE deleted_at IS NULL`
+- `ix_users_status` `(status)`
+- `ck_users_phone`: `phone ~ '^0[0-9]{9}$'`
+- `ck_users_gender`: `gender IN ('MALE','FEMALE','OTHER')` (null vẫn hợp lệ)
+- `ck_users_status`: `status IN ('ACTIVE','LOCKED','DISABLED')`
+- `ck_users_failed_login_attempts`: `failed_login_attempts >= 0`
+
+**Ví dụ:** `alice` / `a@x.com` / `Nguyễn Thị Alice` / `0912345678` / `FEMALE` / `1990-05-20` / `status = ACTIVE`. Hai tài khoản cùng `phone` vẫn hợp lệ; `phone = 091234567` (9 số) hoặc `1912345678` bị từ chối.  Thêm `ALICE` hoặc `A@X.com` khi `alice` còn hiện hành → bị từ chối. Sau khi `alice` bị xóa mềm thì thêm lại được.
+
+### 3.2 `roles`
+**Mục đích:** danh mục vai trò. `code` là định danh ổn định, không phụ thuộc tên hiển thị.
+
+| Cột | Kiểu | Null | Mặc định | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | uuid | không | `gen_random_uuid()` | Khóa chính |
+| `code` | varchar(50) | không | | Mã vai trò, ví dụ `ADMIN` |
+| `name` | varchar(100) | không | | Tên hiển thị |
+| `description` | varchar(255) | có | | Mô tả |
+| `is_system` | boolean | không | `false` | Vai trò hệ thống (không được xóa/đổi mã; bảo vệ thật ở service) |
+| `is_assignable` | boolean | không | `true` | Có được gán cho người dùng không |
+| `created_at`, `updated_at` | timestamptz | không | `now()` | Mốc tạo, sửa |
+| `deleted_at` | timestamptz | có | | Mốc xóa mềm |
+
+**Chỉ mục:** `ux_roles_code` unique `(code) WHERE deleted_at IS NULL`.
+**Ví dụ (seed):** `ADMIN | Quản trị viên | is_system = true | is_assignable = true`.
+
+### 3.3 `permissions`
+**Mục đích:** quyền nhỏ nhất mà backend kiểm tra (`hasAuthority('order:update')`).
+
+| Cột | Kiểu | Null | Mặc định | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | uuid | không | `gen_random_uuid()` | Khóa chính |
+| `code` | varchar(100) | không | | Mã `resource:action` |
+| `name` | varchar(100) | không | | Tên hiển thị |
+| `resource` | varchar(50) | không | | Tài nguyên, ví dụ `order` |
+| `action` | varchar(50) | không | | Hành động, ví dụ `read_own` |
+| `description` | varchar(255) | có | | Mô tả |
+| `created_at`, `updated_at` | timestamptz | không | `now()` | Mốc tạo, sửa |
+| `deleted_at` | timestamptz | có | | Mốc xóa mềm |
+
+**Ràng buộc:** `ux_permissions_code` unique `(code) WHERE deleted_at IS NULL`; `ck_permissions_code`: `code = resource || ':' || action`.
+**Ví dụ (seed):** `order:read_own | Xem đơn của mình | order | read_own`.
+
+### 3.4 `user_roles`
+**Mục đích:** gán vai trò cho người dùng. Thu hồi bằng `deleted_at`; gán lại tạo dòng mới.
+
+| Cột | Kiểu | Null | Mặc định | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | uuid | không | `gen_random_uuid()` | Khóa chính |
+| `user_id` | uuid | không | | FK → `users.id` |
+| `role_id` | uuid | không | | FK → `roles.id` |
+| `assigned_at` | timestamptz | không | `now()` | Mốc gán |
+| `assigned_by` | uuid | có | | Người gán (tham chiếu logic, không FK; null khi hệ thống tự gán) |
+| `deleted_at` | timestamptz | có | | Mốc thu hồi |
+
+**Chỉ mục:** `ux_user_roles_active` unique `(user_id, role_id) WHERE deleted_at IS NULL`; `ix_user_roles_user_id`; `ix_user_roles_role_id`.
+**Ví dụ:** user A có 2 dòng `STAFF`: một dòng đã thu hồi (`deleted_at` có giá trị) và một dòng hiện hành.
+
+### 3.5 `role_permissions`
+**Mục đích:** gán quyền cho vai trò (ma trận ở mục 4). Thu hồi bằng `deleted_at`.
+
+| Cột | Kiểu | Null | Mặc định | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | uuid | không | `gen_random_uuid()` | Khóa chính |
+| `role_id` | uuid | không | | FK → `roles.id` |
+| `permission_id` | uuid | không | | FK → `permissions.id` |
+| `assigned_at` | timestamptz | không | `now()` | Mốc gán |
+| `deleted_at` | timestamptz | có | | Mốc thu hồi |
+
+**Chỉ mục:** `ux_role_permissions_active` unique `(role_id, permission_id) WHERE deleted_at IS NULL`; `ix_role_permissions_role_id`; `ix_role_permissions_permission_id`.
+**Ví dụ:** `STAFF` ↔ `order:update`.
+
+### 3.6 `user_security_events`
+**Mục đích:** nhật ký bảo mật chỉ ghi thêm (không sửa, không xóa mềm).
+
+| Cột | Kiểu | Null | Mặc định | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | uuid | không | `gen_random_uuid()` | Khóa chính |
+| `user_id` | uuid | có | | Người chịu tác động (logic, không FK; null khi tài khoản không tồn tại) |
+| `actor_user_id` | uuid | có | | Người thực hiện (logic, không FK) |
+| `event_type` | varchar(50) | không | | Loại sự kiện (enum `SecurityEventType`, mục 5) |
+| `result` | varchar(30) | không | | `SUCCESS` hoặc `FAILURE` |
+| `ip_address` | varchar(45) | có | | Địa chỉ IP |
+| `user_agent` | varchar(500) | có | | Trình duyệt/thiết bị |
+| `description` | varchar(500) | có | | Mô tả |
+| `metadata` | jsonb | không | `'{}'` | Thông tin bổ sung không nhạy cảm |
+| `created_at` | timestamptz | không | `now()` | Mốc xảy ra |
+
+**Chỉ mục / ràng buộc:** `ix_user_security_events_user_created` `(user_id, created_at DESC)`; `ck_user_security_events_result`: `result IN ('SUCCESS','FAILURE')`. **Không** check `event_type` (danh sách còn mở rộng) và **không** index `actor_user_id` (chưa có nhu cầu tra cứu).
+**Ví dụ:** ADMIN gán vai trò: `user_id` = người bị tác động, `actor_user_id` = ADMIN, `event_type = ROLE_ASSIGNED`, `result = SUCCESS`, `metadata = {"role":"STAFF"}`.
+
+## 4. Seed và ma trận vai trò × quyền
+
+3 vai trò hệ thống (`is_system = true`): `CUSTOMER`, `STAFF`, `ADMIN`. 12 quyền. `ADMIN` được cấp cả 12 qua `role_permissions` (không có ngoại lệ "ADMIN vượt mọi kiểm tra").
+
+| Quyền | `CUSTOMER` | `STAFF` | `ADMIN` |
+|---|:-:|:-:|:-:|
+| `product:read` | x | x | x |
+| `product:manage` | | | x |
+| `order:create` | x | | x |
+| `order:read_own` | x | | x |
+| `order:read` | | x | x |
+| `order:update` | | x | x |
+| `order:manage` | | | x |
+| `inventory:manage` | | | x |
+| `user:read` | | | x |
+| `user:update` | | | x |
+| `role:manage` | | | x |
+| `permission:manage` | | | x |
+| **Tổng** | **3** | **3** | **12** |
+
+Khi thêm quyền mới, migration của module đó phải thêm dòng `permissions` và cập nhật `role_permissions` của `ADMIN`.
+
+## 5. Loại sự kiện bảo mật (`event_type`) — 11 giá trị
+
+| Giá trị | Ý nghĩa |
+|---|---|
+| `LOGIN_SUCCESS` | Đăng nhập thành công |
+| `LOGIN_FAILED` | Đăng nhập thất bại |
+| `LOGOUT` | Đăng xuất |
+| `PASSWORD_CHANGED` | Đổi mật khẩu |
+| `PASSWORD_RESET` | Đặt lại mật khẩu |
+| `ACCOUNT_LOCKED` | Khóa tài khoản |
+| `ACCOUNT_UNLOCKED` | Mở khóa tài khoản |
+| `ACCOUNT_DISABLED` | Vô hiệu hóa tài khoản |
+| `ROLE_ASSIGNED` | Gán vai trò cho người dùng |
+| `ROLE_REVOKED` | Thu hồi vai trò khỏi người dùng |
+| `REGISTERED` | Đăng ký tài khoản mới (thêm theo ADR 0011) |
+
+Quy tắc: không ghi mật khẩu, access/refresh token, `phone`, `email` hay thông tin xác thực nhạy cảm vào `description` hoặc `metadata`.
+
+## 6. Quy tắc nghiệp vụ gắn với dữ liệu
+
+- **Quyền hiệu lực** = chuỗi `users → user_roles → roles → role_permissions → permissions`, lọc `deleted_at IS NULL` ở cả 5 bảng (người dùng, hai bảng nối, vai trò, quyền). `PermissionRepository.findEffectiveCodesByUserId` làm đúng việc này; không có quyền thì trả tập rỗng. Role/Permission đang gán bị xóa mềm thì không được tính (ADR 0009 điểm 5). Hiện chưa lọc theo `users.status`: kiểm `status`/`locked_until` thuộc lát đăng nhập.
+- **Tìm tài khoản** theo email/username không phân biệt hoa/thường, chỉ bản ghi chưa xóa.
+- **Bảo vệ ADMIN** (không xóa/đổi mã vai trò `ADMIN`, ADMIN cuối cùng, chỉ ADMIN gán/thu hồi vai trò, không tự đăng ký ra ADMIN) thực thi ở service ở các lát sau, không chỉ dựa vào cột `is_system`/`is_assignable`.
+- **Bootstrap ADMIN đầu tiên** chưa làm: sau `V2` chưa có tài khoản nào.
+- **Gán/thu hồi vai trò** phải ghi `ROLE_ASSIGNED`/`ROLE_REVOKED` (lát quản trị).
+- **Ngưỡng đăng nhập sai / thời gian khóa** do lát đăng nhập quyết (truyền vào `User.recordLoginFailure`); quy tắc khóa nằm trong entity (mục 10).
+- **Chuẩn hóa dữ liệu vào** (ADR 0011): email lưu chữ thường và đã cắt khoảng trắng, username chỉ cắt khoảng trắng — làm ở service đăng ký, không ở entity.
+- Xóa cứng `users` không động tới `user_security_events` (không FK).
+
+## 7. Enum Java khớp với DB
+
+Quy ước: hằng số tập cố định là `enum`, lưu bằng `@Enumerated(EnumType.STRING)` (không bao giờ `ORDINAL`); DB giữ `varchar` + check constraint.
+
+| Enum (`identity/domain`) | Cột | Giá trị | Ghi chú |
+|---|---|---|---|
+| `UserStatus` | `users.status` | `ACTIVE`, `LOCKED`, `DISABLED` | check `ck_users_status` |
+| `Gender` | `users.gender` | `MALE`, `FEMALE`, `OTHER` | check `ck_users_gender`; null được |
+| `SecurityEventResult` | `user_security_events.result` | `SUCCESS`, `FAILURE` | check `ck_user_security_events_result` |
+| `SecurityEventType` | `user_security_events.event_type` | 11 giá trị mục 5 | DB không check |
+| `SystemRole` | `roles.code` (3 dòng seed) | `CUSTOMER`, `STAFF`, `ADMIN` | `getCode()`, `matches()`, `fromCode()`; `Role.code` vẫn `String` vì vai trò có thể tạo động |
+| `PermissionCode` | `permissions.code` (12 dòng seed) | 12 mã mục 4 | `getCode()` = `resource:action`, `getResource()`, `getAction()`; `Permission.code` vẫn `String` |
+
+`@PreAuthorize` cần hằng chuỗi lúc biên dịch; chưa có lớp hằng chuỗi (để lát phân quyền quyết). Test `IdentityEnumTest` giữ cho enum và DB không lệch nhau (mọi `PermissionCode`/`SystemRole` có đúng một dòng seed; check constraint chấp nhận đúng tập giá trị enum).
+
+## 8. Entity và lớp base (`common/persistence`)
+
+Mỗi entity kế thừa đúng lớp cha khớp cột bảng của nó; không thêm cột vào bảng chỉ để dùng chung lớp cha.
+
+```mermaid
+classDiagram
+    BaseEntity <|-- SoftDeletableEntity
+    BaseEntity <|-- CreatedAtEntity
+    CreatedAtEntity <|-- AuditableEntity
+    AuditableEntity <|-- SoftDeletableAuditableEntity
+    SoftDeletableEntity <|-- UserRole
+    SoftDeletableEntity <|-- RolePermission
+    CreatedAtEntity <|-- SecurityEvent
+    SoftDeletableAuditableEntity <|-- User
+    SoftDeletableAuditableEntity <|-- Role
+    SoftDeletableAuditableEntity <|-- Permission
+    class BaseEntity { id UUID }
+    class SoftDeletableEntity { deletedAt }
+    class CreatedAtEntity { createdAt }
+    class AuditableEntity { updatedAt }
+    class SoftDeletableAuditableEntity { deletedAt }
+```
+
+| Lớp | Cột mang | Dùng cho |
+|---|---|---|
+| `BaseEntity` | `id` | gốc của mọi entity |
+| `SoftDeletableEntity` | `id`, `deleted_at` | `user_roles`, `role_permissions` (có `assigned_at` riêng, không có `created_at`/`updated_at`) |
+| `CreatedAtEntity` | `id`, `created_at` | `user_security_events` |
+| `AuditableEntity` | `id`, `created_at`, `updated_at` | trung gian |
+| `SoftDeletableAuditableEntity` | `id`, `created_at`, `updated_at`, `deleted_at` | `users`, `roles`, `permissions` |
+
+`deleted_at` nằm ở hai lớp vì Java chỉ cho kế thừa một lớp cha. Test `BaseEntityTest.everyEntityMapsExactlyTheColumnsOfItsTable` chứng minh mỗi entity ánh xạ đúng và đủ cột của bảng. Entity không định nghĩa `equals/hashCode` tự động (ADR 0008); `User.toString()` chỉ in id, username, email, status (không in `passwordHash`, `phone`, `fullName`).
+
+## 9. Cách tạo lại DB dev
+`V2` đã được viết lại tại chỗ (ADR 0009). DB dev nào đã chạy `V2` cũ sẽ báo lỗi checksum của Flyway: xóa DB dev rồi chạy lại. Từ lúc Owner commit, `V2` là bất biến; thay đổi sau đó đi bằng migration `V3+` và cập nhật tài liệu này.
+
+## 10. Hành vi của entity
+
+Entity không có setter rời (trừ khi ghi chú khác); thay đổi đi qua method có tên. Thời điểm hiện tại luôn do người gọi truyền vào. Entity **không** chuẩn hóa dữ liệu vào (đó là việc của service).
+
+### 10.1 `User`
+| Method | Hành vi |
+|---|---|
+| `new User(username, email, passwordHash, fullName, phone)` | Cả 5 tham số bắt buộc (null → `NullPointerException`); `status = ACTIVE`, bộ đếm 0, không khóa. `gender`/`birthDate` đặt sau bằng `updateProfile`. |
+| `updateProfile(fullName, phone, gender, birthDate)` | Đổi bốn trường; `fullName`/`phone` bắt buộc, `gender`/`birthDate` nhận null. |
+| `recordLoginSuccess(now)` | `lastLoginAt = now`, `failedLoginAttempts = 0`, `lockedUntil = null`. |
+| `recordLoginFailure(now, maxAttempts, lockFor) → boolean` | Tăng bộ đếm; nếu đạt/vượt `maxAttempts` thì `lockedUntil = now + lockFor`, bộ đếm về 0, trả `true`; ngược lại `false`. `status` **không đổi**. `maxAttempts <= 0` hoặc `lockFor` không dương → `IllegalArgumentException`; tham số null → `NullPointerException`; cả hai trường hợp không đổi trạng thái. |
+| `changePassword(newPasswordHash, now)` | Đặt hash mới (không được rỗng/blank) và `passwordChangedAt = now`. |
+| `disable()` / `lock()` / `activate()` | `DISABLED` / `LOCKED` (ADMIN khóa thủ công) / `ACTIVE` kèm xóa `lockedUntil` và bộ đếm. |
+| `isTemporarilyLocked(now)` | `lockedUntil != null && lockedUntil.isAfter(now)` (đúng mốc hết hạn coi như đã hết khóa). |
+| `canLogin(now)` | Chưa xóa mềm **và** `status == ACTIVE` **và** không khóa tạm. |
+
+**Hai loại khóa:** khóa tạm do đăng nhập sai chỉ đặt `lockedUntil` (`status` vẫn `ACTIVE`, tự hết hạn); `status = LOCKED` do ADMIN đặt thủ công và chỉ `activate()` mới mở.
+
+```mermaid
+stateDiagram-v2
+    [*] --> ACTIVE: new User
+    ACTIVE --> TamKhoa: recordLoginFailure đạt ngưỡng (đặt lockedUntil)
+    TamKhoa --> ACTIVE: hết lockedUntil, hoặc recordLoginSuccess, hoặc activate
+    ACTIVE --> LOCKED: lock (ADMIN)
+    ACTIVE --> DISABLED: disable
+    LOCKED --> ACTIVE: activate
+    DISABLED --> ACTIVE: activate
+    note right of TamKhoa: status vẫn ACTIVE; canLogin = false
+```
+
+### 10.2 `Role`, `Permission`, bảng nối
+- `Role`: `new Role(code, name, description, system, assignable)` (`code`, `name` bắt buộc), `updateDetails(name, description)`, `changeAssignable(boolean)`. Entity **không** cấm xóa hay đổi mã vai trò hệ thống; việc bảo vệ đó ở service.
+- `Permission`: chỉ đọc (quyền chỉ thêm bằng migration).
+- `UserRole`, `RolePermission`: `assignedAt` là `null` đến lúc lưu, `@PrePersist` đặt giá trị (không đổi khi cập nhật); `isActive()` = `deletedAt == null`; `revoke(at)` gọi `markDeleted(at)`.
+
+## 11. Ghi chú thay đổi
+- **2026-12-22 (ticket 0025):** thêm `full_name`, `phone`, `gender`, `birth_date` và hai check constraint vào `users` (sửa `V2` tại chỗ, ADR 0011; DB dev đã chạy `V2` cũ phải xóa); thêm `Gender`, `SecurityEventType.REGISTERED`; thay `@Setter status` bằng method nghiệp vụ; thêm hành vi cho `Role`, `UserRole`, `RolePermission`.

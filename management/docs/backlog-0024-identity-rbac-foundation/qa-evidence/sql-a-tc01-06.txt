@@ -1,0 +1,103 @@
+=== flyway history
+select installed_rank,version,description,success from public.flyway_schema_history;
+ installed_rank | version |      description      | success 
+----------------+---------+-----------------------+---------
+              1 | 1       | create module schemas | t
+              2 | 2       | identity rbac         | t
+(2 rows)
+
+=== TC-01 tables in schema identity
+select table_name from information_schema.tables where table_schema='identity' order by 1;
+      table_name      
+----------------------
+ permissions
+ role_permissions
+ roles
+ user_roles
+ user_security_events
+ users
+(6 rows)
+
+select count(*) as refresh_tokens_exists from information_schema.tables where table_name='refresh_tokens';
+ refresh_tokens_exists 
+-----------------------
+                     0
+(1 row)
+
+=== TC-02 id column types (all 6 tables)
+select table_name, data_type, column_default from information_schema.columns where table_schema='identity' and column_name='id' order by 1;
+      table_name      | data_type |  column_default   
+----------------------+-----------+-------------------
+ permissions          | uuid      | gen_random_uuid()
+ role_permissions     | uuid      | gen_random_uuid()
+ roles                | uuid      | gen_random_uuid()
+ user_roles           | uuid      | gen_random_uuid()
+ user_security_events | uuid      | gen_random_uuid()
+ users                | uuid      | gen_random_uuid()
+(6 rows)
+
+=== TC-03 users columns
+select column_name,data_type,is_nullable,column_default,character_maximum_length from information_schema.columns where table_schema='identity' and table_name='users' order by ordinal_position;
+      column_name      |        data_type         | is_nullable |       column_default        | character_maximum_length 
+-----------------------+--------------------------+-------------+-----------------------------+--------------------------
+ id                    | uuid                     | NO          | gen_random_uuid()           |                         
+ username              | character varying        | NO          |                             |                      100
+ email                 | character varying        | NO          |                             |                      255
+ password_hash         | character varying        | NO          |                             |                      255
+ status                | character varying        | NO          | 'ACTIVE'::character varying |                       30
+ failed_login_attempts | integer                  | NO          | 0                           |                         
+ locked_until          | timestamp with time zone | YES         |                             |                         
+ password_changed_at   | timestamp with time zone | YES         |                             |                         
+ last_login_at         | timestamp with time zone | YES         |                             |                         
+ created_at            | timestamp with time zone | NO          | now()                       |                         
+ updated_at            | timestamp with time zone | NO          | now()                       |                         
+ deleted_at            | timestamp with time zone | YES         |                             |                         
+(12 rows)
+
+select column_name from information_schema.columns where table_schema='identity' and table_name='users' and column_name in ('full_name','phone','gender','birth_date','active') ;
+ column_name 
+-------------
+(0 rows)
+
+=== TC-04 roles
+select code,name,is_system,is_assignable from identity.roles order by code;
+   code   |     name      | is_system | is_assignable 
+----------+---------------+-----------+---------------
+ ADMIN    | Quản trị viên | t         | t
+ CUSTOMER | Khách hàng    | t         | t
+ STAFF    | Nhân viên     | t         | t
+(3 rows)
+
+=== TC-05 permissions
+select code,resource,action,(code = resource||':'||action) as code_ok from identity.permissions order by code;
+       code        |  resource  |  action  | code_ok 
+-------------------+------------+----------+---------
+ inventory:manage  | inventory  | manage   | t
+ order:create      | order      | create   | t
+ order:manage      | order      | manage   | t
+ order:read        | order      | read     | t
+ order:read_own    | order      | read_own | t
+ order:update      | order      | update   | t
+ permission:manage | permission | manage   | t
+ product:manage    | product    | manage   | t
+ product:read      | product    | read     | t
+ role:manage       | role       | manage   | t
+ user:read         | user       | read     | t
+ user:update       | user       | update   | t
+(12 rows)
+
+select count(*) total, count(*) filter (where code = resource||':'||action) ok from identity.permissions;
+ total | ok 
+-------+----
+    12 | 12
+(1 row)
+
+=== TC-06 effective permissions per role
+select r.code role, count(*) n, string_agg(p.code, ', ' order by p.code) perms from identity.roles r join identity.role_permissions rp on rp.role_id=r.id and rp.deleted_at is null join identity.permissions p on p.id=rp.permission_id and p.deleted_at is null where r.deleted_at is null group by r.code order by r.code;
+   role   | n  |                                                                                    perms                                                                                     
+----------+----+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ADMIN    | 12 | inventory:manage, order:create, order:manage, order:read, order:read_own, order:update, permission:manage, product:manage, product:read, role:manage, user:read, user:update
+ CUSTOMER |  3 | order:create, order:read_own, product:read
+ STAFF    |  3 | order:read, order:update, product:read
+(3 rows)
+

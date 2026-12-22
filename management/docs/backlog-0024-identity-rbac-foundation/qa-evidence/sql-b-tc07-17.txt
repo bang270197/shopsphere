@@ -1,0 +1,151 @@
+=== TC-07 case-insensitive unique (expect 2 ERRORs)
+insert into identity.users(username,email,password_hash) values ('alice','a@x.com','x');
+INSERT 0 1
+insert into identity.users(username,email,password_hash) values ('bob','A@X.com','x');
+insert into identity.users(username,email,password_hash) values ('ALICE','b@x.com','x');
+ERROR:  duplicate key value violates unique constraint "ux_users_email_lower"
+DETAIL:  Key (lower(email::text))=(a@x.com) already exists.
+select username,email from identity.users order by username;
+ERROR:  duplicate key value violates unique constraint "ux_users_username_lower"
+DETAIL:  Key (lower(username::text))=(alice) already exists.
+ username |  email  
+----------+---------
+ alice    | a@x.com
+(1 row)
+
+=== TC-08 soft-deleted email reuse (expect success)
+update identity.users set deleted_at=now() where username='alice';
+UPDATE 1
+insert into identity.users(username,email,password_hash) values ('alice2','a@x.com','x');
+INSERT 0 1
+insert into identity.users(username,email,password_hash) values ('alice','z@x.com','x');
+INSERT 0 1
+select username,email,deleted_at is not null as deleted from identity.users order by created_at,username;
+ username |  email  | deleted 
+----------+---------+---------
+ alice    | a@x.com | t
+ alice2   | a@x.com | f
+ alice    | z@x.com | f
+(3 rows)
+
+=== TC-09 duplicate active user_roles (expect ERROR on 2nd)
+insert into identity.user_roles(user_id,role_id) select u.id,r.id from identity.users u, identity.roles r where u.username='alice2' and r.code='STAFF';
+INSERT 0 1
+insert into identity.user_roles(user_id,role_id) select u.id,r.id from identity.users u, identity.roles r where u.username='alice2' and r.code='STAFF';
+=== TC-10 revoke then reassign (expect success, 2 rows)
+update identity.user_roles set deleted_at=now() where user_id=(select id from identity.users where username='alice2');
+ERROR:  duplicate key value violates unique constraint "ux_user_roles_active"
+DETAIL:  Key (user_id, role_id)=(2692d6f7-909f-4e36-bb6b-623bb6754dd7, d80bb483-4479-4426-bf2f-879e2052f847) already exists.
+UPDATE 1
+insert into identity.user_roles(user_id,role_id) select u.id,r.id from identity.users u, identity.roles r where u.username='alice2' and r.code='STAFF';
+INSERT 0 1
+select r.code, ur.deleted_at is not null as revoked from identity.user_roles ur join identity.roles r on r.id=ur.role_id where ur.user_id=(select id from identity.users where username='alice2');
+ code  | revoked 
+-------+---------
+ STAFF | f
+ STAFF | t
+(2 rows)
+
+=== TC-11 duplicate role_permissions (expect ERROR), revoke, re-add (expect OK)
+insert into identity.role_permissions(role_id,permission_id) select r.id,p.id from identity.roles r, identity.permissions p where r.code='STAFF' and p.code='product:read';
+ERROR:  duplicate key value violates unique constraint "ux_role_permissions_active"
+DETAIL:  Key (role_id, permission_id)=(d80bb483-4479-4426-bf2f-879e2052f847, 6c121cc1-7353-4ef7-b231-63c6f9b2019a) already exists.
+update identity.role_permissions set deleted_at=now() where role_id=(select id from identity.roles where code='STAFF') and permission_id=(select id from identity.permissions where code='product:read');
+UPDATE 1
+insert into identity.role_permissions(role_id,permission_id) select r.id,p.id from identity.roles r, identity.permissions p where r.code='STAFF' and p.code='product:read';
+INSERT 0 1
+select count(*) total, count(*) filter (where deleted_at is null) active from identity.role_permissions where role_id=(select id from identity.roles where code='STAFF') and permission_id=(select id from identity.permissions where code='product:read');
+ total | active 
+-------+--------
+     2 |      1
+(1 row)
+
+=== TC-12 check status / failed_login_attempts (expect 2 ERRORs)
+insert into identity.users(username,email,password_hash,status) values ('s1','s1@x.com','x','FOO');
+ERROR:  new row for relation "users" violates check constraint "ck_users_status"
+DETAIL:  Failing row contains (febce4bc-08e5-4ffc-95bb-b6a510334d5e, s1, s1@x.com, x, FOO, 0, null, null, null, 2026-12-22 07:13:21.136675+00, 2026-12-22 07:13:21.136675+00, null).
+insert into identity.users(username,email,password_hash,failed_login_attempts) values ('s2','s2@x.com','x',-1);
+ERROR:  new row for relation "users" violates check constraint "ck_users_failed_login_attempts"
+DETAIL:  Failing row contains (3245236a-41cb-4904-8405-7b4e655bb614, s2, s2@x.com, x, ACTIVE, -1, null, null, null, 2026-12-22 07:13:21.136776+00, 2026-12-22 07:13:21.136776+00, null).
+=== TC-13 result check (expect ERROR)
+insert into identity.user_security_events(event_type,result) values ('LOGIN_FAILED','MAYBE');
+ERROR:  new row for relation "user_security_events" violates check constraint "ck_user_security_events_result"
+DETAIL:  Failing row contains (ecb8f24f-0ba3-4ba4-9635-3fd5fb8982ae, null, null, LOGIN_FAILED, MAYBE, null, null, null, {}, 2026-12-22 07:13:21.13696+00).
+=== TC-14 permission code mismatch (expect ERROR)
+insert into identity.permissions(code,name,resource,action) values ('foo:bar','n','foo','baz');
+ERROR:  new row for relation "permissions" violates check constraint "ck_permissions_code"
+DETAIL:  Failing row contains (7b544e95-100b-41cd-a62c-955d51cf85ee, foo:bar, n, foo, baz, null, 2026-12-22 07:13:21.13722+00, 2026-12-22 07:13:21.13722+00, null).
+insert into identity.permissions(code,name,resource,action) values ('foobar','n','foo','bar');
+ERROR:  new row for relation "permissions" violates check constraint "ck_permissions_code"
+DETAIL:  Failing row contains (5a26037f-ddde-4fc6-bd5c-778ae59e382d, foobar, n, foo, bar, null, 2026-12-22 07:13:21.137333+00, 2026-12-22 07:13:21.137333+00, null).
+=== TC-15 FK user_roles (expect 3 ERRORs: bad user, bad role, both)
+insert into identity.user_roles(user_id,role_id) select gen_random_uuid(), id from identity.roles where code='STAFF';
+ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey"
+DETAIL:  Key (user_id)=(e1ebc61a-4004-4cb1-b563-54b7633aa17b) is not present in table "users".
+insert into identity.user_roles(user_id,role_id) select id, gen_random_uuid() from identity.users where username='alice2';
+insert into identity.user_roles(user_id,role_id) values (gen_random_uuid(), gen_random_uuid());
+ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_role_id_fkey"
+DETAIL:  Key (role_id)=(6ce45e12-2e25-4821-a362-a39e798aa299) is not present in table "roles".
+ERROR:  insert or update on table "user_roles" violates foreign key constraint "user_roles_user_id_fkey"
+DETAIL:  Key (user_id)=(8ac510ca-c6ac-4661-8716-bd30e531ba82) is not present in table "users".
+=== TC-15b FK role_permissions bad ids (expect 2 ERRORs)
+insert into identity.role_permissions(role_id,permission_id) select id, gen_random_uuid() from identity.roles where code='STAFF';
+ERROR:  insert or update on table "role_permissions" violates foreign key constraint "role_permissions_permission_id_fkey"
+DETAIL:  Key (permission_id)=(2b9fa8c7-569b-494c-899d-2808111d8bcb) is not present in table "permissions".
+insert into identity.role_permissions(role_id,permission_id) select gen_random_uuid(), id from identity.permissions where code='order:read';
+ERROR:  insert or update on table "role_permissions" violates foreign key constraint "role_permissions_role_id_fkey"
+DETAIL:  Key (role_id)=(17405723-039e-48ce-bb19-a4c8c2cea83a) is not present in table "roles".
+=== TC-16 logical refs without FK (expect success)
+insert into identity.user_roles(user_id,role_id,assigned_by) select u.id, r.id, gen_random_uuid() from identity.users u, identity.roles r where u.username='alice2' and r.code='CUSTOMER';
+INSERT 0 1
+insert into identity.user_security_events(user_id,actor_user_id,event_type,result) values (gen_random_uuid(),gen_random_uuid(),'ROLE_ASSIGNED','SUCCESS');
+INSERT 0 1
+insert into identity.user_security_events(user_id,actor_user_id,event_type,result) values (null,null,'LOGIN_FAILED','FAILURE');
+INSERT 0 1
+select count(*) from identity.user_security_events;
+ count 
+-------
+     2
+(1 row)
+
+=== TC-16b FK list (only 4 FKs expected)
+select conrelid::regclass t, conname, pg_get_constraintdef(oid) from pg_constraint where contype='f' and connamespace='identity'::regnamespace order by 1,2;
+             t             |               conname               |                      pg_get_constraintdef                       
+---------------------------+-------------------------------------+-----------------------------------------------------------------
+ identity.user_roles       | user_roles_role_id_fkey             | FOREIGN KEY (role_id) REFERENCES identity.roles(id)
+ identity.user_roles       | user_roles_user_id_fkey             | FOREIGN KEY (user_id) REFERENCES identity.users(id)
+ identity.role_permissions | role_permissions_permission_id_fkey | FOREIGN KEY (permission_id) REFERENCES identity.permissions(id)
+ identity.role_permissions | role_permissions_role_id_fkey       | FOREIGN KEY (role_id) REFERENCES identity.roles(id)
+(4 rows)
+
+=== TC-17 hard delete user keeps events
+create temp table _t as select id from identity.users where username='bob' limit 0;
+SELECT 0
+insert into identity.users(username,email,password_hash) values ('evuser','ev@x.com','x');
+INSERT 0 1
+insert into identity.user_security_events(user_id,event_type,result) select id,'LOGIN_SUCCESS','SUCCESS' from identity.users where username='evuser';
+INSERT 0 1
+insert into identity.user_security_events(user_id,event_type,result) select id,'LOGOUT','SUCCESS' from identity.users where username='evuser';
+INSERT 0 1
+create temp table _evid as select id uid from identity.users where username='evuser';
+SELECT 1
+select count(*) before_delete from identity.user_security_events where user_id=(select uid from _evid);
+ before_delete 
+---------------
+             2
+(1 row)
+
+delete from identity.users where username='evuser';
+DELETE 1
+select count(*) after_delete, count(distinct user_id)=1 same_user_id, bool_and(user_id=(select uid from _evid)) user_id_unchanged from identity.user_security_events where user_id=(select uid from _evid);
+ after_delete | same_user_id | user_id_unchanged 
+--------------+--------------+-------------------
+            2 | t            | t
+(1 row)
+
+select count(*) users_left from identity.users where id=(select uid from _evid);
+ users_left 
+------------
+          0
+(1 row)
+

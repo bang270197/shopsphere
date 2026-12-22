@@ -1,0 +1,11 @@
+$ sh ./mvnw -B test -Dtest=IdentityRepositoryTest,IdentityEnumTest,UserToStringTest,BaseEntityTest
+[INFO] Running com.shopsphere.identity.repository.IdentityRepositoryTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.602 s -- in com.shopsphere.identity.repository.IdentityRepositoryTest
+[INFO] Running com.shopsphere.identity.IdentityEnumTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.874 s -- in com.shopsphere.identity.IdentityEnumTest
+[INFO] Running com.shopsphere.identity.UserToStringTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.shopsphere.identity.UserToStringTest
+[INFO] Running com.shopsphere.common.persistence.BaseEntityTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.896 s -- in com.shopsphere.common.persistence.BaseEntityTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

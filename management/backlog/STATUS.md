@@ -17,24 +17,7 @@
 
 | ID | Title | Waiting on | Detail |
 |----|-------|-----------|--------|
-| [0006](0006-storefront-phase1-foundation-home.md) | Storefront phase 1 — foundation + home page | Owner's visual review (run `npm run dev` in `frontend`), then commit | Built; lint, 30 tests, build green |
-| [0007](0007-storefront-phase2-product-listing.md) | Storefront phase 2a — product listing, categories, search | Owner's visual review, then commit | Built; lint, 55 tests, build green |
-| [0008](0008-storefront-phase2b-product-detail.md) | Storefront phase 2b — product detail page | Owner's visual review, then commit | Built; lint, 85 tests, build green |
-| [0009](0009-storefront-phase3a-cart-page.md) | Storefront phase 3a — cart page | Owner's visual review, then commit | Built; lint, 123 tests, build green |
-| [0010](0010-storefront-phase3b-checkout.md) | Storefront phase 3b — checkout, order engine, COD | Owner's visual review, then commit | Built; lint, 352 tests, build green; tamper-proof snapshot verified |
-| [0023](0023-admin-staff-permissions.md) | Admin — staff accounts, roles and permissions | Owner's visual review, then commit | Built; lint, 1377 tests, build green |
-| [0022](0022-admin-fulfilment.md) | Admin — fulfilment (prepare, hand over, deliver, complete) | Owner's visual review, then commit | Built; lint, 1290 tests, build green |
-| [0021](0021-admin-orders.md) | Admin — order management | Owner's visual review, then commit | Built; lint, 1198 tests, build green |
-| [0020](0020-admin-inventory.md) | Admin — inventory (on-hand/reserved/available, adjustments, holds) | Owner's visual review, then commit | Built; lint, 1076 tests, build green |
-| [0019](0019-admin-products.md) | Admin — product management (SKU, variants, images, hide) | Owner's visual review, then commit | Built; lint, 1037 tests, build green |
-| [0018](0018-admin-categories.md) | Admin — category management | Owner's visual review, then commit | Built; lint, 929 tests, build green |
-| [0017](0017-admin-foundation-dashboard.md) | Admin foundation — staff sign-in, roles/permissions, shell, dashboard | Owner's visual review, then commit | Built; lint, 877 tests, build green |
-| [0016](0016-storefront-mvp-scope-hygiene.md) | Storefront — MVP scope hygiene (no ratings/returns wording) | Owner's visual review, then commit | Built; lint, 765 tests, build green |
-| [0015](0015-storefront-order-tracking.md) | Storefront — order tracking screen | Owner's visual review, then commit | Built; lint, 761 tests, build green |
-| [0014](0014-storefront-order-detail.md) | Storefront — order detail page | Owner's visual review, then commit | Built; lint, 713 tests, build green |
-| [0013](0013-storefront-phase5-order-list.md) | Storefront — customer order list | Owner's visual review, then commit | Built; lint, 644 tests, build green |
-| [0012](0012-storefront-phase4-customer-account.md) | Storefront phase 4 — customer account | Owner's visual review, then commit | Built; lint, 582 tests, build green |
-| [0011](0011-storefront-phase3c-payment-results.md) | Storefront phase 3c — ten order states, mock gateway, state gallery | Owner's visual review (gallery: `/dev/trang-thai-don-hang` in dev), then commit | Built; lint, 434 tests, build green; production 404 for dev tools verified |
+| [0025](0025-identity-entity-finalization.md) | Identity — hoàn thiện entity (cột hồ sơ, hành vi nghiệp vụ), ADR 0011 | Owner đọc code + `02-identity-data-model.md`, rồi commit | Built; clean verify 94 test xanh; qa PASS 30/0/0; xem rulings và danh sách việc cho service trong ticket |
 
 ## Epics
 
@@ -58,17 +41,35 @@ Customer-facing prototype on mock data, built in `frontend/`; the mock types bec
 | ID | Title | Lane |
 |----|-------|------|
 | 0005 | Design + phase plan | Open (approved) |
-| 0006 | Phase 1 — foundation + home | Awaiting Owner |
-| 0007 | Phase 2a — product listing, categories, search | Awaiting Owner |
-| 0008 | Phase 2b — product detail page | Awaiting Owner |
-| 0009 | Phase 3a — cart page | Awaiting Owner |
-| 0010 | Phase 3b — checkout, order model, state machine, COD | Awaiting Owner |
-| 0011 | Phase 3c — ten order states, mock gateway, state gallery | Awaiting Owner |
-| 0012 | Phase 4 — customer account | Awaiting Owner |
-| 0013 | Order list (`/don-hang`) | Awaiting Owner |
-| 0014 | Order detail (`/don-hang/[ma]`) | Awaiting Owner |
-| 0015 | Order tracking (`/don-hang/[ma]/theo-doi`) | Awaiting Owner |
-| 0016 | MVP scope hygiene | Awaiting Owner |
+| 0006 | Phase 1 — foundation + home | Closed |
+| 0007 | Phase 2a — product listing, categories, search | Closed |
+| 0008 | Phase 2b — product detail page | Closed |
+| 0009 | Phase 3a — cart page | Closed |
+| 0010 | Phase 3b — checkout, order model, state machine, COD | Closed |
+| 0011 | Phase 3c — ten order states, mock gateway, state gallery | Closed |
+| 0012 | Phase 4 — customer account | Closed |
+| 0013 | Order list (`/don-hang`) | Closed |
+| 0014 | Order detail (`/don-hang/[ma]`) | Closed |
+| 0015 | Order tracking (`/don-hang/[ma]/theo-doi`) | Closed |
+| 0016 | MVP scope hygiene | Closed |
+
+### ShopSphere Identity & RBAC
+
+Backend thật cho module `identity`, làm từng lát một (mục đích học tập, comment tiếng Việt — ADR 0006, RBAC chuẩn — ADR 0007). Thiết kế: `docs/superpowers/specs/2026-12-22-identity-rbac-design.md`. Plan lát 1: `docs/superpowers/plans/2026-12-22-identity-rbac-foundation.md`. Mỗi lát sau có plan và ticket riêng sau khi lát trước xong.
+
+| Lát | Nội dung | Lane |
+|---|---|---|
+| 1 — [0024](0024-identity-rbac-foundation.md) | Nền RBAC: migration V2, entity, repository, tài liệu dữ liệu (Phase 4: theo Design v1.0) | Closed |
+| 1b — [0025](0025-identity-entity-finalization.md) | Hoàn thiện entity: hồ sơ khách, hành vi `User`/`Role`, `REGISTERED` | Awaiting Owner |
+| 2 | Đăng ký `POST /auth/register` | chưa mở |
+| 3 | Đăng nhập `POST /auth/login` (JWT, khóa tạm, sự kiện) | chưa mở |
+| 4 | Xác thực mỗi request, `@PreAuthorize` theo quyền | chưa mở |
+| 5 | Hồ sơ của tôi `GET/PUT /me` | chưa mở |
+| 6 | Làm mới token và đăng xuất | chưa mở |
+| 7 | Đổi mật khẩu | chưa mở |
+| 8 | Quản trị người dùng (cần chốt cách tạo ADMIN đầu tiên) | chưa mở |
+| 9 | Quản trị vai trò và quyền | chưa mở |
+| 10 | Xem nhật ký bảo mật | chưa mở |
 
 ### ShopSphere Admin
 
@@ -76,7 +77,7 @@ Back-office on the same mock adapter, under `/admin/**`: 0017 foundation + dashb
 
 | ID | Title | Lane |
 |----|-------|------|
-| 0017–0023 | see Open lane | Open |
+| 0017–0023 | Admin foundation, categories, products, inventory, orders, fulfilment, staff & permissions | Closed |
 
 ## Closed
 
@@ -86,3 +87,22 @@ Back-office on the same mock adapter, under `/admin/**`: 0017 foundation + dashb
 | [0002](0002-frontend-nextjs-skeleton.md) | Frontend skeleton — Next.js + TypeScript + Tailwind | 2026-12-12 |
 | [0003](0003-backend-rename-order-schema.md) | Rename Postgres schema `order` → `orders` | 2026-12-12 |
 | [0004](0004-default-api-port-8081.md) | Default backend port 8080 → 8081 | 2026-12-12 |
+| [0006](0006-storefront-phase1-foundation-home.md) | Storefront phase 1 — foundation + home page | 2026-12-22 |
+| [0007](0007-storefront-phase2-product-listing.md) | Storefront phase 2a — product listing, categories, search | 2026-12-22 |
+| [0008](0008-storefront-phase2b-product-detail.md) | Storefront phase 2b — product detail page | 2026-12-22 |
+| [0009](0009-storefront-phase3a-cart-page.md) | Storefront phase 3a — cart page | 2026-12-22 |
+| [0010](0010-storefront-phase3b-checkout.md) | Storefront phase 3b — checkout, order engine, COD | 2026-12-22 |
+| [0011](0011-storefront-phase3c-payment-results.md) | Storefront phase 3c — ten order states, mock gateway, state gallery | 2026-12-22 |
+| [0012](0012-storefront-phase4-customer-account.md) | Storefront phase 4 — customer account | 2026-12-22 |
+| [0013](0013-storefront-phase5-order-list.md) | Storefront — customer order list | 2026-12-22 |
+| [0014](0014-storefront-order-detail.md) | Storefront — order detail page | 2026-12-22 |
+| [0015](0015-storefront-order-tracking.md) | Storefront — order tracking screen | 2026-12-22 |
+| [0016](0016-storefront-mvp-scope-hygiene.md) | Storefront — MVP scope hygiene (no ratings/returns wording) | 2026-12-22 |
+| [0017](0017-admin-foundation-dashboard.md) | Admin foundation — staff sign-in, roles/permissions, shell, dashboard | 2026-12-22 |
+| [0018](0018-admin-categories.md) | Admin — category management | 2026-12-22 |
+| [0019](0019-admin-products.md) | Admin — product management (SKU, variants, images, hide) | 2026-12-22 |
+| [0020](0020-admin-inventory.md) | Admin — inventory (on-hand/reserved/available, adjustments, holds) | 2026-12-22 |
+| [0021](0021-admin-orders.md) | Admin — order management | 2026-12-22 |
+| [0022](0022-admin-fulfilment.md) | Admin — fulfilment (prepare, hand over, deliver, complete) | 2026-12-22 |
+| [0023](0023-admin-staff-permissions.md) | Admin — staff accounts, roles and permissions | 2026-12-22 |
+| [0024](0024-identity-rbac-foundation.md) | Identity — nền dữ liệu RBAC theo Design v1.0 (ADR 0009), Lombok, entity base, enum | 2026-12-22 |

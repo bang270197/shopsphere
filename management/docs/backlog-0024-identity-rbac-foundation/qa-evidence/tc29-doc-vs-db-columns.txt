@@ -1,0 +1,52 @@
+OK users id uuid không gen_random_uuid()
+OK users username varchar(100) không 
+OK users email varchar(255) không 
+OK users password_hash varchar(255) không 
+OK users status varchar(30) không 'ACTIVE'
+OK users failed_login_attempts int không 0
+OK users locked_until timestamptz có 
+OK users password_changed_at timestamptz có 
+OK users last_login_at timestamptz có 
+OK users created_at timestamptz không now()
+OK users updated_at timestamptz không now()
+OK users deleted_at timestamptz có 
+OK roles id uuid không gen_random_uuid()
+OK roles code varchar(50) không 
+OK roles name varchar(100) không 
+OK roles description varchar(255) có 
+OK roles is_system boolean không false
+OK roles is_assignable boolean không true
+OK roles created_at timestamptz không now()
+OK roles updated_at timestamptz không now()
+OK roles deleted_at timestamptz có 
+OK permissions id uuid không gen_random_uuid()
+OK permissions code varchar(100) không 
+OK permissions name varchar(100) không 
+OK permissions resource varchar(50) không 
+OK permissions action varchar(50) không 
+OK permissions description varchar(255) có 
+OK permissions created_at timestamptz không now()
+OK permissions updated_at timestamptz không now()
+OK permissions deleted_at timestamptz có 
+OK user_roles id uuid không gen_random_uuid()
+OK user_roles user_id uuid không 
+OK user_roles role_id uuid không 
+OK user_roles assigned_at timestamptz không now()
+OK user_roles assigned_by uuid có 
+OK user_roles deleted_at timestamptz có 
+OK role_permissions id uuid không gen_random_uuid()
+OK role_permissions role_id uuid không 
+OK role_permissions permission_id uuid không 
+OK role_permissions assigned_at timestamptz không now()
+OK role_permissions deleted_at timestamptz có 
+OK user_security_events id uuid không gen_random_uuid()
+OK user_security_events user_id uuid có 
+OK user_security_events actor_user_id uuid có 
+OK user_security_events event_type varchar(50) không 
+OK user_security_events result varchar(30) không 
+OK user_security_events ip_address varchar(45) có 
+OK user_security_events user_agent varchar(500) có 
+OK user_security_events description varchar(500) có 
+OK user_security_events metadata jsonb không '{}'
+OK user_security_events created_at timestamptz không now()
+checked doc column rows: 51 db columns: 51 mismatches: 0

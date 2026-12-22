@@ -1,0 +1,6 @@
+ version |      description      | success 
+---------+-----------------------+---------
+ 1       | create module schemas | t
+ 2       | identity rbac         | t
+(2 rows)
+

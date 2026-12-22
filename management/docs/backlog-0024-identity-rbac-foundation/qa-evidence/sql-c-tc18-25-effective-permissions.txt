@@ -1,0 +1,130 @@
+=== setup: clean data, fresh users
+truncate identity.user_security_events;
+TRUNCATE TABLE
+delete from identity.user_roles;
+DELETE 5
+delete from identity.users;
+DELETE 7
+select r.code, count(*) from identity.roles r join identity.role_permissions rp on rp.role_id=r.id where rp.deleted_at is null group by 1 order by 1;
+   code   | count 
+----------+-------
+ ADMIN    |    12
+ CUSTOMER |     3
+ STAFF    |     3
+(3 rows)
+
+create or replace function pg_temp.eff(uid uuid) returns table(code text) language sql as $$
+  select distinct p.code::text
+  from identity.users u, identity.user_roles ur, identity.roles r, identity.role_permissions rp, identity.permissions p
+  where u.id = uid and u.deleted_at is null
+    and ur.user_id = u.id and ur.deleted_at is null
+    and r.id = ur.role_id and r.deleted_at is null
+    and rp.role_id = r.id and rp.deleted_at is null
+    and p.id = rp.permission_id and p.deleted_at is null $$;
+CREATE FUNCTION
+insert into identity.users(username,email,password_hash) values ('adm','adm@x.com','x'),('cus','cus@x.com','x'),('stf','stf@x.com','x'),('both','both@x.com','x'),('none','none@x.com','x');
+INSERT 0 5
+insert into identity.user_roles(user_id,role_id) select u.id,r.id from identity.users u join identity.roles r on (u.username,r.code) in (('adm','ADMIN'),('cus','CUSTOMER'),('stf','STAFF'),('both','CUSTOMER'),('both','STAFF'));
+INSERT 0 5
+=== TC-18/19/20 equivalent count per user (adm=12, cus=3, stf=3, both=5, none=0)
+select u.username, (select count(*) from pg_temp.eff(u.id)) n, (select string_agg(code,',' order by code) from pg_temp.eff(u.id)) codes from identity.users u order by 1;
+ username | n  |                                                                               codes                                                                               
+----------+----+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ adm      | 12 | inventory:manage,order:create,order:manage,order:read,order:read_own,order:update,permission:manage,product:manage,product:read,role:manage,user:read,user:update
+ both     |  5 | order:create,order:read,order:read_own,order:update,product:read
+ cus      |  3 | order:create,order:read_own,product:read
+ none     |  0 | 
+ stf      |  3 | order:read,order:update,product:read
+(5 rows)
+
+=== TC-21 revoke user_roles of stf -> 0
+update identity.user_roles set deleted_at=now() where user_id=(select id from identity.users where username='stf');
+UPDATE 1
+select count(*) stf_after_revoke from pg_temp.eff((select id from identity.users where username='stf'));
+ stf_after_revoke 
+------------------
+                0
+(1 row)
+
+update identity.user_roles set deleted_at=null where user_id=(select id from identity.users where username='stf');
+UPDATE 1
+select count(*) stf_restored from pg_temp.eff((select id from identity.users where username='stf'));
+ stf_restored 
+--------------
+            3
+(1 row)
+
+=== TC-22a soft delete role STAFF -> stf 0, both -> 3 (CUSTOMER only)
+update identity.roles set deleted_at=now() where code='STAFF';
+UPDATE 1
+select (select count(*) from pg_temp.eff((select id from identity.users where username='stf'))) stf, (select count(*) from pg_temp.eff((select id from identity.users where username='both'))) both_;
+ stf | both_ 
+-----+-------
+   0 |     3
+(1 row)
+
+update identity.roles set deleted_at=null where code='STAFF';
+UPDATE 1
+=== TC-22b soft delete permission order:update -> stf 2 (product:read, order:read); admin 11
+update identity.permissions set deleted_at=now() where code='order:update';
+UPDATE 1
+select (select string_agg(code,',' order by code) from pg_temp.eff((select id from identity.users where username='stf'))) stf, (select count(*) from pg_temp.eff((select id from identity.users where username='adm'))) adm;
+           stf           | adm 
+-------------------------+-----
+ order:read,product:read |  11
+(1 row)
+
+update identity.permissions set deleted_at=null where code='order:update';
+UPDATE 1
+=== TC-22c revoke role_permissions (STAFF,order:update) -> stf 2; admin still 12
+update identity.role_permissions set deleted_at=now() where role_id=(select id from identity.roles where code='STAFF') and permission_id=(select id from identity.permissions where code='order:update');
+UPDATE 1
+select (select string_agg(code,',' order by code) from pg_temp.eff((select id from identity.users where username='stf'))) stf, (select count(*) from pg_temp.eff((select id from identity.users where username='adm'))) adm;
+           stf           | adm 
+-------------------------+-----
+ order:read,product:read |  12
+(1 row)
+
+update identity.role_permissions set deleted_at=null where role_id=(select id from identity.roles where code='STAFF') and permission_id=(select id from identity.permissions where code='order:update');
+UPDATE 1
+=== TC-23 soft delete user adm -> 0
+update identity.users set deleted_at=now() where username='adm';
+UPDATE 1
+select count(*) adm_deleted from pg_temp.eff((select id from identity.users where username='adm'));
+ adm_deleted 
+-------------
+           0
+(1 row)
+
+=== TC-24 SQL analogue: lower(email) lookup only active, with deleted twin
+insert into identity.users(username,email,password_hash,deleted_at) values ('old','A@x.com','x',now());
+INSERT 0 1
+insert into identity.users(username,email,password_hash) values ('Alice','A@x.com','x');
+INSERT 0 1
+select username from identity.users where lower(email)=lower('a@X.COM') and deleted_at is null;
+ username 
+----------
+ Alice
+(1 row)
+
+select username from identity.users where lower(username)=lower('old') and deleted_at is null;
+ username 
+----------
+(0 rows)
+
+=== TC-25 SQL analogue: events newest first, paging, index
+insert into identity.user_security_events(user_id,event_type,result,created_at) select (select id from identity.users where username='Alice'),'LOGIN_SUCCESS','SUCCESS', timestamptz '2026-12-22 00:00+00' + (i||' minutes')::interval from generate_series(0,2) i;
+INSERT 0 3
+select created_at from identity.user_security_events where user_id=(select id from identity.users where username='Alice') order by created_at desc limit 2 offset 0;
+       created_at       
+------------------------
+ 2026-12-22 00:02:00+00
+ 2026-12-22 00:01:00+00
+(2 rows)
+
+select created_at from identity.user_security_events where user_id=(select id from identity.users where username='Alice') order by created_at desc limit 2 offset 2;
+       created_at       
+------------------------
+ 2026-12-22 00:00:00+00
+(1 row)
+

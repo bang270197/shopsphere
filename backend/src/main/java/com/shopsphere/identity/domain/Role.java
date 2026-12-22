@@ -1,0 +1,65 @@
+package com.shopsphere.identity.domain;
+
+import com.shopsphere.common.persistence.SoftDeletableAuditableEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
+
+/**
+ * Một vai trò (bảng {@code identity.roles}). Không giữ quan hệ JPA tới quyền: việc gán quyền là bản ghi
+ * {@code RolePermission} có xóa mềm, nên đọc qua {@code RolePermissionRepository} (một {@code @ManyToMany} sẽ bỏ qua {@code deleted_at}).
+ * {@code code} là chuỗi (không phải enum) vì vai trò có thể tạo động; ba vai trò hệ thống xem {@link SystemRole}.
+ * <p>
+ * Entity cố ý <b>không</b> tự cấm xóa hay đổi mã vai trò hệ thống: các quy tắc bảo vệ đó nằm ở service
+ * (xem cột {@code is_system}); {@link #updateDetails} chỉ đổi tên và mô tả, còn {@code code}/{@code system} bất biến.
+ */
+@Entity
+@Table(schema = "identity", name = "roles")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Role extends SoftDeletableAuditableEntity {
+
+    /** Mã định danh ổn định (CUSTOMER, STAFF, ADMIN...), duy nhất trong các vai trò chưa xóa. */
+    @Column(nullable = false)
+    private String code;
+
+    /** Tên hiển thị. */
+    @Column(nullable = false)
+    private String name;
+
+    /** Mô tả; có thể null. */
+    @Column
+    private String description;
+
+    /** Vai trò hệ thống: không được xóa hay đổi mã (được bảo vệ ở service, không chỉ ở cột này). */
+    @Column(name = "is_system", nullable = false)
+    private boolean system;
+
+    /** Vai trò có được phép gán cho người dùng hay không. */
+    @Column(name = "is_assignable", nullable = false)
+    private boolean assignable;
+
+    /** Tạo vai trò mới; {@code code} và {@code name} bắt buộc, {@code description} có thể null. */
+    public Role(@NonNull String code, @NonNull String name, String description, boolean system, boolean assignable) {
+        this.code = code;
+        this.name = name;
+        this.description = description;
+        this.system = system;
+        this.assignable = assignable;
+    }
+
+    /** Đổi tên hiển thị và mô tả (không đổi mã, không đổi cờ hệ thống). */
+    public void updateDetails(@NonNull String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
+
+    /** Bật/tắt khả năng gán vai trò này cho người dùng. */
+    public void changeAssignable(boolean assignable) {
+        this.assignable = assignable;
+    }
+}

@@ -1,0 +1,21 @@
+# TC-27: health + Flyway + Hibernate validate (app on profile dev, Postgres 16-alpine container qa-pg-0024b port 55434)
+$ curl -s localhost:8081/actuator/health
+{"status":"UP"}
+--- app log (Flyway / Hibernate / Started)
+2026-12-22T14:12:25.124+07:00  INFO 33231 --- [shopsphere-backend] [           main] com.shopsphere.ShopSphereApplication     : Starting ShopSphereApplication using Java 21.0.13.1 with PID 33231 (/Users/nguyenngocbang/Main/vibecode/shopsphere/backend/target/classes started by nguyenngocbang in /Users/nguyenngocbang/Main/vibecode/shopsphere/backend)
+2026-12-22T14:12:25.125+07:00  INFO 33231 --- [shopsphere-backend] [           main] com.shopsphere.ShopSphereApplication     : The following 1 profile is active: "dev"
+2026-12-22T14:12:25.789+07:00  INFO 33231 --- [shopsphere-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55434/shopsphere (PostgreSQL 16.16)
+2026-12-22T14:12:25.806+07:00  INFO 33231 --- [shopsphere-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-22T14:12:25.819+07:00  INFO 33231 --- [shopsphere-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-22T14:12:25.850+07:00  INFO 33231 --- [shopsphere-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-22T14:12:25.853+07:00  INFO 33231 --- [shopsphere-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - create module schemas"
+2026-12-22T14:12:25.868+07:00  INFO 33231 --- [shopsphere-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - identity rbac"
+2026-12-22T14:12:25.900+07:00  INFO 33231 --- [shopsphere-backend] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "public", now at version v2 (execution time 00:00.031s)
+2026-12-22T14:12:25.932+07:00  INFO 33231 --- [shopsphere-backend] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-22T14:12:25.952+07:00  INFO 33231 --- [shopsphere-backend] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.53.Final
+2026-12-22T14:12:26.082+07:00  INFO 33231 --- [shopsphere-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+2026-12-22T14:12:26.364+07:00  INFO 33231 --- [shopsphere-backend] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-22T14:12:26.425+07:00  WARN 33231 --- [shopsphere-backend] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+2026-12-22T14:12:26.734+07:00  INFO 33231 --- [shopsphere-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-22T14:12:26.928+07:00  INFO 33231 --- [shopsphere-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-12-22T14:12:26.933+07:00  INFO 33231 --- [shopsphere-backend] [           main] com.shopsphere.ShopSphereApplication     : Started ShopSphereApplication in 1.933 seconds (process running for 2.024)

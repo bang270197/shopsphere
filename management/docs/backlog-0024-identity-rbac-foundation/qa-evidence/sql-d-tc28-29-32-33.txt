@@ -1,0 +1,210 @@
+=== TC-28 temporal columns: all must be timestamptz
+select table_name,column_name,data_type from information_schema.columns where table_schema='identity' and (column_name like '%\_at' or column_name='locked_until') order by 1,2;
+      table_name      |     column_name     |        data_type         
+----------------------+---------------------+--------------------------
+ permissions          | created_at          | timestamp with time zone
+ permissions          | deleted_at          | timestamp with time zone
+ permissions          | updated_at          | timestamp with time zone
+ role_permissions     | assigned_at         | timestamp with time zone
+ role_permissions     | deleted_at          | timestamp with time zone
+ roles                | created_at          | timestamp with time zone
+ roles                | deleted_at          | timestamp with time zone
+ roles                | updated_at          | timestamp with time zone
+ user_roles           | assigned_at         | timestamp with time zone
+ user_roles           | deleted_at          | timestamp with time zone
+ user_security_events | created_at          | timestamp with time zone
+ users                | created_at          | timestamp with time zone
+ users                | deleted_at          | timestamp with time zone
+ users                | last_login_at       | timestamp with time zone
+ users                | locked_until        | timestamp with time zone
+ users                | password_changed_at | timestamp with time zone
+ users                | updated_at          | timestamp with time zone
+(17 rows)
+
+select count(*) non_timestamptz from information_schema.columns where table_schema='identity' and (column_name like '%\_at' or column_name='locked_until') and data_type<>'timestamp with time zone';
+ non_timestamptz 
+-----------------
+               0
+(1 row)
+
+=== TC-29 indexes
+select tablename,indexname,indexdef from pg_indexes where schemaname='identity' order by 1,2;
+      tablename       |              indexname               |                                                                  indexdef                                                                   
+----------------------+--------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------
+ permissions          | permissions_pkey                     | CREATE UNIQUE INDEX permissions_pkey ON identity.permissions USING btree (id)
+ permissions          | ux_permissions_code                  | CREATE UNIQUE INDEX ux_permissions_code ON identity.permissions USING btree (code) WHERE (deleted_at IS NULL)
+ role_permissions     | ix_role_permissions_permission_id    | CREATE INDEX ix_role_permissions_permission_id ON identity.role_permissions USING btree (permission_id)
+ role_permissions     | ix_role_permissions_role_id          | CREATE INDEX ix_role_permissions_role_id ON identity.role_permissions USING btree (role_id)
+ role_permissions     | role_permissions_pkey                | CREATE UNIQUE INDEX role_permissions_pkey ON identity.role_permissions USING btree (id)
+ role_permissions     | ux_role_permissions_active           | CREATE UNIQUE INDEX ux_role_permissions_active ON identity.role_permissions USING btree (role_id, permission_id) WHERE (deleted_at IS NULL)
+ roles                | roles_pkey                           | CREATE UNIQUE INDEX roles_pkey ON identity.roles USING btree (id)
+ roles                | ux_roles_code                        | CREATE UNIQUE INDEX ux_roles_code ON identity.roles USING btree (code) WHERE (deleted_at IS NULL)
+ user_roles           | ix_user_roles_role_id                | CREATE INDEX ix_user_roles_role_id ON identity.user_roles USING btree (role_id)
+ user_roles           | ix_user_roles_user_id                | CREATE INDEX ix_user_roles_user_id ON identity.user_roles USING btree (user_id)
+ user_roles           | user_roles_pkey                      | CREATE UNIQUE INDEX user_roles_pkey ON identity.user_roles USING btree (id)
+ user_roles           | ux_user_roles_active                 | CREATE UNIQUE INDEX ux_user_roles_active ON identity.user_roles USING btree (user_id, role_id) WHERE (deleted_at IS NULL)
+ user_security_events | ix_user_security_events_user_created | CREATE INDEX ix_user_security_events_user_created ON identity.user_security_events USING btree (user_id, created_at DESC)
+ user_security_events | user_security_events_pkey            | CREATE UNIQUE INDEX user_security_events_pkey ON identity.user_security_events USING btree (id)
+ users                | ix_users_status                      | CREATE INDEX ix_users_status ON identity.users USING btree (status)
+ users                | users_pkey                           | CREATE UNIQUE INDEX users_pkey ON identity.users USING btree (id)
+ users                | ux_users_email_lower                 | CREATE UNIQUE INDEX ux_users_email_lower ON identity.users USING btree (lower((email)::text)) WHERE (deleted_at IS NULL)
+ users                | ux_users_username_lower              | CREATE UNIQUE INDEX ux_users_username_lower ON identity.users USING btree (lower((username)::text)) WHERE (deleted_at IS NULL)
+(18 rows)
+
+=== TC-29 constraints (p,u,c,f)
+select conrelid::regclass t, conname, contype, pg_get_constraintdef(oid) from pg_constraint where connamespace='identity'::regnamespace order by 1,3,2;
+               t               |               conname               | contype |                                                           pg_get_constraintdef                                                            
+-------------------------------+-------------------------------------+---------+-------------------------------------------------------------------------------------------------------------------------------------------
+ identity.users                | ck_users_failed_login_attempts      | c       | CHECK ((failed_login_attempts >= 0))
+ identity.users                | ck_users_status                     | c       | CHECK (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'LOCKED'::character varying, 'DISABLED'::character varying])::text[])))
+ identity.users                | users_pkey                          | p       | PRIMARY KEY (id)
+ identity.roles                | roles_pkey                          | p       | PRIMARY KEY (id)
+ identity.permissions          | ck_permissions_code                 | c       | CHECK (((code)::text = (((resource)::text || ':'::text) || (action)::text)))
+ identity.permissions          | permissions_pkey                    | p       | PRIMARY KEY (id)
+ identity.user_roles           | user_roles_role_id_fkey             | f       | FOREIGN KEY (role_id) REFERENCES identity.roles(id)
+ identity.user_roles           | user_roles_user_id_fkey             | f       | FOREIGN KEY (user_id) REFERENCES identity.users(id)
+ identity.user_roles           | user_roles_pkey                     | p       | PRIMARY KEY (id)
+ identity.role_permissions     | role_permissions_permission_id_fkey | f       | FOREIGN KEY (permission_id) REFERENCES identity.permissions(id)
+ identity.role_permissions     | role_permissions_role_id_fkey       | f       | FOREIGN KEY (role_id) REFERENCES identity.roles(id)
+ identity.role_permissions     | role_permissions_pkey               | p       | PRIMARY KEY (id)
+ identity.user_security_events | ck_user_security_events_result      | c       | CHECK (((result)::text = ANY ((ARRAY['SUCCESS'::character varying, 'FAILURE'::character varying])::text[])))
+ identity.user_security_events | user_security_events_pkey           | p       | PRIMARY KEY (id)
+(14 rows)
+
+=== TC-29 columns of all tables
+select table_name,column_name,data_type,character_maximum_length len,is_nullable,column_default from information_schema.columns where table_schema='identity' order by table_name, ordinal_position;
+      table_name      |      column_name      |        data_type         | len | is_nullable |       column_default        
+----------------------+-----------------------+--------------------------+-----+-------------+-----------------------------
+ permissions          | id                    | uuid                     |     | NO          | gen_random_uuid()
+ permissions          | code                  | character varying        | 100 | NO          | 
+ permissions          | name                  | character varying        | 100 | NO          | 
+ permissions          | resource              | character varying        |  50 | NO          | 
+ permissions          | action                | character varying        |  50 | NO          | 
+ permissions          | description           | character varying        | 255 | YES         | 
+ permissions          | created_at            | timestamp with time zone |     | NO          | now()
+ permissions          | updated_at            | timestamp with time zone |     | NO          | now()
+ permissions          | deleted_at            | timestamp with time zone |     | YES         | 
+ role_permissions     | id                    | uuid                     |     | NO          | gen_random_uuid()
+ role_permissions     | role_id               | uuid                     |     | NO          | 
+ role_permissions     | permission_id         | uuid                     |     | NO          | 
+ role_permissions     | assigned_at           | timestamp with time zone |     | NO          | now()
+ role_permissions     | deleted_at            | timestamp with time zone |     | YES         | 
+ roles                | id                    | uuid                     |     | NO          | gen_random_uuid()
+ roles                | code                  | character varying        |  50 | NO          | 
+ roles                | name                  | character varying        | 100 | NO          | 
+ roles                | description           | character varying        | 255 | YES         | 
+ roles                | is_system             | boolean                  |     | NO          | false
+ roles                | is_assignable         | boolean                  |     | NO          | true
+ roles                | created_at            | timestamp with time zone |     | NO          | now()
+ roles                | updated_at            | timestamp with time zone |     | NO          | now()
+ roles                | deleted_at            | timestamp with time zone |     | YES         | 
+ user_roles           | id                    | uuid                     |     | NO          | gen_random_uuid()
+ user_roles           | user_id               | uuid                     |     | NO          | 
+ user_roles           | role_id               | uuid                     |     | NO          | 
+ user_roles           | assigned_at           | timestamp with time zone |     | NO          | now()
+ user_roles           | assigned_by           | uuid                     |     | YES         | 
+ user_roles           | deleted_at            | timestamp with time zone |     | YES         | 
+ user_security_events | id                    | uuid                     |     | NO          | gen_random_uuid()
+ user_security_events | user_id               | uuid                     |     | YES         | 
+ user_security_events | actor_user_id         | uuid                     |     | YES         | 
+ user_security_events | event_type            | character varying        |  50 | NO          | 
+ user_security_events | result                | character varying        |  30 | NO          | 
+ user_security_events | ip_address            | character varying        |  45 | YES         | 
+ user_security_events | user_agent            | character varying        | 500 | YES         | 
+ user_security_events | description           | character varying        | 500 | YES         | 
+ user_security_events | metadata              | jsonb                    |     | NO          | '{}'::jsonb
+ user_security_events | created_at            | timestamp with time zone |     | NO          | now()
+ users                | id                    | uuid                     |     | NO          | gen_random_uuid()
+ users                | username              | character varying        | 100 | NO          | 
+ users                | email                 | character varying        | 255 | NO          | 
+ users                | password_hash         | character varying        | 255 | NO          | 
+ users                | status                | character varying        |  30 | NO          | 'ACTIVE'::character varying
+ users                | failed_login_attempts | integer                  |     | NO          | 0
+ users                | locked_until          | timestamp with time zone |     | YES         | 
+ users                | password_changed_at   | timestamp with time zone |     | YES         | 
+ users                | last_login_at         | timestamp with time zone |     | YES         | 
+ users                | created_at            | timestamp with time zone |     | NO          | now()
+ users                | updated_at            | timestamp with time zone |     | NO          | now()
+ users                | deleted_at            | timestamp with time zone |     | YES         | 
+(51 rows)
+
+=== TC-32 DB side: store enum strings and read raw
+insert into identity.users(username,email,password_hash,status) values ('dis','dis@x.com','x','DISABLED');
+INSERT 0 1
+insert into identity.user_security_events(user_id,event_type,result) select id,'LOGIN_FAILED','FAILURE' from identity.users where username='dis';
+INSERT 0 1
+select status from identity.users where username='dis';
+  status  
+----------
+ DISABLED
+(1 row)
+
+select event_type,result from identity.user_security_events where user_id=(select id from identity.users where username='dis');
+  event_type  | result  
+--------------+---------
+ LOGIN_FAILED | FAILURE
+(1 row)
+
+=== TC-33 DB: each status/result accepted, out-of-enum rejected
+insert into identity.users(username,email,password_hash,status) values ('st1','st1@x.com','x','ACTIVE'),('st2','st2@x.com','x','LOCKED'),('st3','st3@x.com','x','DISABLED');
+INSERT 0 3
+insert into identity.user_security_events(event_type,result) values ('LOGIN_SUCCESS','SUCCESS'),('LOGIN_FAILED','FAILURE');
+INSERT 0 2
+insert into identity.users(username,email,password_hash,status) values ('bad1','bad1@x.com','x','active');
+insert into identity.users(username,email,password_hash,status) values ('bad2','bad2@x.com','x','0');
+ERROR:  new row for relation "users" violates check constraint "ck_users_status"
+DETAIL:  Failing row contains (b847ad61-79aa-4b83-b54c-bc93b13a20e9, bad1, bad1@x.com, x, active, 0, null, null, null, 2026-12-22 07:13:52.499834+00, 2026-12-22 07:13:52.499834+00, null).
+ERROR:  new row for relation "users" violates check constraint "ck_users_status"
+DETAIL:  Failing row contains (dc83ff24-b676-450e-bf49-3738fd6b863b, bad2, bad2@x.com, x, 0, 0, null, null, null, 2026-12-22 07:13:52.499965+00, 2026-12-22 07:13:52.499965+00, null).
+insert into identity.users(username,email,password_hash,status) values ('bad3','bad3@x.com','x','DELETED');
+ERROR:  new row for relation "users" violates check constraint "ck_users_status"
+DETAIL:  Failing row contains (2d31270e-8beb-46b8-be72-765b0fab3401, bad3, bad3@x.com, x, DELETED, 0, null, null, null, 2026-12-22 07:13:52.500105+00, 2026-12-22 07:13:52.500105+00, null).
+insert into identity.user_security_events(event_type,result) values ('LOGIN_FAILED','success');
+ERROR:  new row for relation "user_security_events" violates check constraint "ck_user_security_events_result"
+DETAIL:  Failing row contains (ba0ad322-d0a0-4dc4-95b1-f38440ca9598, null, null, LOGIN_FAILED, success, null, null, null, {}, 2026-12-22 07:13:52.500254+00).
+insert into identity.user_security_events(event_type,result) values ('LOGIN_FAILED','1');
+=== TC-33 DB: check constraint defs
+select conname, pg_get_constraintdef(oid) from pg_constraint where connamespace='identity'::regnamespace and contype='c' order by 1;
+ERROR:  new row for relation "user_security_events" violates check constraint "ck_user_security_events_result"
+DETAIL:  Failing row contains (ae46b50c-4454-43ba-a6a1-12a741c95b38, null, null, LOGIN_FAILED, 1, null, null, null, {}, 2026-12-22 07:13:52.500351+00).
+            conname             |                                                           pg_get_constraintdef                                                            
+--------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------
+ ck_permissions_code            | CHECK (((code)::text = (((resource)::text || ':'::text) || (action)::text)))
+ ck_user_security_events_result | CHECK (((result)::text = ANY ((ARRAY['SUCCESS'::character varying, 'FAILURE'::character varying])::text[])))
+ ck_users_failed_login_attempts | CHECK ((failed_login_attempts >= 0))
+ ck_users_status                | CHECK (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'LOCKED'::character varying, 'DISABLED'::character varying])::text[])))
+(4 rows)
+
+=== TC-33 DB: all 12 PermissionCode strings present exactly once; 3 roles exactly once
+with expected(c) as (values ('product:read'),('product:manage'),('order:create'),('order:read_own'),('order:read'),('order:update'),('order:manage'),('inventory:manage'),('user:read'),('user:update'),('role:manage'),('permission:manage'))
+select e.c, (select count(*) from identity.permissions p where p.code=e.c and p.deleted_at is null) n from expected e order by 1;
+         c         | n 
+-------------------+---
+ inventory:manage  | 1
+ order:create      | 1
+ order:manage      | 1
+ order:read        | 1
+ order:read_own    | 1
+ order:update      | 1
+ permission:manage | 1
+ product:manage    | 1
+ product:read      | 1
+ role:manage       | 1
+ user:read         | 1
+ user:update       | 1
+(12 rows)
+
+select count(*) extra_permissions from identity.permissions where code not in ('product:read','product:manage','order:create','order:read_own','order:read','order:update','order:manage','inventory:manage','user:read','user:update','role:manage','permission:manage');
+ extra_permissions 
+-------------------
+                 0
+(1 row)
+
+select code, count(*) from identity.roles group by 1 order by 1;
+   code   | count 
+----------+-------
+ ADMIN    |     1
+ CUSTOMER |     1
+ STAFF    |     1
+(3 rows)
+

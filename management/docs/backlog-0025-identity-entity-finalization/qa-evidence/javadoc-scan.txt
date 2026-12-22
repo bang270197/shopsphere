@@ -1,0 +1,19 @@
+domain/Gender.java: declarations=1 missing_javadoc=0
+domain/Permission.java: declarations=1 missing_javadoc=0
+domain/PermissionCode.java: declarations=6 missing_javadoc=0
+domain/Role.java: declarations=4 missing_javadoc=0
+domain/RolePermission.java: declarations=5 missing_javadoc=0
+domain/SecurityEvent.java: declarations=1 missing_javadoc=0
+domain/SecurityEventResult.java: declarations=1 missing_javadoc=0
+domain/SecurityEventType.java: declarations=1 missing_javadoc=0
+domain/SystemRole.java: declarations=4 missing_javadoc=0
+domain/User.java: declarations=10 missing_javadoc=0
+domain/UserRole.java: declarations=5 missing_javadoc=0
+domain/UserStatus.java: declarations=1 missing_javadoc=0
+repository/PermissionRepository.java: declarations=3 missing_javadoc=1
+   MISSING (31, 'Set<String> findEffectiveCodesByUserId(@Param("userId") UUID userId);')
+repository/RolePermissionRepository.java: declarations=3 missing_javadoc=0
+repository/RoleRepository.java: declarations=2 missing_javadoc=0
+repository/SecurityEventRepository.java: declarations=2 missing_javadoc=0
+repository/UserRepository.java: declarations=5 missing_javadoc=0
+repository/UserRoleRepository.java: declarations=3 missing_javadoc=0

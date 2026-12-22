@@ -1,0 +1,46 @@
+QA-06 max=1 first failure: true counter=0 until=2026-12-22T10:15:00Z
+QA-07 failure again while locked (max=1): ret=true until=2026-12-22T10:16:00Z (extended from 2026-12-22T10:15:00Z) counter=0
+  max=5 call#1 ret=false counter=1 until=null status=ACTIVE
+  max=5 call#2 ret=false counter=2 until=null status=ACTIVE
+  max=5 call#3 ret=false counter=3 until=null status=ACTIVE
+  max=5 call#4 ret=false counter=4 until=null status=ACTIVE
+  max=5 call#5 ret=true counter=0 until=2026-12-22T10:15:05Z status=ACTIVE
+  max=5 call#6 ret=false counter=1 until=2026-12-22T10:15:05Z status=ACTIVE
+  max=5 call#7 ret=false counter=2 until=2026-12-22T10:15:05Z status=ACTIVE
+  max=5 call#8 ret=false counter=3 until=2026-12-22T10:15:05Z status=ACTIVE
+  max=5 call#9 ret=false counter=4 until=2026-12-22T10:15:05Z status=ACTIVE
+  max=5 call#10 ret=true counter=0 until=2026-12-22T10:15:10Z status=ACTIVE
+  max=5 call#11 ret=false counter=1 until=2026-12-22T10:15:10Z status=ACTIVE
+  max=5 call#12 ret=false counter=2 until=2026-12-22T10:15:10Z status=ACTIVE
+QA-08 now==lockedUntil: isTempLocked=false canLogin=true; until-1ns locked=true; until+1ns locked=false
+before activate: status=LOCKED until=2026-12-22T10:15:00Z canLogin(NOW)=false
+QA-09 after activate: status=ACTIVE until=null counter=0 canLogin(NOW)=true
+QA-10 deleted+activate canLogin=false deletedAt=2026-12-22T10:00:00Z
+changePassword([]) -> IllegalArgumentException hash unchanged=SECRETHASH changedAt=null
+changePassword([32]) -> IllegalArgumentException hash unchanged=SECRETHASH changedAt=null
+changePassword([9, 10]) -> IllegalArgumentException hash unchanged=SECRETHASH changedAt=null
+changePassword([160]) ACCEPTED hash now=[160]
+changePassword([8195]) -> IllegalArgumentException hash unchanged=SECRETHASH changedAt=null
+QA-11 Instant.MAX -> DateTimeException: state counter=1 lockedUntil=null status=ACTIVE
+QA-11b huge lockFor: no exception
+QA-11b huge lockFor max=1 -> ArithmeticException: counter=2 until=null
+QA-11c Instant.MIN accepted counter=1
+QA-12 max=Integer.MAX_VALUE: false
+TC-24 toString=User(super=BaseEntity(id=669c8078-e0db-4db0-ba92-c8d28b717adb), username=alice, email=a@x.com, status=LOCKED)
+  contains id=true username=true email=true status=true
+  leaks 'SECRETHASH': false
+  leaks 'NEWSECRETHASH': false
+  leaks '0911111111': false
+  leaks '0922222222': false
+  leaks 'Ho Ten': false
+  leaks 'passwordHash': false
+  leaks 'phone': false
+  leaks 'fullName': false
+  leaks 'gender': false
+  leaks 'birth': false
+  leaks '2000-01-01': false
+public setters on User: 0
+QA-13 Role empty code ACCEPTED by entity (service must validate)
+QA-14 system role entity: code=ADMIN system=true name=X assignable=false (entity doesn't block, per design)
+QA-15 revoke twice: deletedAt=2026-12-22T10:01:39Z (second overwrote)
+QA-15 revoke(null) -> NullPointerException

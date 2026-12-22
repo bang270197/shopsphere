@@ -1,0 +1,119 @@
+\echo === TC-01 columns
+=== TC-01 columns
+select ordinal_position n, column_name, data_type, character_maximum_length len, is_nullable from information_schema.columns where table_schema='identity' and table_name='users' order by 1;
+ n  |      column_name      |        data_type         | len | is_nullable 
+----+-----------------------+--------------------------+-----+-------------
+  1 | id                    | uuid                     |     | NO
+  2 | username              | character varying        | 100 | NO
+  3 | email                 | character varying        | 255 | NO
+  4 | password_hash         | character varying        | 255 | NO
+  5 | full_name             | character varying        | 150 | NO
+  6 | phone                 | character varying        |  10 | NO
+  7 | gender                | character varying        |  10 | YES
+  8 | birth_date            | date                     |     | YES
+  9 | status                | character varying        |  30 | NO
+ 10 | failed_login_attempts | integer                  |     | NO
+ 11 | locked_until          | timestamp with time zone |     | YES
+ 12 | password_changed_at   | timestamp with time zone |     | YES
+ 13 | last_login_at         | timestamp with time zone |     | YES
+ 14 | created_at            | timestamp with time zone |     | NO
+ 15 | updated_at            | timestamp with time zone |     | NO
+ 16 | deleted_at            | timestamp with time zone |     | YES
+(16 rows)
+
+select count(*) as column_count from information_schema.columns where table_schema='identity' and table_name='users';
+ column_count 
+--------------
+           16
+(1 row)
+
+\echo === TC-02 valid insert
+=== TC-02 valid insert
+insert into identity.users(username,email,password_hash,full_name,phone,gender,birth_date) values('alice','a@x.com','x','Alice','0912345678','FEMALE','1990-05-20') returning id is not null as ok, phone, gender, birth_date, status;
+ ok |   phone    | gender | birth_date | status 
+----+------------+--------+------------+--------
+ t  | 0912345678 | FEMALE | 1990-05-20 | ACTIVE
+(1 row)
+
+INSERT 0 1
+\echo === TC-03 bad phones
+=== TC-03 bad phones
+insert into identity.users(username,email,password_hash,full_name,phone) values('p9','p9@x.com','x','A','091234567');
+insert into identity.users(username,email,password_hash,full_name,phone) values('p10','p10@x.com','x','A','1912345678');
+ERROR:  new row for relation "users" violates check constraint "ck_users_phone"
+DETAIL:  Failing row contains (9c0e65c3-8151-4f69-b53c-6138978f7742, p9, p9@x.com, x, A, 091234567, null, null, ACTIVE, 0, null, null, null, 2026-12-22 08:25:00.099045+00, 2026-12-22 08:25:00.099045+00, null).
+ERROR:  new row for relation "users" violates check constraint "ck_users_phone"
+DETAIL:  Failing row contains (00ca2b10-eac5-4671-b483-f3fd337d1767, p10, p10@x.com, x, A, 1912345678, null, null, ACTIVE, 0, null, null, null, 2026-12-22 08:25:00.099345+00, 2026-12-22 08:25:00.099345+00, null).
+insert into identity.users(username,email,password_hash,full_name,phone) values('pa','pa@x.com','x','A','09123456a8');
+insert into identity.users(username,email,password_hash,full_name,phone) values('p11','p11@x.com','x','A','09123456789');
+ERROR:  new row for relation "users" violates check constraint "ck_users_phone"
+DETAIL:  Failing row contains (e7679f6e-f029-41f6-adde-33ab7d2d7a33, pa, pa@x.com, x, A, 09123456a8, null, null, ACTIVE, 0, null, null, null, 2026-12-22 08:25:00.099532+00, 2026-12-22 08:25:00.099532+00, null).
+insert into identity.users(username,email,password_hash,full_name,phone) values('pe','pe@x.com','x','A','');
+ERROR:  value too long for type character varying(10)
+ERROR:  new row for relation "users" violates check constraint "ck_users_phone"
+DETAIL:  Failing row contains (400ef7d7-9f85-450b-9b63-a6391dd79b64, pe, pe@x.com, x, A, , null, null, ACTIVE, 0, null, null, null, 2026-12-22 08:25:00.099816+00, 2026-12-22 08:25:00.099816+00, null).
+insert into identity.users(username,email,password_hash,full_name,phone) values('psp','psp@x.com','x','A','0912345678 ');
+INSERT 0 1
+\echo === TC-04 bad gender
+=== TC-04 bad gender
+insert into identity.users(username,email,password_hash,full_name,phone,gender) values('g1','g1@x.com','x','A','0912345678','X');
+insert into identity.users(username,email,password_hash,full_name,phone,gender) values('g2','g2@x.com','x','A','0912345678','female');
+ERROR:  new row for relation "users" violates check constraint "ck_users_gender"
+DETAIL:  Failing row contains (590a60a1-83d1-4561-bc2c-b6f0ec84a749, g1, g1@x.com, x, A, 0912345678, X, null, ACTIVE, 0, null, null, null, 2026-12-22 08:25:00.100336+00, 2026-12-22 08:25:00.100336+00, null).
+\echo === TC-05 same phone twice
+=== TC-05 same phone twice
+insert into identity.users(username,email,password_hash,full_name,phone) values('s1','s1@x.com','x','A','0900000000'),('s2','s2@x.com','x','B','0900000000');
+ERROR:  new row for relation "users" violates check constraint "ck_users_gender"
+DETAIL:  Failing row contains (878c7518-fbb2-414e-b947-6c9e070e34dc, g2, g2@x.com, x, A, 0912345678, female, null, ACTIVE, 0, null, null, null, 2026-12-22 08:25:00.100486+00, 2026-12-22 08:25:00.100486+00, null).
+INSERT 0 2
+select count(*) from identity.users where phone='0900000000';
+ count 
+-------
+     2
+(1 row)
+
+\echo === TC-06 missing not null
+=== TC-06 missing not null
+insert into identity.users(username,email,password_hash,phone) values('n1','n1@x.com','x','0912345678');
+insert into identity.users(username,email,password_hash,full_name) values('n2','n2@x.com','x','A');
+ERROR:  null value in column "full_name" of relation "users" violates not-null constraint
+DETAIL:  Failing row contains (fa6b7196-1e91-452b-9f59-6bb1926742a8, n1, n1@x.com, x, null, 0912345678, null, null, ACTIVE, 0, null, null, null, 2026-12-22 08:25:00.101257+00, 2026-12-22 08:25:00.101257+00, null).
+ERROR:  null value in column "phone" of relation "users" violates not-null constraint
+DETAIL:  Failing row contains (069e794a-5688-4e34-bd27-b9cde58c4bbe, n2, n2@x.com, x, A, null, null, null, ACTIVE, 0, null, null, null, 2026-12-22 08:25:00.101394+00, 2026-12-22 08:25:00.101394+00, null).
+insert into identity.users(username,email,password_hash,full_name,phone) values('n3','n3@x.com','x',NULL,'0912345678');
+ERROR:  null value in column "full_name" of relation "users" violates not-null constraint
+DETAIL:  Failing row contains (3f03bf94-751f-47a6-a197-c7755108a468, n3, n3@x.com, x, null, 0912345678, null, null, ACTIVE, 0, null, null, null, 2026-12-22 08:25:00.101486+00, 2026-12-22 08:25:00.101486+00, null).
+\echo === TC-08 gender stored as string
+=== TC-08 gender stored as string
+select id is not null, gender from identity.users where username='alice';
+ ?column? | gender 
+----------+--------
+ t        | FEMALE
+(1 row)
+
+\echo === TC-09 REGISTERED event
+=== TC-09 REGISTERED event
+insert into identity.user_security_events(event_type,result) values('REGISTERED','SUCCESS') returning event_type,result;
+ event_type | result  
+------------+---------
+ REGISTERED | SUCCESS
+(1 row)
+
+INSERT 0 1
+\echo === TC-10 gender allowed values
+=== TC-10 gender allowed values
+insert into identity.users(username,email,password_hash,full_name,phone,gender) values('gm','gm@x.com','x','A','0912345678','MALE'),('go','go@x.com','x','A','0912345678','OTHER') returning gender;
+ gender 
+--------
+ MALE
+ OTHER
+(2 rows)
+
+INSERT 0 2
+insert into identity.users(username,email,password_hash,full_name,phone,gender) values('gn','gn@x.com','x','A','0912345678',NULL) returning gender;
+ gender 
+--------
+ 
+(1 row)
+
+INSERT 0 1

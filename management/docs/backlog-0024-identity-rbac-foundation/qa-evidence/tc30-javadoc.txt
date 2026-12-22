@@ -1,0 +1,23 @@
+# TC-30 Javadoc check (identity/** and common/persistence/*.java,       28 files)
+## single-line Javadoc without any Vietnamese diacritic (should be only proper-noun/code-only lines):
+(none)
+## multi-line Javadoc blocks: first line text without diacritics
+identity/dto/package-info.java-2- * Internal (dto) package of the identity module. Not accessible from other modules.
+identity/controller/package-info.java-2- * Internal (controller) package of the identity module. Not accessible from other modules.
+identity/repository/package-info.java-2- * Internal (repository) package of the identity module. Not accessible from other modules.
+identity/api/package-info.java-2- * Public surface of the identity module: the only package other modules may depend on (interfaces, DTOs, events).
+identity/service/package-info.java-2- * Internal (service) package of the identity module. Not accessible from other modules.
+identity/domain/package-info.java-2- * Internal (domain) package of the identity module. Not accessible from other modules.
+## declarations (class/enum/interface/ctor/method) with no Javadoc immediately before (annotations skipped):
+identity/domain/SecurityEvent.java:70:         super(createdAt);
+identity/repository/PermissionRepository.java:31:     Set<String> findEffectiveCodesByUserId(@Param("userId") UUID userId);
+(above 2 hits are false positives: SecurityEvent.java:70 is the super(...) call inside a documented @Builder constructor; PermissionRepository.java:31 is the end of the text block of a documented @Query method)
+## package-info files with Javadoc:
+identity/dto/package-info.java 1
+identity/repository/package-info.java 1
+identity/controller/package-info.java 1
+identity/api/package-info.java 1
+identity/service/package-info.java 1
+identity/domain/package-info.java 1
+## Lombok: getters/setters generated (@Getter/@Setter) so no hand-written methods to document:
+      11
