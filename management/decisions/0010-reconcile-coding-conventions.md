@@ -1,6 +1,6 @@
 # ADR 0010: Đối chiếu bộ quy ước code tham khảo với backend ShopSphere
 
-**Status:** Accepted
+**Status:** Accepted — một phần được thay bởi [ADR 0015](0015-register-api-contract-and-api-conventions.md) (dạng bao `ApiResponse` và tiền tố `/api/v1`) và [ADR 0016](0016-base-controller.md) (có `BaseController`) và [ADR 0018](0018-logging-log4j2-and-request-correlation.md) (log dùng Log4j2 với `@Log4j2`)
 **Date:** 2026-12-22
 **Owner:** <the Owner>
 

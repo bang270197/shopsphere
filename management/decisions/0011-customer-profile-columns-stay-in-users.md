@@ -1,6 +1,6 @@
 # ADR 0011: Cột hồ sơ khách hàng ở lại trong `identity.users`; username do người dùng nhập; thêm sự kiện `REGISTERED`
 
-**Status:** Accepted
+**Status:** Accepted — một phần được thay bởi [ADR 0015](0015-register-api-contract-and-api-conventions.md) (email giữ nguyên hoa/thường; `REGISTERED` → `USER_REGISTERED`)
 **Date:** 2026-12-22
 **Owner:** <the Owner>
 **Thay một phần:** [ADR 0009](0009-adopt-identity-access-design-v1.md) (bullet về cột của `users`).

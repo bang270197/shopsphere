@@ -16,3 +16,47 @@ Keep entries short — a candidate is a question, not a spec.
 - **Xác nhận chính sách tái sử dụng username/email sau soft delete** (ADR 0009, điểm 2): đang áp dụng mặc định "cho phép tái dùng" theo partial unique index; Owner xác nhận khi làm lát đăng ký. (Ngưỡng khóa tài khoản đã chốt: 5 lần / 15 phút, ADR 0009.)
 - *(Đã chốt 2026-12-22, ADR 0011: hồ sơ khách ở lại `users`, username do người dùng nhập, thêm `REGISTERED`.)*
 - *(Đã chốt 2026-12-23, ADR 0014: `management/` nằm cùng repo sản phẩm công khai.)*
+- *(Chốt 2026-12-23, ADR 0015: không tái dùng username/email; `/api/v1`; dạng bao response; hợp đồng đăng ký.)*
+- **Giới hạn tần suất, xác thực email, CAPTCHA cho đăng ký** chưa làm; việc báo "username/email đã dùng" cho phép dò tài khoản (ADR 0015, điểm 19). Cần quyết trước khi lên production.
+- **Frontend phải theo dạng bao và `/api/v1`** khi nối backend thật (mock hiện chưa đổi); form đăng ký cần thêm ô username.
+- **Thu hẹp content negotiation chỉ cho `/api/**`** (F8, ticket 0027): hiện `ignoreAcceptHeader` áp cho cả `/actuator/health`; làm khi có client cần `Accept` vendor của actuator (ví dụ Spring Boot Admin). Cùng nhóm: lỗi phẳng do container trả (`TRACE`, CORS origin lạ, header quá dài) và ArchUnit chưa bắt `@Query("delete ...")` trên `User`.
+- *(Chốt 2026-12-23, ADR 0018: log bằng Log4j2; mã tương quan `requestId` và `X-Client-Message-Id`; tắt `SqlExceptionHelper` để không lộ username/email khi hai request tranh nhau — ticket 0030.)*
+- **Log tập trung, xoay vòng file, định dạng JSON cho production, tracing phân tán:** thuộc hạ tầng (`ops`), chưa làm (ADR 0018).
+- **Frontend phải sinh `X-Client-Message-Id` cho mọi lần gọi `/api/**`** theo `<username|anonymous>-<yyyyMMddHHmmssSSS UTC>` khi nối backend thật (ADR 0018); thiếu thì 400. Cần ticket frontend khi bắt đầu nối.
+- **Kiểm soát quyền truy cập và thời gian lưu log ELK** vì log có `username` (ADR 0018); việc của `ops`.
+
+## Việc làm sau khi hoàn thành module identity (Owner chốt 2026-12-23: ghi lại, quay lại làm sau)
+
+Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách trên được gộp lại ở đây để dễ rà.
+
+**Đăng ký và nhận diện người dùng**
+- Giới hạn tần suất (rate limiting) cho đăng ký.
+- Xác thực email.
+- CAPTCHA.
+- Việc báo "username/email đã dùng" (409) cho phép dò tài khoản tồn tại (ADR 0015); cân nhắc cùng rate limiting.
+- Ký tự trông trống không bị chặn ở `fullName` (U+3164, U+2800).
+- Hibernate ghi `ERROR ... Detail: Key (...)` kèm giá trị username/email khi hai request tranh nhau (đã tắt `SqlExceptionHelper`, cần kiểm lại ở các luồng khác).
+
+**Log và mã tương quan (ADR 0018)**
+- Sửa lời tài liệu: `clientMessageId` là mã của một thao tác/use case, client dùng lại cho các request cùng thao tác (Owner xác nhận cách hiểu 2026-12-23; chưa sửa ADR 0018 và hợp đồng API).
+- QA-10 (P3): log truy cập ghi 400 nhưng client nhận 401 với đường dẫn bị tường lửa Spring Security từ chối (`;`, `%0d%0a`).
+- G-1: thiếu test chặn echo giá trị sai vào header phản hồi 400. D-1: sửa lời TC-18 (không bắt buộc stack trace ở đường role CUSTOMER bị xóa mềm). J-1: ~13 hàm test hỗ trợ thiếu Javadoc.
+- Thêm `userId` vào MDC từ token khi làm login, để lọc log đáng tin (tiền tố username không được tin).
+- Log JSON/tách trường cho ELK, xoay vòng file, kiểm soát truy cập và thời hạn lưu log (có `username`), tracing xuyên dịch vụ: giao `ops`.
+- Quy tắc truyền MDC khi thêm `@Async`/executor (đã ghi trong `coding-conventions.md`).
+
+**API và bảo mật chung**
+- Thu hẹp content negotiation chỉ cho `/api/**` (F8).
+- Phản hồi lỗi ngoài dạng bao: header không có dấu `:`, `User-Agent` quá dài, lỗi do container. Phản hồi 400 của bộ lọc chưa có header bảo mật của Spring.
+- ArchUnit chưa bắt được `@Query("delete ...")` trên `User`.
+- IP sự kiện dùng `getRemoteAddr()`; sau reverse proxy cần cấu hình `forward-headers-strategy` trước khi tin `X-Forwarded-For`.
+- Lỗ test không-flaky: nguyên nhân gốc lỗi "Proxy 403" của `AcceptHeaderRealHttpTest` (ticket 0029) chưa chứng minh; theo dõi nếu tái hiện.
+
+**Slice identity còn lại (theo thứ tự đề xuất)**
+2b bootstrap ADMIN (ADR 0012) · 3 login (JWT 15 phút, refresh token, khóa 15 phút sau 5 lần sai; đổi `JWT_EXPIRATION_MINUTES` 60→15 trong `.env.example` và `application.yml`) · 4 xác thực request và `@PreAuthorize` · 5 `GET/PUT /me` · 6 refresh và logout · 7 đổi mật khẩu · 8 quản trị người dùng (khóa advisory dùng chung, bảo vệ ADMIN cuối, có thể thêm `user:manage_roles`) · 9 quản trị vai trò và quyền · 10 xem nhật ký bảo mật.
+
+**Khác**
+- Frontend chưa nối với backend đăng ký thật: thêm ô username vào form đăng ký, gửi header `X-Client-Message-Id` ở mọi lần gọi `/api/**`, đọc dạng bao và `/api/v1`, ánh xạ lại mô hình quyền của ticket 0023 sang RBAC (xem mục trên).
+- Break-glass khi mất hết ADMIN, `must_change_password` cho ADMIN bootstrap (đã có ở danh sách trên).
+- `package-info.java` vẫn viết bằng tiếng Anh (ADR 0006 yêu cầu tiếng Việt).
+- Xóa `decisions/Register.md` (Owner xóa).

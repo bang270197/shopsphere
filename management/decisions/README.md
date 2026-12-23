@@ -49,5 +49,9 @@ What becomes easier. What becomes harder. What we'll need to watch.
 | [0012](0012-adopt-bootstrap-admin-design.md) | Tạo ADMIN đầu tiên bằng command bootstrap (không tạo lúc khởi động, không qua API công khai) | 2026-12-22 |
 | [0013](0013-identity-security-principles.md) | Sáu nguyên tắc bảo mật Identity; JWT access 15 phút + refresh token; `@SQLRestriction` cho soft delete | 2026-12-22 |
 | [0014](0014-management-lives-in-the-product-repo.md) | `management/` nằm cùng repo sản phẩm công khai trên GitHub (thay ADR 0005, bố cục của ADR 0002) | 2026-12-23 |
+| [0015](0015-register-api-contract-and-api-conventions.md) | Hợp đồng API đăng ký; `/api/v1`, dạng bao response, không tái dùng username/email, `USER_REGISTERED` | 2026-12-23 |
+| [0016](0016-base-controller.md) | Controller kế thừa `BaseController` (tiêm `ApiResponseFactory` bằng setter ở lớp cha) | 2026-12-23 |
+| [0017](0017-api-versioning-per-controller.md) | Phiên bản API theo từng controller bằng `@ApiVersion` (mặc định v1) | 2026-12-23 |
+| [0018](0018-logging-log4j2-and-request-correlation.md) | Log4j2 với `@Log4j2`; mã tương quan `requestId` và `X-Client-Message-Id` | 2026-12-23 |
 
 Tài liệu tham chiếu (không đánh số): [ShopSphere_Identity_Access_Database_Design_v1.0.md](ShopSphere_Identity_Access_Database_Design_v1.0.md) (thiết kế dữ liệu identity) · [ShopSphere_Bootstrap_ADMIN_Design_v1.0.md](ShopSphere_Bootstrap_ADMIN_Design_v1.0.md) (cách tạo ADMIN đầu tiên, xem ADR 0012) · [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md) (phong cách code của dự án tham khảo; bản áp dụng ở `backend/documents/coding-conventions.md`, xem ADR 0010).
