@@ -13,6 +13,6 @@ Keep entries short — a candidate is a question, not a spec.
 - **Thiết kế break-glass** (khôi phục khi mất hết ADMIN): phải có và được thử trước khi lên production (ADR 0012, điểm 8).
 - **Có thêm quyền `user:manage_roles` không?** Quyết ở lát quản trị người dùng; thêm bằng migration `V3` (ADR 0012, điểm 7).
 - **Bắt buộc đổi mật khẩu lần đầu cho ADMIN bootstrap?** Cần cột hoặc cờ mới nếu có; quyết khi làm lát đổi mật khẩu (ADR 0012, điểm 6).
-- **Lệch tài liệu bố cục repo:** ADR 0002/0005 nói `projects/shopsphere/` và `management/` không lên GitHub, nhưng thực tế monorepo nằm ở thư mục `shopsphere/` cùng cấp với `management/` và `management/` đã được commit. Cần Owner xác nhận bố cục hiện tại rồi supersede ADR cũ.
 - **Xác nhận chính sách tái sử dụng username/email sau soft delete** (ADR 0009, điểm 2): đang áp dụng mặc định "cho phép tái dùng" theo partial unique index; Owner xác nhận khi làm lát đăng ký. (Ngưỡng khóa tài khoản đã chốt: 5 lần / 15 phút, ADR 0009.)
 - *(Đã chốt 2026-12-22, ADR 0011: hồ sơ khách ở lại `users`, username do người dùng nhập, thêm `REGISTERED`.)*
+- *(Đã chốt 2026-12-23, ADR 0014: `management/` nằm cùng repo sản phẩm công khai.)*

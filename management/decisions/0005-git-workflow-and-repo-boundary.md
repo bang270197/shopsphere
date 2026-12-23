@@ -1,6 +1,6 @@
 # ADR 0005: Git workflow and repository boundary
 
-**Status:** Accepted
+**Status:** Accepted — một phần được thay bởi [ADR 0014](0014-management-lives-in-the-product-repo.md) (vị trí của `management/` và bố cục thư mục)
 **Date:** 2026-12-12
 **Owner:** <the Owner>
 

@@ -1,6 +1,6 @@
 # ADR 0002: Monorepo `projects/shopsphere/` replaces separate `java-api` and `app` projects
 
-**Status:** Accepted
+**Status:** Accepted — một phần được thay bởi [ADR 0014](0014-management-lives-in-the-product-repo.md) (vị trí của `management/` và bố cục thư mục)
 **Date:** 2026-12-12
 **Owner:** <the Owner>
 
