@@ -4,6 +4,7 @@
 **Date:** 2026-12-22
 **Owner:** <the Owner>
 **Bị thay một phần bởi:** [ADR 0011](0011-customer-profile-columns-stay-in-users.md) (cột hồ sơ trong `users`).
+**Bị thay một phần bởi:** [ADR 0013](0013-identity-security-principles.md) (thêm `refresh_tokens`, mở rộng loại sự kiện).
 **Supersedes (một phần):** [ADR 0007](0007-rbac-standard-model.md) — phần danh sách bảng, cột, quy tắc xóa, mã quyền và hạn chế token.
 
 ## Context

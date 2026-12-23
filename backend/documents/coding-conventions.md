@@ -45,7 +45,7 @@ Luật cho `backend/`: agent `java-api` đọc trước khi viết code và **d�
 ## 7. Cơ sở dữ liệu
 
 - Mọi thay đổi schema là một migration Flyway mới; không `ddl-auto=update`; index mọi khóa ngoại.
-- **Identity (ADR 0009):** thiết kế gốc `management/decisions/ShopSphere_Identity_Access_Database_Design_v1.0.md`. Khóa chính UUID; xóa mềm bằng `deleted_at` (mọi truy vấn "hiện hành" lọc `deleted_at IS NULL` **viết rõ trong câu truy vấn**, không giấu trong cấu hình); unique có điều kiện `WHERE deleted_at IS NULL`; mã quyền `resource:action`; thời gian `timestamptz`, UTC.
+- **Identity (ADR 0009, 0013):** thiết kế gốc `management/decisions/ShopSphere_Identity_Access_Database_Design_v1.0.md`. Khóa chính UUID; xóa mềm bằng `deleted_at`: các entity xóa mềm (`User`, `Role`, `Permission`, `UserRole`, `RolePermission`) gắn `@SQLRestriction("deleted_at IS NULL")` làm lớp an toàn mặc định (mọi truy vấn kể cả `findById`/`findAll` bỏ qua bản ghi đã xóa) **và** truy vấn bảo mật (quyền hiệu lực, kiểm ADMIN) vẫn lọc `deleted_at IS NULL` tường minh; xem bản ghi đã xóa chỉ bằng truy vấn native có chủ đích kèm comment lý do; unique có điều kiện `WHERE deleted_at IS NULL`; mã quyền `resource:action`; thời gian `timestamptz`, UTC.
 - **Tài liệu mô hình dữ liệu:** mỗi module có file riêng trong `documents/architecture/` (ví dụ `02-identity-data-model.md`). Migration đổi bảng phải cập nhật tài liệu trong cùng thay đổi, kèm dòng "Cập nhật lần cuối". Ticket không đóng khi tài liệu lệch migration.
 
 ## 8. Comment, log, cấu hình
@@ -59,6 +59,15 @@ Luật cho `backend/`: agent `java-api` đọc trước khi viết code và **d�
 - Mỗi thay đổi hành vi có test; báo số test. Unit test (JUnit 5 + Mockito) cho service; `@WebMvcTest` cho controller; Testcontainers (Postgres) cho repository và integration. Không merge khi đỏ.
 - Test "bị từ chối" do vi phạm constraint DB chạy ở `@SpringBootTest` không transactional có dọn dữ liệu (Postgres abort transaction sau lỗi); test dùng rollback chỉ cho truy vấn đọc.
 
-## 10. Hợp đồng
+## 10. Nguyên tắc bảo mật Identity (ADR 0013) — bắt buộc cho mọi lát
+
+1. **Chỉ ADMIN quản lý Role và Permission; không tin dữ liệu Role từ client.** Request DTO không có trường vai trò/quyền; endpoint quản trị nhận **id** và tra lại trong DB (chưa xóa, `is_assignable`). Quyền chỉ-ADMIN (`PermissionCode.isAdminOnly()`: `role:manage`, `permission:manage`, và quyền gán vai trò cho user sau này) không được gán cho role khác `ADMIN`. Mọi thao tác quản trị **đọc lại actor từ DB** (còn hoạt động, chưa xóa mềm, vẫn có quyền), không chỉ tin token.
+2. **Không mất ADMIN cuối cùng:** kiểm tra trong transaction dưới `pg_advisory_xact_lock` dùng chung rồi mới ghi, cho thu hồi vai trò ADMIN, vô hiệu hóa, khóa, xóa mềm tài khoản ADMIN. Cấm thu hồi quyền khỏi role `ADMIN`, cấm xóa mềm hay đổi mã role `ADMIN`; ADMIN không tự thu hồi ADMIN của chính mình.
+3. **JWT gọn:** access token 15 phút chỉ có `sub` (userId), `jti`, `iat`, `exp`, `roles`, `perms`; refresh token là chuỗi ngẫu nhiên, chỉ lưu bản băm SHA-256 trong `refresh_tokens`, xoay vòng mỗi lần dùng, dùng lại token đã thay thế = thu hồi cả chuỗi (`family_id`). Làm mới token nạp lại quyền và kiểm tài khoản từ DB. Đổi vai trò/quyền, vô hiệu hóa, khóa, xóa mềm, đổi mật khẩu **thu hồi refresh token** của người bị ảnh hưởng. Độ trễ tối đa của access token đã phát hành là 15 phút.
+4. **User không tự đổi Role:** `PUT /me` dùng DTO riêng không có vai trò, tách khỏi nhóm endpoint quản trị (`/admin/...`).
+5. **Soft delete nhất quán:** xem mục 7; bản ghi đã xóa không bao giờ ra khỏi truy vấn thông thường.
+6. **Audit mọi thao tác bảo mật quan trọng:** ghi `user_security_events` cùng transaction với hành động; riêng `LOGIN_FAILED` và `ACCESS_DENIED` ghi bằng transaction độc lập (`REQUIRES_NEW`); ghi cả thất bại; không ghi mật khẩu, hash, token, secret.
+
+## 11. Hợp đồng
 
 REST response shapes (DTO), mã lỗi, mã trạng thái, quyền và schema DB là **hợp đồng**: đổi chúng là quyết định của PM/Owner, không phải sửa cục bộ.

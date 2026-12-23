@@ -46,5 +46,7 @@ What becomes easier. What becomes harder. What we'll need to watch.
 | [0009](0009-adopt-identity-access-design-v1.md) | Dùng "Identity & Access Database Design v1.0" làm thiết kế gốc (6 bảng, UUID, soft delete, mã quyền `resource:action`) | 2026-12-22 |
 | [0010](0010-reconcile-coding-conventions.md) | Đối chiếu bộ quy ước code tham khảo: lấy `ErrorCode`/`@FieldDefaults`/MapStruct/validator, bỏ `ApiResponse` và `IXxxService` | 2026-12-22 |
 | [0011](0011-customer-profile-columns-stay-in-users.md) | Cột hồ sơ khách ở lại `users`; username do người dùng nhập; thêm sự kiện `REGISTERED` | 2026-12-22 |
+| [0012](0012-adopt-bootstrap-admin-design.md) | Tạo ADMIN đầu tiên bằng command bootstrap (không tạo lúc khởi động, không qua API công khai) | 2026-12-22 |
+| [0013](0013-identity-security-principles.md) | Sáu nguyên tắc bảo mật Identity; JWT access 15 phút + refresh token; `@SQLRestriction` cho soft delete | 2026-12-22 |
 
-Tài liệu tham chiếu (không đánh số): [ShopSphere_Identity_Access_Database_Design_v1.0.md](ShopSphere_Identity_Access_Database_Design_v1.0.md) (thiết kế dữ liệu identity) · [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md) (phong cách code của dự án tham khảo; bản áp dụng ở `backend/documents/coding-conventions.md`, xem ADR 0010).
+Tài liệu tham chiếu (không đánh số): [ShopSphere_Identity_Access_Database_Design_v1.0.md](ShopSphere_Identity_Access_Database_Design_v1.0.md) (thiết kế dữ liệu identity) · [ShopSphere_Bootstrap_ADMIN_Design_v1.0.md](ShopSphere_Bootstrap_ADMIN_Design_v1.0.md) (cách tạo ADMIN đầu tiên, xem ADR 0012) · [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md) (phong cách code của dự án tham khảo; bản áp dụng ở `backend/documents/coding-conventions.md`, xem ADR 0010).

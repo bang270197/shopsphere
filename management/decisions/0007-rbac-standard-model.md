@@ -1,6 +1,6 @@
 # ADR 0007: Phân quyền theo RBAC chuẩn
 
-**Status:** Accepted — một phần được thay bởi [ADR 0009](0009-adopt-identity-access-design-v1.md) (danh sách bảng/cột, xóa mềm, mã quyền, bỏ `refresh_tokens`); mô hình RBAC chuẩn vẫn giữ
+**Status:** Accepted — một phần được thay bởi [ADR 0009](0009-adopt-identity-access-design-v1.md) (danh sách bảng/cột, xóa mềm, mã quyền, bỏ `refresh_tokens`); mô hình RBAC chuẩn vẫn giữ; chiến lược token do [ADR 0013](0013-identity-security-principles.md) thay
 **Date:** 2026-12-22
 **Owner:** <the Owner>
 
