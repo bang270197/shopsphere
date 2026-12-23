@@ -1,0 +1,29 @@
+## stale-term grep in backend docs/src (excluding comments about renames)
+$ grep -rnE "(^|[^_A-Z])REGISTERED" documents src
+documents/architecture/02-identity-data-model.md:7:**Khác thiết kế gốc v1.0 (ADR 0015, ticket 0027):** v1.0 mục 8.2 và 11.2 cho **tái dùng** username/email sau xóa mềm (unique có điều kiện). Owner quyết định ngược lại: `users.username` và `
+documents/architecture/02-identity-data-model.md:305:10 giá trị của Design v1.0, `USER_REGISTERED` (ADR 0011, đổi tên từ `REGISTERED` bởi ADR 0015) và 11 giá trị bổ sung theo ADR 0013 (nguyên tắc 6). DB không check `event_type` nên mở rộng 
+documents/architecture/02-identity-data-model.md:319:| `USER_REGISTERED` | Đăng ký tài khoản mới (ADR 0011; tên cũ `REGISTERED`, đổi bởi ADR 0015) |
+documents/architecture/02-identity-data-model.md:456:- **2026-12-23 (ticket 0027, ADR 0015):** thêm `V4__identity_user_unique_never_reused.sql` (xóa và tạo lại `ux_users_username_lower`, `ux_users_email_lower` cùng tên nhưng không điều kiện
+documents/architecture/02-identity-data-model.md:458:- **2026-12-22 (ticket 0025):** thêm `full_name`, `phone`, `gender`, `birth_date` và hai check constraint vào `users` (sửa `V2` tại chỗ, ADR 0011; DB dev đã chạy `V2` cũ phải xóa); thêm `
+src/test/java/com/shopsphere/identity/IdentityEnumTest.java:157:    /** TC-20 (0027): giá trị cũ REGISTERED đã đổi tên thành USER_REGISTERED, không còn tồn tại. */
+src/test/java/com/shopsphere/identity/IdentityEnumTest.java:160:        assertThat(names(SecurityEventType.class)).contains("USER_REGISTERED").doesNotContain("REGISTERED");
+$ grep -rn "varchar(100)" documents src/main
+documents/architecture/02-identity-data-model.md:7:**Khác thiết kế gốc v1.0 (ADR 0015, ticket 0027):** v1.0 mục 8.2 và 11.2 cho **tái dùng** username/email sau xóa mềm (unique có điều kiện). Owner quy
+documents/architecture/02-identity-data-model.md:175:| `name` | varchar(100) | không | | Tên hiển thị |
+documents/architecture/02-identity-data-model.md:191:| `code` | varchar(100) | không | | Mã `resource:action` |
+documents/architecture/02-identity-data-model.md:192:| `name` | varchar(100) | không | | Tên hiển thị |
+src/main/resources/db/migration/V2__identity_rbac.sql:11:    username              varchar(100) NOT NULL,
+src/main/resources/db/migration/V2__identity_rbac.sql:39:    name          varchar(100) NOT NULL,
+src/main/resources/db/migration/V2__identity_rbac.sql:52:    code        varchar(100) NOT NULL,
+src/main/resources/db/migration/V2__identity_rbac.sql:53:    name        varchar(100) NOT NULL,
+src/main/resources/db/migration/V4__identity_user_unique_never_reused.sql:3:-- username đổi từ varchar(100) sang varchar(50). V2 và V3 đã commit nên không sửa; thay đổi nằm trọn ở migration này.
+$ grep -rnE "VALIDATION_FAILED|INTERNAL_ERROR" documents src
+src/test/java/com/shopsphere/common/error/ErrorCodeTest.java:55:                .doesNotContain("VALIDATION_FAILED", "INTERNAL_ERROR");
+$ grep -rn "/api/" src documents (non /api/v1)
+src/test/java/com/shopsphere/common/api/ApiEnvelopeTest.java:46: * trong test. Mở {@code /api/**} bằng một filter chain chỉ có trong test để request tới được MVC; việc chặn 401/403
+src/test/java/com/shopsphere/common/api/ApiEnvelopeTest.java:60:    /** Nối dây chỉ cho test: đồng hồ cố định và chain mở {@code /api/**}. */
+src/test/java/com/shopsphere/common/api/ApiEnvelopeTest.java:71:        /** Chain ưu tiên cao: cho mọi request {@code /api/**} đi qua để chạm MVC. */
+src/test/java/com/shopsphere/common/api/ApiEnvelopeTest.java:75:            http.securityMatcher("/api/**")
+src/test/java/com/shopsphere/common/api/ApiEnvelopeTest.java:238:        JsonNode body = call(get("/api/_test/ok"), 404);
+src/main/java/com/shopsphere/common/security/SecurityConfig.java:44:    /** CORS cho {@code /api/**} theo danh sách origin cấu hình. */
+src/main/java/com/shopsphere/common/security/SecurityConfig.java:52:        source.registerCorsConfiguration("/api/**", config);

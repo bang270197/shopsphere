@@ -1,0 +1,315 @@
+=== TC-06 CR/LF qua nc
+### RAW crlf-split-header
+HTTP/1.1 400 
+X-Request-Id: c2ab0d84-37e3-43e7-b846-82782d408ea4
+Content-Type: application/json;charset=UTF-8
+Content-Length: 273
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+Connection: close
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-23T08:31:57.820Z"}
+### RAW crlf-inject-log-line
+HTTP/1.1 400 
+X-Request-Id: 65997055-c92c-4651-9945-66aa5a443169
+Content-Type: application/json;charset=UTF-8
+Content-Length: 273
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+Connection: close
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-23T08:31:57.825Z"}
+### RAW obs-fold
+HTTP/1.1 400 
+X-Request-Id: e9ce5369-1258-42ef-9c6c-57957da62064
+Content-Type: application/json;charset=UTF-8
+Content-Length: 273
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+Connection: close
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-23T08:31:57.829Z"}
+### RAW bare-LF-in-value
+HTTP/1.1 400 
+X-Request-Id: 85b5bd5d-f17c-4e3d-b367-cf00a6438bd7
+Content-Type: application/json;charset=UTF-8
+Content-Length: 273
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+Connection: close
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-23T08:31:57.834Z"}
+### RAW bare-CR-in-value
+HTTP/1.1 400 
+Content-Type: text/html;charset=utf-8
+Content-Language: en
+Content-Length: 435
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+Connection: close
+
+<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;
+
+### RAW valid-prefix-then-CRLF
+HTTP/1.1 400 
+X-Request-Id: e540b286-3deb-4bb7-98a5-ad3eef81d9c6
+Content-Type: application/json;charset=UTF-8
+Content-Length: 273
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+Connection: close
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-23T08:31:57.843Z"}
+### RAW no-colon-header
+HTTP/1.1 400 
+Content-Type: text/html;charset=utf-8
+Content-Language: en
+Content-Length: 435
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+Connection: close
+
+<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;
+
+### RAW NUL-in-value
+HTTP/1.1 400 
+Content-Type: text/html;charset=utf-8
+Content-Language: en
+Content-Length: 435
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+Connection: close
+
+<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;
+
+### RAW path-with-pct0d0a
+HTTP/1.1 401 
+X-Request-Id: 23480a5e-19d6-4785-92d0-a79c1ecc66da
+X-Client-Message-Id: a-20261223083157204
+Content-Type: application/json;charset=UTF-8
+Content-Length: 174
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:31:57.855Z"}
+### RAW http10-no-host
+HTTP/1.1 401 
+X-Request-Id: d09d3d40-2575-4748-a844-466c93f80392
+X-Client-Message-Id: a-20261223083157205
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json;charset=UTF-8
+Content-Length: 174
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+Connection: close
+
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:31:57.859Z"}
+=== query secret & path
+### QUERY-secret
+$ curl -sS -i -X POST http://127.0.0.1:8081/api/v1/auth/register?secret=SUPERSECRETQUERY&x=1 -H Content-Type: application/json -H X-Client-Message-Id: anonymous-20261223083157210 -d {"username":"tc13user","email":"tc13@example.com","password":"Password1","confirmPassword":"Password1","fullName":"Nguyen Van A","phone":"0912345678"}
+HTTP/1.1 201 
+X-Request-Id: b273caf6-5c29-4cd8-9865-4cc03c7a643d
+X-Client-Message-Id: anonymous-20261223083157210
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+
+{"success":true,"data":{"id":"f517c162-4b8d-4625-9c6f-83c3e6db5fc0","username":"tc13user","email":"tc13@example.com","fullName":"Nguyen Van A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T08:31:57.933Z"},"timestamp":"2026-12-23T08:31:57.938Z"}
+
+### QUERY-secret-401
+$ curl -sS -i http://127.0.0.1:8081/api/v1/zzz?secret=SUPERSECRETQUERY2 -H X-Client-Message-Id: anonymous-20261223083157211
+HTTP/1.1 401 
+X-Request-Id: 20112c59-db6a-46a6-9390-500738274315
+X-Client-Message-Id: anonymous-20261223083157211
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json;charset=UTF-8
+Content-Length: 174
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:31:57.946Z"}
+
+### UNICODE-path
+$ curl -sS -i http://127.0.0.1:8081/api/v1/%E1%BB%87x -H X-Client-Message-Id: anonymous-20261223083157212
+HTTP/1.1 401 
+X-Request-Id: 44abfe20-46a4-4743-9ada-1bc2f267febb
+X-Client-Message-Id: anonymous-20261223083157212
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json;charset=UTF-8
+Content-Length: 174
+Date: Wed, 23 Dec 2026 08:31:57 GMT
+
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:31:57.951Z"}
+
+### LONGPATH-3000
+$ curl -sS -i -o /dev/null -w HTTP %{http_code}\n http://127.0.0.1:8081/api/v1/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ...[cắt]
+HTTP 401
+
+
+### LONGPATH-20000
+$ curl -sS -i -o /dev/null -w HTTP %{http_code}\n http://127.0.0.1:8081/api/v1/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ...[cắt]
+HTTP 400
+
+
+### LONGHEADER-20000
+$ curl -sS -i -o /dev/null -w HTTP %{http_code}\n http://127.0.0.1:8081/api/v1/x -H X-Client-Message-Id: anonymous-20261223083157215 -H X-Big: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb ...[cắt]
+HTTP 400
+
+
+### UA-5000
+$ curl -sS -i -o /dev/null -w HTTP %{http_code}\n http://127.0.0.1:8081/api/v1/x -H X-Client-Message-Id: anonymous-20261223083157216 -A uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu ...[cắt]
+HTTP 401
+
+
+### PCT-weird
+$ curl -sS -i http://127.0.0.1:8081/api/v1/%00%ff%zz --path-as-is -H X-Client-Message-Id: anonymous-20261223083157217
+HTTP/1.1 400 
+Content-Type: text/html;charset=utf-8
+Content-Language: en
+Content-Length: 435
+Date: Wed, 23 Dec 2026 08:31:58 GMT
+Connection: close
+
+<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – ...[cắt]
+
+### PCT-weird2
+$ curl -sS -i http://127.0.0.1:8081/api/v1/%c0%af --path-as-is -H X-Client-Message-Id: anonymous-20261223083157218
+HTTP/1.1 400 
+Content-Type: text/html;charset=utf-8
+Content-Language: en
+Content-Length: 435
+Date: Wed, 23 Dec 2026 08:31:58 GMT
+Connection: close
+
+<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – ...[cắt]
+
+=== TC-43/44 CORS trên 400
+--- Origin='http://localhost:3000' thiếu mã
+HTTP/1.1 400 
+X-Request-Id: d46b6b9f-adb2-43c3-bc57-d36e16b0639d
+Access-Control-Allow-Origin: http://localhost:3000
+Vary: Origin
+Access-Control-Expose-Headers: X-Request-Id, X-Client-Message-Id
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105
+--- Origin='http://evil.example' thiếu mã
+HTTP/1.1 400 
+X-Request-Id: 37469c19-3c14-48c7-8bdb-aa984af78014
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105
+--- Origin='http://localhost:3000/' thiếu mã
+HTTP/1.1 400 
+X-Request-Id: d7840746-f616-4b21-b554-4216b0f30892
+Access-Control-Allow-Origin: http://localhost:3000/
+Vary: Origin
+Access-Control-Expose-Headers: X-Request-Id, X-Client-Message-Id
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105
+--- Origin='HTTP://LOCALHOST:3000' thiếu mã
+HTTP/1.1 400 
+X-Request-Id: f435143c-8a11-47f8-96d1-13211b5594c6
+Access-Control-Allow-Origin: HTTP://LOCALHOST:3000
+Vary: Origin
+Access-Control-Expose-Headers: X-Request-Id, X-Client-Message-Id
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105
+--- Origin='http://localhost:3000 ' thiếu mã
+HTTP/1.1 400 
+X-Request-Id: 0befc922-e4db-4644-9bbd-b6178c556525
+Access-Control-Allow-Origin: http://localhost:3000
+Vary: Origin
+Access-Control-Expose-Headers: X-Request-Id, X-Client-Message-Id
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105
+--- Origin='null' thiếu mã
+HTTP/1.1 400 
+X-Request-Id: bbedc5b3-15fa-44ac-a18f-bf65622d1047
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105
+--- Origin='http://localhost:3001' thiếu mã
+HTTP/1.1 400 
+X-Request-Id: 76c0f65f-0140-46dc-bb1a-3b08faf62570
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105
+--- Origin='https://localhost:3000' thiếu mã
+HTTP/1.1 400 
+X-Request-Id: 8df57e31-4d61-4786-b057-5873fff7bf26
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105
+--- Origin hợp lệ, mã sai (CRLF-like/format)
+HTTP/1.1 400 
+X-Request-Id: 2dab9e06-befe-4b6c-b664-00f1217069ac
+Access-Control-Allow-Origin: http://localhost:3000
+Vary: Origin
+Access-Control-Expose-Headers: X-Request-Id, X-Client-Message-Id
+--- không Origin
+HTTP/1.1 400 
+X-Request-Id: 7e0e01fd-8a9e-479c-a20f-e184f7e99b78
+Content-Type: application/json;charset=UTF-8
+Content-Length: 273
+Date: Wed, 23 Dec 2026 08:31:58 GMT
+Connection: close
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-23T08:31:58.110Z"}--- hai Origin header
+HTTP/1.1 400 
+X-Request-Id: 50077c2d-c311-4105-8e49-dd33664a4c77
+Access-Control-Allow-Origin: http://localhost:3000
+Vary: Origin
+Access-Control-Expose-Headers: X-Request-Id, X-Client-Message-Id
+--- hai Origin header (evil trước)
+HTTP/1.1 400 
+X-Request-Id: cf17d499-caeb-4ca9-8a30-4d9f87ef33fc
+--- Origin hợp lệ + mã hợp lệ (thành công/401 có CORS)
+HTTP/1.1 401 
+X-Request-Id: bdad37ea-a6e2-4ce7-ad39-13e207c082f9
+X-Client-Message-Id: anonymous-20261223083157220
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Access-Control-Allow-Origin: http://localhost:3000
+Access-Control-Expose-Headers: X-Request-Id, X-Client-Message-Id
+--- Origin evil + mã hợp lệ (đi qua CorsFilter: 403)
+HTTP/1.1 403 
+X-Request-Id: e28b4b54-c126-4c0f-ba1e-bf08331cee95
+X-Client-Message-Id: anonymous-20261223083157221
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+--- Origin trên /actuator/health không mã (không phải /api)
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+--- Origin hợp lệ, OPTIONS preflight không đổi
+HTTP/1.1 200 
+X-Request-Id: 51e6b9a2-0a3b-4589-9619-e0a129856e66
+Access-Control-Allow-Origin: http://localhost:3000
+Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+Access-Control-Allow-Headers: x-client-message-id
+Access-Control-Expose-Headers: X-Request-Id, X-Client-Message-Id
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+X-Frame-Options: DENY
+--- HEAD + Origin thiếu mã
+HTTP/1.1 400 
+Access-Control-Allow-Origin: http://localhost:3000
+Vary: Origin
+Access-Control-Expose-Headers: X-Request-Id, X-Client-Message-Id
+=== TC-23 metadata
+USER_REGISTERED|{"role": "CUSTOMER", "clientMessageId": "anonymous-20261223083157210"}
+USER_REGISTERED|{"role": "CUSTOMER", "clientMessageId": "anonymous-20261223083109105"}
+users count: 2

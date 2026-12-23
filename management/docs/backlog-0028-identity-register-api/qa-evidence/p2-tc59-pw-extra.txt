@@ -1,0 +1,44 @@
+=== TC-59 forwarded headers
+users=16 events=16
+[baseline (no header)] HTTP 201 {"success":true,"data":{"id":"21180bd2-1695-4752-938f-b90c7c494154","username":"q59base","email":"q59base@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:40:25.155Z"},"timestamp":"2026-12-23T06:40:25.158Z"}
+[XFF] HTTP 201 {"success":true,"data":{"id":"7a129de8-aad4-46b9-b645-2fb220ff6618","username":"q59xff","email":"q59xff@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:40:25.243Z"},"timestamp":"2026-12-23T06:40:25.247Z"}
+[Forwarded] HTTP 201 {"success":true,"data":{"id":"37a8a7bd-4aaf-4eae-846a-1ba83dc62ba2","username":"q59fwd","email":"q59fwd@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:40:25.331Z"},"timestamp":"2026-12-23T06:40:25.335Z"}
+[X-Real-IP] HTTP 201 {"success":true,"data":{"id":"b8a6d854-94b7-49f9-a670-f16c88cc5472","username":"q59real","email":"q59real@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:40:25.418Z"},"timestamp":"2026-12-23T06:40:25.422Z"}
+[all three + XFF chain] HTTP 201 {"success":true,"data":{"id":"4a34bd82-4fac-4fb6-993d-052820319853","username":"q59all","email":"q59all@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:40:25.505Z"},"timestamp":"2026-12-23T06:40:25.508Z"}
+ERROR:  column e.target_user_id does not exist
+LINE 1: ...r_security_events e join identity.users u on u.id=e.target_u...
+                                                             ^
+8672d3fe-84a7-45fa-9efe-0f3cba42a26d|be332b56-2004-490c-b7a6-8616e1049747||USER_REGISTERED|SUCCESS|0:0:0:0:0:0:0:1|curl/8.7.1||{"role": "CUSTOMER"}|2026-12-23 06:36:03.506142+00
+=== passwords with NUL / control / unicode
+[pw NUL] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu không được chứa ký tự NUL"}},"timestamp":"2026-12-23T06:40:25.640Z"}
+[pw NUL trailing] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu không được chứa ký tự NUL"}},"timestamp":"2026-12-23T06:40:25.663Z"}
+[pw ok, confirm NUL] HTTP 400 {"success":false,"error":{"code":"PASSWORD_MISMATCH","message":"Mật khẩu xác nhận không khớp","details":{}},"timestamp":"2026-12-23T06:40:25.684Z"}
+[pw NUL, confirm ok] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu không được chứa ký tự NUL"}},"timestamp":"2026-12-23T06:40:25.703Z"}
+[pw only NUL x8] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu không được chứa ký tự NUL"}},"timestamp":"2026-12-23T06:40:25.722Z"}
+[pw tab/newline allowed] HTTP 201 {"success":true,"data":{"id":"17972842-4b3a-4b35-87b4-7e0633f44b96","username":"q60tab","email":"q60tab@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:40:25.803Z"},"timestamp":"2026-12-23T06:40:25.807Z"}
+[pw DEL/C1] HTTP 201 {"success":true,"data":{"id":"7688f7c3-2fff-4aa8-82ad-df82a03033f0","username":"q60c1","email":"q60c1@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:40:25.889Z"},"timestamp":"2026-12-23T06:40:25.892Z"}
+[pw unicode vi] HTTP 201 {"success":true,"data":{"id":"7b97119e-cebe-459c-b400-ca79c551d13b","username":"q60vi","email":"q60vi@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:40:25.973Z"},"timestamp":"2026-12-23T06:40:25.977Z"}
+[pw emoji x18 (72B)] HTTP 201 {"success":true,"data":{"id":"08acf60c-123f-4df2-94fa-a2a5ee9c6b49","username":"q60e18","email":"q60e18@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:40:26.085Z"},"timestamp":"2026-12-23T06:40:26.088Z"}
+[pw emoji x19 (76B)] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu quá dài (tối đa 72 byte, ký tự có dấu chiếm nhiều byte hơn)"}},"timestamp":"2026-12-23T06:40:26.131Z"}
+[pw lone surrogate] HTTP 201 {"success":true,"data":{"id":"fa757264-5869-4121-834c-970045ee96b0","username":"q60sur","email":"q60sur@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:40:26.213Z"},"timestamp":"2026-12-23T06:40:26.217Z"}
+[pw 8 spaces] HTTP 201 {"success":true,"data":{"id":"ea2bfc4d-ff28-467f-b37a-46806fa61e6a","username":"q60sp","email":"q60sp@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:40:26.300Z"},"timestamp":"2026-12-23T06:40:26.304Z"}
+users=27 events=27
+hashes:
+q60c1|$2a$10$|60
+q60e18|$2a$10$|60
+q60sp|$2a$10$|60
+q60sur|$2a$10$|60
+q60tab|$2a$10$|60
+q60vi|$2a$10$|60
+=== email/username with NUL, Cyrillic
+[email NUL] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"email":"Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)"}},"timestamp":"2026-12-23T06:40:26.478Z"}
+[username NUL] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"username":"Tên đăng nhập gồm 4 đến 50 ký tự là chữ cái không dấu, chữ số, dấu gạch dưới hoặc dấu chấm, và phải bắt đầu, kết thúc bằng chữ cái hoặc chữ số"}},"times
+[phone NUL] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"phone":"Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0"}},"timestamp":"2026-12-23T06:40:26.520Z"}
+[username Cyrillic] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"username":"Tên đăng nhập gồm 4 đến 50 ký tự là chữ cái không dấu, chữ số, dấu gạch dưới hoặc dấu chấm, và phải bắt đầu, kết thúc bằng chữ cái hoặc chữ số"}},"times
+[username Cyrillic only a] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"username":"Tên đăng nhập gồm 4 đến 50 ký tự là chữ cái không dấu, chữ số, dấu gạch dưới hoặc dấu chấm, và phải bắt đầu, kết thúc bằng chữ cái hoặc chữ số"}},"times
+[email Cyrillic] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"email":"Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)"}},"timestamp":"2026-12-23T06:40:26.574Z"}
+[phone fullwidth digits] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"phone":"Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0"}},"timestamp":"2026-12-23T06:40:26.592Z"}
+[phone arabic-indic] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"phone":"Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0"}},"timestamp":"2026-12-23T06:40:26.609Z"}
+users=27 events=27
+log stack traces:
+0

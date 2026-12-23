@@ -1,0 +1,172 @@
+=== TC-37 thiếu header (register hợp lệ)
+TC-37 | POST /api/v1/auth/register | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=7eed4457-02c6-429c-a685-b45e397f5943 | X-Client-Message-Id=NONE | ACAO=NONE
+HTTP/1.1 400 
+X-Request-Id: 7eed4457-02c6-429c-a685-b45e397f5943
+Content-Type: application/json;charset=UTF-8
+Content-Length: 273
+Date: Wed, 23 Dec 2026 08:31:09 GMT
+Connection: close
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-23T08:31:09.271Z"}
+=== TC-04/23 header hợp lệ anonymous
+ID1=anonymous-20261223083109105
+TC-04 | POST /api/v1/auth/register | HTTP 201 | code=OK | X-Request-Id=aea08401-e557-4eb4-a06f-8eecf6f6641c | X-Client-Message-Id=anonymous-20261223083109105 | ACAO=NONE
+HTTP/1.1 201 
+X-Request-Id: aea08401-e557-4eb4-a06f-8eecf6f6641c
+X-Client-Message-Id: anonymous-20261223083109105
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 23 Dec 2026 08:31:09 GMT
+
+{"success":true,"data":{"id":"182d2cf2-c41c-4a47-bcaa-68f4547fa0fa","username":"tc04user","email":"tc04@example.com","fullName":"Nguyen Van A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T08:31:09.530Z"},"timestamp":"2026-12-23T08:31:09.549Z"}
+=== TC-05 customer01 GET /api/v1/anything
+TC-05 | GET /api/v1/anything | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=5eff23fc-7864-490f-8cfe-25f475de1dde | X-Client-Message-Id=customer01-20261223083109106 | ACAO=NONE
+HTTP/1.1 401 
+X-Request-Id: 5eff23fc-7864-490f-8cfe-25f475de1dde
+X-Client-Message-Id: customer01-20261223083109106
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json;charset=UTF-8
+Content-Length: 174
+Date: Wed, 23 Dec 2026 08:31:09 GMT
+
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:31:09.595Z"}
+=== TC-38 GET /api/v1/anything không mã
+TC-38a | GET /api/v1/anything | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=ab06f72c-5d79-4c14-8df6-e7b5142d7dac | X-Client-Message-Id=NONE | ACAO=NONE
+TC-38b | GET /api/v1/anything | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=87b7fe0b-cf58-468e-ba6c-3876ce55d015 | X-Client-Message-Id=anonymous-20261223083109107 | ACAO=NONE
+=== TC-07 biên hợp lệ
+TC-07-1char | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=019d17b4-a5c0-4e6f-879d-62e75f95b261 | X-Client-Message-Id=a-20261223083109001 | ACAO=NONE
+TC-07-50char | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=d5c68e42-cb4f-4e2c-a922-aaf37b3099c6 | X-Client-Message-Id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-20261223083109002 | ACAO=NONE
+TC-07-anonymous | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=22b71e55-e4fe-4932-aa50-9ed99629a6dc | X-Client-Message-Id=anonymous-20261223083109003 | ACAO=NONE
+TC-07-a_b.c | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=83e506c2-b920-4331-8413-0be6cc92e721 | X-Client-Message-Id=a_b.c-20261223083109004 | ACAO=NONE
+TC-07-mixedcase | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=64b6eb1c-6d14-4d31-a2ca-0fa81e2e6920 | X-Client-Message-Id=CuStOmEr01-20261223083109005 | ACAO=NONE
+TC-07-23:59:59.999 | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=029d9408-92e3-47ca-a021-59c8daeae916 | X-Client-Message-Id=u-20261223235959999 | ACAO=NONE
+TC-07-year0001 | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=32c6f871-3148-4e87-bc7f-0b9a1691f2e9 | X-Client-Message-Id=u-00010101000000000 | ACAO=NONE
+TC-41-year0000 | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=e889c95a-3f6e-4c36-a587-dc53817963e1 | X-Client-Message-Id=u-00000101000000000 | ACAO=NONE
+TC-41-year9999 | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=1660f192-240a-4089-90a0-b484cd4c48e6 | X-Client-Message-Id=u-99991231235959999 | ACAO=NONE
+TC-41-leap-29/2/2028 | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=f5c15292-4f3e-4f1a-843b-2ff0443f57a0 | X-Client-Message-Id=u-20280229120000000 | ACAO=NONE
+TC-41-leap-29/2/2000 | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=ee700570-8cc6-4c09-ad3f-dc9c3c8711ef | X-Client-Message-Id=u-20000229120000000 | ACAO=NONE
+TC-31-srv-valid-fmt | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=0f9c52ef-51bf-4f44-ae3f-b1fa549585d4 | X-Client-Message-Id=srv-20261223083109008 | ACAO=NONE
+TC-31-system-valid-fmt | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=00929b9b-af9b-4091-8b98-232b6649dd7c | X-Client-Message-Id=system-20261223083109009 | ACAO=NONE
+TC-31-invalid-valid-fmt | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=bad369b9-6e72-47a2-b763-a771ee528f7e | X-Client-Message-Id=invalid-20261223083109010 | ACAO=NONE
+QA-case-prefix-differs | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=8a825b8c-1d46-4b35-a1d5-dd4fdd2d7cea | X-Client-Message-Id=ANONYMOUS-20261223083109011 | ACAO=NONE
+=== TC-06 sai
+TC-06-noprefix | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=52a0503f-1a54-4b5d-8c15-bd830dee66b9 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-16digits | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=62823ec9-97e1-4b43-b10c-21b9aacf39a2 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-18digits | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=2c269b30-966b-4889-b61d-c03174cf5565 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-extra-dash | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=401b0358-48b5-47ac-9dcb-8988a4c4d405 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-prefix51 | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=9e198782-56d1-4bed-afec-52cfdbed8eaf | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-space-in-prefix | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=68b30e0a-3dfd-4b4e-86b3-55f8254a723d | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-trailing-space | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=389375db-1814-4e70-9527-6600a7e57cd2 | X-Client-Message-Id=user-20261223083109016 | ACAO=NONE
+TC-06-unicode | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=7d7ddbd8-cfed-4e80-8690-80e309f34948 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-script | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=21f93dad-0795-4ff0-ba47-fe09d22d11ac | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-srv-noformat | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=93899c5f-5395-4a43-9bce-fd16f2c297e9 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-empty | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=527f922e-de86-40f8-ac5a-873a971304c3 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-month13 | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=96551895-75f9-4beb-ad3b-bb0be382e583 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-day32 | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=2da4ccf9-a827-4eed-a346-008c233138ba | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-30feb | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=eee6296e-900c-4d0f-b08b-db0219029079 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-29feb-nonleap | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=64b43c15-8ea5-48b2-8540-350964366f95 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-hour25 | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=4398a1d4-0f47-4a14-b592-cf2adeb5df3a | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-hour24 | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=04d855d6-c8a3-4a22-a229-955a359b7fb1 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-min60 | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=a21a9c5f-b24b-456b-afd3-dee02c695c6a | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-sec60 | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=a67ca3c5-8c8a-4e1a-85ba-f1831ead2516 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-month00 | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=8e0ef496-8e3c-452c-b1dc-bd27d2077c58 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-day00 | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=3201dcd3-7c1b-4fc4-8e2a-cbd9ffc1b69c | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-colon | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=72f59012-912c-4723-93a8-776a6a4fd468 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-fullwidth-digits | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=df4c8bf9-2b4d-4975-bbc3-588b98f627a2 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-arabic-digits | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=f4855f05-99ef-4b2f-9374-ea3aee106b13 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-06-tab | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=e89469d4-c6c1-4cf6-bec9-24b46bbf04ac | X-Client-Message-Id=u-20261223083109020 | ACAO=NONE
+TC-06-lowercase-t | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=6c57c1be-a8da-467c-ad15-5407b607c352 | X-Client-Message-Id=NONE | ACAO=NONE
+=== TC-08 hai header
+TC-08-two-valid | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=5963f0ac-1bcf-4ec4-a493-cb2d63e7866b | X-Client-Message-Id=NONE | ACAO=NONE
+TC-08-two-same | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=c3a688da-a4aa-4d81-aa7a-f42a29d4890b | X-Client-Message-Id=NONE | ACAO=NONE
+TC-08-valid+invalid | GET /api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=99e7bb6a-d31d-4d1d-abaf-8c64af10f0a3 | X-Client-Message-Id=NONE | ACAO=NONE
+=== TC-09 X-Request-Id giả
+TC-09 | GET /api/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=695cea12-d440-4c20-9cd3-e87ad9279a17 | X-Client-Message-Id=a-20261223083109025 | ACAO=NONE
+=== TC-39 actuator & preflight không mã
+TC-39-health | GET /actuator/health | HTTP 200 | code=None | X-Request-Id=174ca4b8-614b-4f0f-9cc5-baed7a2da00d | X-Client-Message-Id=NONE | ACAO=NONE
+TC-39-health-valid | GET /actuator/health | HTTP 200 | code=None | X-Request-Id=7ddd23c8-0291-4236-9b1b-2d0cea746544 | X-Client-Message-Id=a-20261223083109026 | ACAO=NONE
+TC-39-health-invalid | GET /actuator/health | HTTP 200 | code=None | X-Request-Id=05d07420-1b46-46c6-959f-6c754c6e2940 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-39-preflight | OPTIONS /api/v1/auth/register | HTTP 200 | code=NOJSON | X-Request-Id=ea759b97-14be-4c67-aa93-5bb8c834cc9f | X-Client-Message-Id=NONE | ACAO=http://localhost:3000
+HTTP/1.1 200 
+X-Request-Id: ea759b97-14be-4c67-aa93-5bb8c834cc9f
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Access-Control-Allow-Origin: http://localhost:3000
+Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+Access-Control-Allow-Headers: x-client-message-id, content-type
+Access-Control-Expose-Headers: X-Request-Id, X-Client-Message-Id
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Length: 0
+Date: Wed, 23 Dec 2026 08:31:11 GMT
+
+TC-22-preflight-evil | OPTIONS /api/v1/auth/register | HTTP 403 | code=NOJSON | X-Request-Id=8012c743-4fb5-4449-a7ce-7b86a0b84909 | X-Client-Message-Id=NONE | ACAO=NONE
+HTTP/1.1 403 
+X-Request-Id: 8012c743-4fb5-4449-a7ce-7b86a0b84909
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Transfer-Encoding: chunked
+Date: Wed, 23 Dec 2026 08:31:11 GMT
+
+Invalid CORS request
+=== lách đường dẫn (--path-as-is) không mã
+BYPASS-actuator/../api | GET /actuator/../api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=59bacf8f-cdc3-4842-a7ab-a5fff0a696ea | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-/./api | GET /./api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=b2d65407-5f1f-424f-9329-dc80d1d31474 | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-%2e%2e | GET /actuator/%2e%2e/api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=83fbcf3a-5261-4ea6-92b5-dbb79aec8d93 | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-%2e%2e-b | GET /%2e%2e/api/v1/x | HTTP 400 | code=NOJSON | X-Request-Id=NONE | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-api-bare | GET /api | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=f3896f3a-c6c8-47ab-891b-179eace20ff0 | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-api-slash | GET /api/ | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=dffdbb00-dfa2-413f-85a3-071c25055df4 | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-api-bare-valid | GET /api | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=438f98b3-bf0f-44c5-8014-c8a8b2c52fa7 | X-Client-Message-Id=a-20261223083109027 | ACAO=NONE
+BYPASS-semicolon | GET /api;x=1/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=a2476bbc-6b7e-4b4b-816e-7c21047081fd | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-doubleslash | GET //api/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=e8c45e64-8a31-42be-a290-980a57f1c7fa | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-doubleslash2 | GET /api//v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=ea26b946-e802-41af-8beb-3512904e2716 | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-%2fapi | GET /%61pi/v1/x | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=45328592-15e4-456b-80d9-122cdeac1dd2 | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-actuator-semicolon | GET /actuator;a=b/health | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=9cacabb4-8427-47c2-bd52-12376b1a5bfd | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-ApiUpper | GET /API/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=52aebe0c-16e3-440e-bcd5-73abdb895b2d | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-apix | GET /apix/v1/x | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=b257f07d-e529-4ab0-9b47-ff73fa14a5ca | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-actuator-health-x | GET /actuator/health/x | HTTP 404 | code=NOJSON | X-Request-Id=a5663661-f8cd-4676-84f0-666d05de7415 | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-actuator-info | GET /actuator/info | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=c0064dae-e4e9-4e44-bd51-0f7dd97158a2 | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-HEAD | HEAD /api/v1/x | HTTP 400 | code=NOJSON | X-Request-Id=3f4275ff-4f19-4281-b620-e506e7dd1d79 | X-Client-Message-Id=NONE | ACAO=NONE
+BYPASS-HEAD-valid | HEAD /api/v1/x | HTTP 401 | code=NOJSON | X-Request-Id=79b36543-3811-45dc-9491-b9ea71603ba2 | X-Client-Message-Id=a-20261223083109028 | ACAO=NONE
+=== TC-12 các phản hồi lỗi kèm mã hợp lệ
+TC-12-login | POST /api/v1/auth/login | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=cc612ba6-4b11-4fbf-ba23-850f5fcbad2d | X-Client-Message-Id=anonymous-20261223083109030 | ACAO=NONE
+TC-12-404-ish | GET /api/v1/nope | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=b7775c14-0b95-473e-be7b-5c7da5aa036a | X-Client-Message-Id=anonymous-20261223083109031 | ACAO=NONE
+TC-12-405 | GET /api/v1/auth/register | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=3e214a9a-6833-419e-8ede-17dc3ea74c17 | X-Client-Message-Id=anonymous-20261223083109032 | ACAO=NONE
+TC-12-badjson | POST /api/v1/auth/register | HTTP 400 | code=VALIDATION_ERROR | X-Request-Id=7c971160-2e78-45bc-a78e-a70fdf4b0585 | X-Client-Message-Id=anonymous-20261223083109033 | ACAO=NONE
+TC-12-accept-xml | POST /api/v1/auth/register | HTTP 400 | code=VALIDATION_ERROR | X-Request-Id=cb21f6ae-7b7a-4eb5-be04-2b4410d6ac9c | X-Client-Message-Id=anonymous-20261223083109034 | ACAO=NONE
+TC-26-accept-garbage-nomid | POST /api/v1/auth/register | HTTP 400 | code=CLIENT_MESSAGE_ID_INVALID | X-Request-Id=9d1af86c-c145-4f39-bdd7-3800464b30a9 | X-Client-Message-Id=NONE | ACAO=NONE
+TC-26-accept-text-valid | POST /api/v1/auth/register | HTTP 400 | code=VALIDATION_ERROR | X-Request-Id=859584d3-cbf3-4ab6-8b68-a3a8cb97bada | X-Client-Message-Id=anonymous-20261223083109035 | ACAO=NONE
+TC-12-415 | POST /api/v1/auth/register | HTTP 415 | code=UNSUPPORTED_MEDIA_TYPE | X-Request-Id=6223531c-d6ac-4a66-b1f8-6586366385ec | X-Client-Message-Id=anonymous-20261223083109036 | ACAO=NONE
+TC-12-validation | POST /api/v1/auth/register | HTTP 400 | code=VALIDATION_ERROR | X-Request-Id=422f9d1e-87fc-41a0-928a-719fa8c53453 | X-Client-Message-Id=anonymous-20261223083109037 | ACAO=NONE
+TC-12-wrong-prefix-v2 | POST /api/v2/auth/register | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=a4e1e18b-810c-424f-9705-8e9b56c1d0b1 | X-Client-Message-Id=anonymous-20261223083109038 | ACAO=NONE
+TC-12-noprefix | POST /auth/register | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=46e20929-8f54-4f5e-b183-2b1058725f33 | X-Client-Message-Id=anonymous-20261223083109039 | ACAO=NONE
+TC-12-api-auth | POST /api/auth/register | HTTP 401 | code=UNAUTHORIZED | X-Request-Id=2568f57c-c8a0-4f92-99dd-bffae5fd3350 | X-Client-Message-Id=anonymous-20261223083109040 | ACAO=NONE

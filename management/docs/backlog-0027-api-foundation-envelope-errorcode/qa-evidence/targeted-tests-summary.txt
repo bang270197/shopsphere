@@ -1,0 +1,29 @@
+[INFO] Running com.shopsphere.identity.IdentityEnumTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.900 s -- in com.shopsphere.identity.IdentityEnumTest
+[INFO] Running com.shopsphere.identity.IdentitySchemaTest
+2026-12-23T10:02:35.338+07:00  WARN 59157 --- [shopsphere-backend] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.684 s -- in com.shopsphere.identity.IdentitySchemaTest
+[INFO] Running com.shopsphere.common.mapping.MapStructSetupTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.shopsphere.common.mapping.MapStructSetupTest
+[INFO] Running com.shopsphere.common.security.PasswordEncoderTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.shopsphere.common.security.PasswordEncoderTest
+[INFO] Running com.shopsphere.common.security.SecurityEnvelopeTest
+2026-12-23T10:02:36.005+07:00  WARN 59157 --- [shopsphere-backend] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.147 s -- in com.shopsphere.common.security.SecurityEnvelopeTest
+[INFO] Running com.shopsphere.common.api.ApiEnvelopeTest
+2026-12-23T10:02:36.148+07:00  WARN 59157 --- [shopsphere-backend] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+2026-12-23T10:02:36.199+07:00  WARN 59157 --- [shopsphere-backend] [           main] o.s.web.servlet.PageNotFound             : Request method 'POST' is not supported
+2026-12-23T10:02:36.231+07:00  WARN 59157 --- [shopsphere-backend] [           main] c.s.common.error.GlobalExceptionHandler  : Lỗi nghiệp vụ: PASSWORD_MISMATCH
+2026-12-23T10:02:36.238+07:00  WARN 59157 --- [shopsphere-backend] [           main] c.s.common.error.GlobalExceptionHandler  : Lỗi nghiệp vụ: USERNAME_ALREADY_EXISTS
+2026-12-23T10:02:36.240+07:00  WARN 59157 --- [shopsphere-backend] [           main] o.s.w.s.h.HandlerMappingIntrospector     : Cache miss for REQUEST dispatch to '/api/v1/_test/secure' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.168 s -- in com.shopsphere.common.api.ApiEnvelopeTest
+[INFO] Running com.shopsphere.common.error.ErrorCodeTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.shopsphere.common.error.ErrorCodeTest
+[INFO] Running com.shopsphere.common.error.GlobalExceptionHandlerTest
+2026-12-23T10:02:36.293+07:00  WARN 59157 --- [shopsphere-backend] [           main] c.s.common.error.GlobalExceptionHandler  : Lỗi nghiệp vụ: EMAIL_ALREADY_EXISTS
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.shopsphere.common.error.GlobalExceptionHandlerTest
+[INFO] Running com.shopsphere.ApplicationIntegrationTest
+2026-12-23T10:02:37.176+07:00  WARN 59157 --- [shopsphere-backend] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.016 s -- in com.shopsphere.ApplicationIntegrationTest
+[INFO] Tests run: 79, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

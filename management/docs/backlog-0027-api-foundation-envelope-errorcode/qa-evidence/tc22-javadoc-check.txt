@@ -1,0 +1,4 @@
+declarations scanned: 49
+without Javadoc: 2
+common/config/ProductionSecretsGuard.java:24: public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication 
+common/config/ProductionSecretsGuard.java:38: public int getOrder() {

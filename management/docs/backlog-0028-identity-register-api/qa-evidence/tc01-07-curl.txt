@@ -1,0 +1,21 @@
+$ curl -s -i -X POST http://localhost:8081/api/v1/auth/register -H 'Content-Type: application/json; charset=UTF-8' --data-binary '{"username": "customer01", "email": "customer01@example.com", "password": "StrongPass123", "confirmPassword": "StrongPass123", "fullName": "Nguyễn Văn A", "phone": "0912345678"}'
+HTTP 201
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 23 Dec 2026 04:09:11 GMT
+{"success":true,"data":{"id":"7d167653-08c3-4fa9-b345-4bfa7ab12bf6","username":"customer01","email":"customer01@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:09:11.131Z"},"timestamp":"2026-12-23T04:09:11.144Z"}
+TC-01 keys ['data', 'success', 'timestamp'] ['createdAt', 'email', 'fullName', 'id', 'roles', 'status', 'username'] ACTIVE ['CUSTOMER'] 2026-12-23T04:09:11.131Z 2026-12-23T04:09:11.144Z
+TC-02 forbidden keys present: []
+TC-02 Set-Cookie/Authorization header: []
+customer01|customer01@example.com|ACTIVE|0||2026-12-23 04:09:11.129013+00|2026-12-23 04:09:11.131004+00||$2a$|60|0|Nguyễn Văn A|0912345678
+CUSTOMER||t|
+USER_REGISTERED|SUCCESS|t||0:0:0:0:0:0:0:1|curl/8.7.1|{"role": "CUSTOMER"}

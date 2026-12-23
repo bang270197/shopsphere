@@ -1,0 +1,135 @@
+# QA-NN actuator: Accept lạ tới /actuator/health (không thuộc /api, ContentNegotiation chung)
+=== Accept: application/xml
+HTTP/1.1 406 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Accept: application/vnd.spring-boot.actuator.v3+json, application/vnd.spring-boot.actuator.v2+json, application/json
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 23 Dec 2026 03:18:17 GMT
+
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T03:18:17.843Z"}
+=== Accept: text/plain
+HTTP/1.1 406 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Accept: application/vnd.spring-boot.actuator.v3+json, application/vnd.spring-boot.actuator.v2+json, application/json
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 23 Dec 2026 03:18:17 GMT
+
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T03:18:17.856Z"}
+=== Accept: text/html
+HTTP/1.1 406 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Accept: application/vnd.spring-boot.actuator.v3+json, application/vnd.spring-boot.actuator.v2+json, application/json
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 23 Dec 2026 03:18:17 GMT
+
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T03:18:17.866Z"}
+=== Accept: */*
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 23 Dec 2026 03:18:17 GMT
+
+{"status":"UP"}
+=== Accept: application/json
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 23 Dec 2026 03:18:17 GMT
+
+{"status":"UP"}
+=== Accept: application/vnd.spring-boot.actuator.v3+json
+HTTP/1.1 406 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Accept: application/vnd.spring-boot.actuator.v3+json
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 23 Dec 2026 03:18:17 GMT
+
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T03:18:17.911Z"}
+=== /actuator/info, /actuator/health với Accept xml (401 hay 406?)
+HTTP/1.1 401 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json;charset=UTF-8
+Content-Length: 174
+Date: Wed, 23 Dec 2026 03:18:17 GMT
+
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T03:18:17.919Z"}
+=== 404 ngoài /api (đã chặn denyAll): /nothing Accept xml
+HTTP/1.1 401 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json;charset=UTF-8
+Content-Length: 174
+Date: Wed, 23 Dec 2026 03:18:17 GMT
+
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T03:18:17.927Z"}
+=== bản ghi log liên quan HttpMediaTypeNotAcceptable?
+0

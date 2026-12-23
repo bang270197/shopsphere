@@ -1,0 +1,8 @@
+=== TC-28 (WARN) ===
+201? 201
+409? 409
+400 mid? 400
+--- log WARN:
+2026-12-23T08:38:20.815Z WARN  [5b395956-1758-466b-8eaa-e03c491695a3] [anonymous-20261223083820121] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: USERNAME_ALREADY_EXISTS (HTTP 409)
+2026-12-23T08:38:20.824Z WARN  [50e762e8-8428-44bd-9e9a-b1e15b096c19] [invalid-50e762e8-8428-44bd-9e9a-b1e15b096c19] com.shopsphere.common.logging.CorrelationFilter - Từ chối request: X-Client-Message-Id thiếu; trả 400 CLIENT_MESS
+INFO lines: 0  (dòng khởi động INFO đã bị ẩn vì com.shopsphere=WARN)

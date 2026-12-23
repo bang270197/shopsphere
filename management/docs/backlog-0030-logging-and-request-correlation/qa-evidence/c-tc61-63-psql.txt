@@ -1,0 +1,23 @@
+== C: psql kiểm dữ liệu đã lưu (TC-61..63)
+-- users cuser*/raw* (ca bị từ chối phải KHÔNG tạo user): 0
+-- full_name chứa '?' (thay ký tự thầm lặng): 0
+-- user hợp lệ: username | full_name | hex(full_name) | char_length
+cjkuser1|张伟|e5bca0e4bc9f|2
+cjkuser2|张　伟|e5bca0e38080e4bc9f|3
+emojiuser1|Nguyễn 😀|4e677579e1bb856e20f09f9880|8
+flaguser1|🇻🇳|f09f87bbf09f87b3|2
+hindiuser1|क्‍ष|e0a495e0a58de2808de0a4b7|4
+nbspuser1|Nguyễn|4e677579e1bb856e|6
+nbspuser2|Tran Thi B|5472616e205468692042|10
+persianuser1|می‌خواهم|d985db8ce2808cd8aed988d8a7d987d985|8
+skinuser1|👍🏽|f09f918df09f8fbd|2
+viet1user|Nguyễn Văn A|4e67757965cc82cc836e205661cc866e2041|15
+vs16user1|❤️|e29da4efb88f|2
+zwjuser1|👨‍👩‍👧|f09f91a8e2808df09f91a9e2808df09f91a7|5
+-- long150u char_length: 150
+-- mật khẩu emoji băm đúng chuỗi gửi lên (Pass😀word1):
+emojiuser1|t|60|t|f
+-- hash của nbspuser1 khớp 'Password1': t
+-- sự kiện USER_REGISTERED metadata gần nhất:
+{"role": "CUSTOMER", "clientMessageId": "anonymous-20261223083900720"}
+{"role": "CUSTOMER", "clientMessageId": "anonymous-20261223083900645"}

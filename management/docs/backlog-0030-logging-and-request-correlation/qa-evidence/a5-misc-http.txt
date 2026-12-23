@@ -1,0 +1,67 @@
+=== TC-27: nhiều header
+-- 50 header phụ + mã hợp lệ: HTTP/1.1 401 
+-- 90 header phụ + mã hợp lệ: HTTP/1.1 401 
+-- 99 header phụ + mã hợp lệ: HTTP/1.1 400 
+-- 120 header phụ + mã hợp lệ: HTTP/1.1 400 
+-- 300 header phụ + mã hợp lệ: HTTP/1.1 400 
+=== method lạ
+-- TRACE có mã: HTTP/1.1 400  | không mã: HTTP/1.1 400 
+-- PATCH có mã: HTTP/1.1 401  | không mã: HTTP/1.1 400 
+-- DELETE có mã: HTTP/1.1 401  | không mã: HTTP/1.1 400 
+-- PUT có mã: HTTP/1.1 401  | không mã: HTTP/1.1 400 
+-- FOO có mã: HTTP/1.1 400  | không mã: HTTP/1.1 400 
+=== CORS qua CorsFilter (mã hợp lệ): Origin biến thể
+-- Origin 'http://localhost:3000':
+HTTP/1.1 401 
+Access-Control-Allow-Origin: http://localhost:3000
+-- Origin 'http://localhost:3000/':
+HTTP/1.1 401 
+Access-Control-Allow-Origin: http://localhost:3000/
+-- Origin 'HTTP://LOCALHOST:3000':
+HTTP/1.1 401 
+Access-Control-Allow-Origin: HTTP://LOCALHOST:3000
+-- Origin 'http://localhost:3000:80':
+HTTP/1.1 403 
+=== chunked + Expect
+-- chunked có mã: HTTP/1.1 201 
+-- chunked không mã: HTTP/1.1 400 
+-- Expect: 100-continue không mã: HTTP/1.1 100  HTTP/1.1 400  
+-- body 3MB không mã: HTTP/1.1 100 
+=== keep-alive: request 1 có mã, request 2 (cùng kết nối) không mã
+HTTP/1.1 401 
+X-Request-Id: 3ab5c306-d087-4adb-8f12-4344c0f40c4d
+X-Client-Message-Id: keep-20261223091955404
+X-Request-Id: 6c25c346-3dca-4ee2-a268-671800100943
+Connection: close
+=== HTTP pipelining qua nc (2 request, 1 kết nối)
+HTTP/1.1 401 
+X-Request-Id: ad436f46-b12f-4a55-8077-4419dd767e06
+X-Client-Message-Id: pipe-20261223091955405
+X-Request-Id: bdb6c7fa-a98c-4793-9b6c-c8b94d30dfc2
+=== keep-alive (cùng kết nối TCP): request 1 có mã, request 2 không mã
+HTTP/1.1 401 
+X-Request-Id: 24131614-94f4-4a1f-9597-7d13ba859203
+X-Client-Message-Id: keep-20261223092007504
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"t
+HTTP/1.1 400 
+X-Request-Id: 647002da-181b-42a4-b9d0-4b21aa457520
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải c
+--- log tương ứng:
+2026-12-23T09:20:07.958Z INFO  [24131614-94f4-4a1f-9597-7d13ba859203] [keep-20261223092007504] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/zzz -> 401 in 1 ms
+2026-12-23T09:19:56.038Z INFO  [bdb6c7fa-a98c-4793-9b6c-c8b94d30dfc2] [invalid-bdb6c7fa-a98c-4793-9b6c-c8b94d30dfc2] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/zzz -> 400 in 0 ms
+2026-12-23T09:20:07.958Z INFO  [24131614-94f4-4a1f-9597-7d13ba859203] [keep-20261223092007504] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/zzz -> 401 in 1 ms
+2026-12-23T09:20:07.958Z WARN  [647002da-181b-42a4-b9d0-4b21aa457520] [invalid-647002da-181b-42a4-b9d0-4b21aa457520] com.shopsphere.common.logging.CorrelationFilter - Từ chối request: X-Client-Message
+2026-12-23T09:20:07.959Z INFO  [647002da-181b-42a4-b9d0-4b21aa457520] [invalid-647002da-181b-42a4-b9d0-4b21aa457520] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/zzz -> 400 in 0 ms
+=== pipelining nc
+HTTP/1.1 401 
+X-Request-Id: 71929f41-9adf-46bb-ba5b-2e5dca388d18
+X-Client-Message-Id: pipe-20261223092007505
+HTTP/1.1 400 
+X-Request-Id: 27cf3ea0-633d-4c59-81ed-49a01132feeb
+--- log:
+2026-12-23T09:20:07.976Z INFO  [71929f41-9adf-46bb-ba5b-2e5dca388d18] [pipe-20261223092007505] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/zzz -> 401 in 1 ms
+2026-12-23T09:20:07.976Z INFO  [71929f41-9adf-46bb-ba5b-2e5dca388d18] [pipe-20261223092007505] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/zzz -> 401 in 1 ms
+2026-12-23T09:20:07.976Z WARN  [27cf3ea0-633d-4c59-81ed-49a01132feeb] [invalid-27cf3ea0-633d-4c59-81ed-49a01132feeb] com.shopsphere.common.logging.CorrelationFilter - Từ chối request: X-Client-Message
+2026-12-23T09:20:07.976Z INFO  [27cf3ea0-633d-4c59-81ed-49a01132feeb] [invalid-27cf3ea0-633d-4c59-81ed-49a01132feeb] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/zzz -> 400 in 0 ms
+=== 3MB body không mã (status cuối)
+HTTP 400 time=0.001034s

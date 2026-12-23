@@ -1,0 +1,19 @@
+# F8 actuator /health sau Phase 2
+=== Accept: application/vnd.spring-boot.actuator.v2+json
+HTTP/1.1 406 
+Content-Type: application/json
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T03:18:28.097Z"}
+=== Accept: application/vnd.spring-boot.actuator.v3+json, application/json
+HTTP/1.1 200 
+Content-Type: application/json
+{"status":"UP"}
+=== Accept: application/vnd.spring-boot.actuator.v3+json;q=0.9, */*;q=0.1
+HTTP/1.1 200 
+Content-Type: application/json
+{"status":"UP"}
+=== Accept: application/vnd.spring-boot.actuator.v3+json, */*
+HTTP/1.1 200 
+Content-Type: application/json
+{"status":"UP"}
+=== so sánh Phase 1 (qa-evidence/tc12-tc14-curl.txt):
+30:Content-Type: application/vnd.spring-boot.actuator.v3+json

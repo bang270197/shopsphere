@@ -1,0 +1,10 @@
+=== TC-60 quét log khởi động (profile dev, Postgres thật)
+dòng 'Using generated security password': 0
+77:2026-12-23T13:35:43.791+07:00  INFO 93980 --- [shopsphere-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+78:2026-12-23T13:35:43.796+07:00  INFO 93980 --- [shopsphere-backend] [           main] com.shopsphere.ShopSphereApplication     : Started ShopSphereApplication in 1.911 seconds (process running for 1
+số dòng có stack trace (^\s+at |Caused by) trong suốt phiên curl: 0
+dòng ERROR: 0
+WARN loại:    1 HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1m4s274ms).
+   8 PASSWORD_MISMATCH
+  14 USERNAME_ALREADY_EXISTS
+log có chứa mật khẩu thử 'StrongPass123|Password1': 0

@@ -1,0 +1,2 @@
+Customer07|Customer@Example.com|Nguyễn Văn A|0912345678|6
+UPDATE 1

@@ -1,0 +1,37 @@
+# Phase 2 — mutation trên BẢN SAO (scratchpad/mut/backend), chạy AcceptHeaderRealHttpTest(71)+InstantSerializationTest(2)+ApiEnvelopeTest(14)=87
+baseline (không phá): 87 tests, 0 lỗi
+
+## mA-no-truncate
+[ERROR] Tests run: 87, Failures: 2, Errors: 0, Skipped: 0
+   1 AcceptHeaderRealHttpTest.instantsAreTruncatedToMillisInDataAndTimestamp:197 
+   1 InstantSerializationTest.truncatesNanosToMillisInDataAndTimestamp:31 
+
+## mB-no-jsoncomponent
+[ERROR] Tests run: 87, Failures: 2, Errors: 0, Skipped: 0
+   1 AcceptHeaderRealHttpTest.instantsAreTruncatedToMillisInDataAndTimestamp:197 
+   1 InstantSerializationTest.truncatesNanosToMillisInDataAndTimestamp:31 
+
+## mC-iso-offset
+[ERROR] Tests run: 87, Failures: 1, Errors: 0, Skipped: 0
+   1 InstantSerializationTest.keepsWholeSecondsAndThreeDigitMillis:38 
+
+## mD-no-ignoreAccept
+[ERROR] Tests run: 87, Failures: 32, Errors: 0, Skipped: 0
+  25 AcceptHeaderRealHttpTest.acceptHeaderNeverChangesStatusOrEnvelope:176 [status] 
+   7 AcceptHeaderRealHttpTest.acceptHeaderNeverChangesStatusOrEnvelope:177 [Content-Type] 
+
+## mE-no-defaultContentType
+[ERROR] Tests run: 87, Failures: 0, Errors: 85, Skipped: 0
+  61 AcceptHeaderRealHttpTest.acceptHeaderNeverChangesStatusOrEnvelope(Scenario, String) » IllegalState ApplicationContext failure threshold 
+   9 AcceptHeaderRealHttpTest.acceptHeaderNeverChangesStatusOrEnvelope(Scenario, String) » IllegalState ApplicationContext failure threshold (
+   1 AcceptHeaderRealHttpTest.instantsAreTruncatedToMillisInDataAndTimestamp » IllegalState Failed to load ApplicationContext for [WebMergedConte
+   1 ApiEnvelopeTest.anonymousOnProtectedMethodIs401Envelope » IllegalState ApplicationContext failure threshold (1) exceeded: skipping repeated 
+   1 ApiEnvelopeTest.apiExceptionBecomesErrorEnvelope » IllegalState ApplicationContext failure threshold (1) exceeded: skipping repeated attempt
+
+## mF-delete-config
+[ERROR] Tests run: 87, Failures: 32, Errors: 0, Skipped: 0
+  25 AcceptHeaderRealHttpTest.acceptHeaderNeverChangesStatusOrEnvelope:176 [status] 
+   7 AcceptHeaderRealHttpTest.acceptHeaderNeverChangesStatusOrEnvelope:177 [Content-Type] 
+
+## mE nguyên nhân gốc
+IllegalArgumentException: At least one ContentNegotiationStrategy is expected (bean mvcContentNegotiationManager; ứng dụng không khởi động được khi chỉ có ignoreAcceptHeader(true) mà không có defaultContentType) - cancelling refresh

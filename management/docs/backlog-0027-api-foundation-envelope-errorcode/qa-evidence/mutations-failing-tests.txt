@@ -1,0 +1,61 @@
+== mut-M01-no-fail-on-unknown
+  RED: ApiEnvelopeTest.unknownPropertyIsRejectedAndNothingRuns
+== mut-M02-prefix-api
+  RED: ApiEnvelopeTest.anonymousOnProtectedMethodIs401Envelope
+  RED: ApiEnvelopeTest.apiExceptionBecomesErrorEnvelope
+  RED: ApiEnvelopeTest.apiExceptionDetailsAreReturned
+  RED: ApiEnvelopeTest.malformedJsonIsValidationError
+  RED: ApiEnvelopeTest.missingAuthorityIs403Envelope
+  RED: ApiEnvelopeTest.onlyVersionedPrefixServesTheEndpoint
+  RED: ApiEnvelopeTest.successIsWrappedWithoutErrorKey
+  RED: ApiEnvelopeTest.unexpectedExceptionIs500WithoutLeakingAndIsLogged
+  RED: ApiEnvelopeTest.unknownPropertyIsRejectedAndNothingRuns
+  RED: ApiEnvelopeTest.validBodyPassesThrough
+  RED: ApiEnvelopeTest.validationErrorListsEveryFieldWithoutEchoingValues
+  RED: ApiEnvelopeTest.wrongContentTypeIs415
+  RED: ApiEnvelopeTest.wrongMethodIs405
+== mut-M03-v4-partial
+  RED: IdentitySchemaTest.rejectsReusingEmailAndUsernameAfterSoftDelete
+  RED: IdentitySchemaTest.userUniqueIndexesAreUnconditionalAndOthersStayPartial
+== mut-M04-v4-email-partial
+  RED: IdentitySchemaTest.rejectsReusingEmailAndUsernameAfterSoftDelete
+  RED: IdentitySchemaTest.userUniqueIndexesAreUnconditionalAndOthersStayPartial
+== mut-M05-v4-varchar100
+  RED: IdentitySchemaTest.usernameIsVarchar50AndEmailStaysVarchar255
+== mut-M06-rename-event
+== mut-M06b-rename-event-constant
+  RED: IdentityEnumTest.registeredWasRenamedToUserRegistered
+  RED: IdentityEnumTest.securityEventTypeHasTwentyTwoValues
+== mut-M07-echo-value
+  RED: ApiEnvelopeTest.validationErrorListsEveryFieldWithoutEchoingValues
+== mut-M08-dates-as-timestamps
+  RED: ApiEnvelopeTest.apiExceptionBecomesErrorEnvelope
+  RED: ApiEnvelopeTest.successIsWrappedWithoutErrorKey
+== mut-M09-errorcode-status
+  RED: ErrorCodeTest.hasTheTenMinimumCodesWithExpectedHttpStatus
+== mut-M10-bcrypt-hardcode
+  RED: PasswordEncoderTest.bcryptHashesAreSaltedAndStrengthComesFromConfig
+== mut-M11-no-nonnull
+  RED: ApiEnvelopeTest.apiExceptionBecomesErrorEnvelope
+  RED: ApiEnvelopeTest.successIsWrappedWithoutErrorKey
+  RED: SecurityEnvelopeTest.anonymousGets401Envelope
+== mut-M12-no-accessdenied-handler
+  RED: ApiEnvelopeTest.anonymousOnProtectedMethodIs401Envelope
+  RED: ApiEnvelopeTest.missingAuthorityIs403Envelope
+== mut-M13-leak-500
+  RED: ApiEnvelopeTest.unexpectedExceptionIs500WithoutLeakingAndIsLogged
+== mut-M14-no-500-log
+  RED: ApiEnvelopeTest.unexpectedExceptionIs500WithoutLeakingAndIsLogged
+== mut-M15-mapstruct-no-spring
+  RED: MapStructSetupTest.generatedMapperIsASpringBeanAndMapsCorrectly
+== mut-M16-401-as-403
+  RED: ApplicationIntegrationTest.everythingElseIsDeniedWithEnvelope
+  RED: SecurityEnvelopeTest.anonymousGets401Envelope
+  RED: SecurityEnvelopeTest.malformedJsonToDeniedPathIs401
+== mut-M17-health-wrapped
+== mut-M17b-health-denied
+  RED: ApplicationIntegrationTest.healthIsNotWrappedInEnvelope
+  RED: ApplicationIntegrationTest.healthIsOpenAndUp
+== mut-M18-hardcode-code-message
+  RED: ErrorCodeTest.codeEqualsNameAndMessageIsVietnamese
+== mut-M19-timestamp-no-z

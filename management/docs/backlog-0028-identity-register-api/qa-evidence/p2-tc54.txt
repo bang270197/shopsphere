@@ -1,0 +1,21 @@
+=== TC-54 (state before)
+users=1 roles=1 events=1
+[151 emoji] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển (xuống dòng, tab...)"}},"timestamp":"2026-12-23T06:36:10.521Z"}
+[76 emoji (old bug)] HTTP 201 {"success":true,"data":{"id":"fd86852a-0ba9-47e2-97cc-43be881e2b08","username":"qa54u201","email":"qa54u201@example.com","fullName":"���������������������������������������������������������������\
+[150 a] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:10.656Z"}
+[151 a] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển (xuống dòng, tab...)"}},"timestamp":"2026-12-23T06:36:10.686Z"}
+[diacritics NFC] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:10.707Z"}
+[combining NFD] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:10.728Z"}
+[CJK] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:10.748Z"}
+[RTL arabic] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:10.769Z"}
+[all-whitespace U+3000] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Trường này là bắt buộc"}},"timestamp":"2026-12-23T06:36:10.788Z"}
+[NBSP only] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:10.808Z"}
+[U+3000 padded] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:10.829Z"}
+[U+2028 inside] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:10.849Z"}
+[U+2029 inside] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:10.869Z"}
+[lone surrogate] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:10.889Z"}
+[ZWJ family] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:10.909Z"}
+[empty] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Trường này là bắt buộc"}},"timestamp":"2026-12-23T06:36:10.927Z"}
+users=2 roles=2 events=2
+qa54u101|150|[😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀]
+qa54u201|76|[😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀]

@@ -1,0 +1,33 @@
+[INFO] --- compiler:3.14.1:compile (default-compile) @ shopsphere-backend ---
+[INFO] Compiling 75 source files with javac [debug parameters release 21] to target/classes
+[WARNING] The following options were not recognized by any processor: '[mapstruct.unmappedTargetPolicy, mapstruct.defaultComponentModel]'
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ shopsphere-backend ---
+[INFO] Compiling 25 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] --- surefire:3.5.6:test (default-test) @ shopsphere-backend ---
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.069 s -- in com.shopsphere.identity.repository.RefreshTokenRepositoryTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.992 s -- in com.shopsphere.identity.repository.SoftDeleteRestrictionTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.986 s -- in com.shopsphere.identity.repository.IdentityRepositoryTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.884 s -- in com.shopsphere.identity.IdentityEnumTest
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.615 s -- in com.shopsphere.identity.IdentitySchemaTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.shopsphere.identity.UserToStringTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.shopsphere.identity.domain.UserBehaviorTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.shopsphere.identity.domain.AdminGuardFlagsTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.shopsphere.identity.domain.RefreshTokenBehaviorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.shopsphere.identity.domain.AssignmentBehaviorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.shopsphere.identity.domain.RoleBehaviorTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.shopsphere.common.mapping.MapStructSetupTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.shopsphere.common.config.ProductionSecretsGuardTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.shopsphere.common.security.PasswordEncoderTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.147 s -- in com.shopsphere.common.security.SecurityEnvelopeTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.956 s -- in com.shopsphere.common.persistence.BaseEntityTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.164 s -- in com.shopsphere.common.api.ApiEnvelopeTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.shopsphere.common.error.ErrorCodeTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in com.shopsphere.common.error.GlobalExceptionHandlerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.696 s -- in com.shopsphere.architecture.UserHardDeleteRuleTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.970 s -- in com.shopsphere.ApplicationIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.356 s -- in com.shopsphere.ModuleBoundaryTest
+[INFO] Tests run: 153, Failures: 0, Errors: 0, Skipped: 0
+[INFO] --- jar:3.4.2:jar (default-jar) @ shopsphere-backend ---
+[INFO] --- spring-boot:3.5.16:repackage (repackage) @ shopsphere-backend ---
+[INFO] BUILD SUCCESS
+[INFO] Total time:  23.401 s

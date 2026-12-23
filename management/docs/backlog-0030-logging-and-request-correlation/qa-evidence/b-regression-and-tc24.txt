@@ -1,0 +1,24 @@
+=== (B) hồi quy 0029 bằng curl thật (kèm mã hợp lệ)
+--- POST /api/v1/auth/register
+HTTP/1.1 201 
+{"success":true,"data":{"id":"7daacca1-291a-4d20-8989-26d0d0768e89","username":"b96deb4a3","email":"b96deb4a3@example.com","fullName":"Nguyen Van A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T08:39:34.384Z"},"timestamp":"2026-12-23T08:39:34
+--- POST /api/v2/auth/register
+HTTP/1.1 401 
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:39:34.404Z"}--- POST /auth/register
+HTTP/1.1 401 
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:39:34.415Z"}--- POST /api/auth/register
+HTTP/1.1 401 
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:39:34.426Z"}--- POST /api/v1/auth/register/
+HTTP/1.1 401 
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:39:34.436Z"}--- POST /api/V1/auth/register
+HTTP/1.1 401 
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:39:34.447Z"}=== TC-24/37/6: không tạo user/sự kiện khi mã sai
+no-header HTTP 400
+[bad] HTTP 400
+[x-2026122307190410] HTTP 400
+[a-20261340071904105] HTTP 400
+HTTP/1.1 400 
+users trước/sau: 33 / 33; events trước/sau: 33 / 33; tc24user/tc37user: 0
+=== TC-23: metadata luôn có clientMessageId client; không có requestId
+33|0|33
+{"role": "CUSTOMER", "clientMessageId": "anonymous-20261223083109105"}

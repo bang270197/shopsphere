@@ -1,0 +1,33 @@
+run1: [INFO] Tests run: 738, Failures: 0, Errors: 0, Skipped: 0 | [INFO] BUILD SUCCESS | [INFO] Total time:  46.225 s
+run2: [INFO] Tests run: 738, Failures: 0, Errors: 0, Skipped: 0 | [INFO] BUILD SUCCESS | [INFO] Total time:  45.663 s
+run3: [INFO] Tests run: 738, Failures: 0, Errors: 0, Skipped: 0 | [INFO] BUILD SUCCESS | [INFO] Total time:  45.767 s
+-- run1 per-class (key classes)
+[INFO] Tests run: 140, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.262 s -- in com.shopsphere.identity.RegisterApiIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.shopsphere.common.mapping.MapStructSetupTest
+[INFO] Tests run: 71, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.122 s -- in com.shopsphere.common.api.AcceptHeaderRealHttpTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.shopsphere.common.api.BaseControllerTest
+[INFO] Tests run: 95, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.83 s -- in com.shopsphere.common.api.CorrelationHeadersHttpTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.130 s -- in com.shopsphere.common.api.ApiVersionRoutingTest
+[INFO] Tests run: 88, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.096 s -- in com.shopsphere.common.logging.CorrelationFilterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.093 s -- in com.shopsphere.architecture.ControllerRulesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.158 s -- in com.shopsphere.architecture.LoggingRulesTest
+-- run2 per-class (key classes)
+[INFO] Tests run: 140, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.096 s -- in com.shopsphere.identity.RegisterApiIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.shopsphere.common.mapping.MapStructSetupTest
+[INFO] Tests run: 71, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.210 s -- in com.shopsphere.common.api.AcceptHeaderRealHttpTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.shopsphere.common.api.BaseControllerTest
+[INFO] Tests run: 95, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.64 s -- in com.shopsphere.common.api.CorrelationHeadersHttpTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.123 s -- in com.shopsphere.common.api.ApiVersionRoutingTest
+[INFO] Tests run: 88, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.095 s -- in com.shopsphere.common.logging.CorrelationFilterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.054 s -- in com.shopsphere.architecture.ControllerRulesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.150 s -- in com.shopsphere.architecture.LoggingRulesTest
+-- run3 per-class (key classes)
+[INFO] Tests run: 140, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.890 s -- in com.shopsphere.identity.RegisterApiIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.shopsphere.common.mapping.MapStructSetupTest
+[INFO] Tests run: 71, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.158 s -- in com.shopsphere.common.api.AcceptHeaderRealHttpTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.shopsphere.common.api.BaseControllerTest
+[INFO] Tests run: 95, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.56 s -- in com.shopsphere.common.api.CorrelationHeadersHttpTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.115 s -- in com.shopsphere.common.api.ApiVersionRoutingTest
+[INFO] Tests run: 88, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.095 s -- in com.shopsphere.common.logging.CorrelationFilterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.018 s -- in com.shopsphere.architecture.ControllerRulesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.145 s -- in com.shopsphere.architecture.LoggingRulesTest

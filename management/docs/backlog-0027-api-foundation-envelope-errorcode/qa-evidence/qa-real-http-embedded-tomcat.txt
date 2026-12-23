@@ -1,0 +1,38 @@
+QAHTTP ok default -> 200 ct=application/json body={"success":true,"data":{"name":"demo","at":"2026-01-02T03:04:05Z"},"timestamp":"2026-12-23T03:09:31.561Z"}
+QAHTTP ok Accept xml -> 401 ct=application/json;charset=UTF-8 body={"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T03:09:31.588Z"}
+QAHTTP ok Accept text/plain -> 401 ct=application/json;charset=UTF-8 body={"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T03:09:31.595Z"}
+QAHTTP ok Accept */* -> 200 ct=application/json body={"success":true,"data":{"name":"demo","at":"2026-01-02T03:04:05Z"},"timestamp":"2026-12-23T03:09:31.596Z"}
+QAHTTP ok Accept garbage -> 406 ct=- body=
+QAHTTP apiex default -> 409 ct=application/json body={"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T03:09:31.601Z"}
+QAHTTP apiex Accept xml -> 401 ct=application/json;charset=UTF-8 body={"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T03:09:31.608Z"}
+QAHTTP apiex Accept text/html -> 401 ct=application/json;charset=UTF-8 body={"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T03:09:31.613Z"}
+QAHTTP boom Accept xml -> 401 ct=application/json;charset=UTF-8 body={"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T03:09:31.618Z"}
+QAHTTP 404 Accept xml -> 401 ct=application/json;charset=UTF-8 body={"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T03:09:31.623Z"}
+QAHTTP 405 -> 405 ct=application/json body={"success":false,"error":{"code":"METHOD_NOT_ALLOWED","message":"Phương thức HTTP không được hỗ trợ cho đường dẫn này","details":{}},"timestamp":"2026-12-23T03:09:31.626Z"}
+QAHTTP 415 -> 415 ct=application/json body={"success":false,"error":{"code":"UNSUPPORTED_MEDIA_TYPE","message":"Định dạng nội dung không được hỗ trợ","details":{}},"timestamp":"2026-12-23T03:09:31.629Z"}
+QAHTTP 400 bad json -> 400 ct=application/json body={"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T03:09:31.637Z"}
+QAHTTP 400 unknown field -> 400 ct=application/json body={"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T03:09:31.641Z"}
+QAHTTP 400 validation -> 400 ct=application/json body={"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"name":"Dữ liệu không hợp lệ","password":"Dữ liệu không hợp lệ"}},"timestamp":"2026-12-23T03:09:31.659Z"}
+QAHTTP 400 validation utf8 -> 400 ct=application/json body={"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"name":"Dữ liệu không hợp lệ","password":"Dữ liệu không hợp lệ"}},"timestamp":"2026-12-23T03:09:31.662Z"}
+QAHTTP anon @PreAuthorize chain-denied -> 401 ct=application/json;charset=UTF-8 body={"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T03:09:31.671Z"}
+QAHTTP /api/_test/ok old prefix -> 404 ct=application/json body={"success":false,"error":{"code":"NOT_FOUND","message":"Không tìm thấy tài nguyên yêu cầu","details":{}},"timestamp":"2026-12-23T03:09:31.673Z"}
+QAHTTP 500 boom -> 500 ct=application/json body={"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-23T03:09:31.676Z"}
+QAHTTP HEAD ok -> 200 ct=application/json body=
+QAHTTP path traversal-ish -> 401 ct=application/json;charset=UTF-8 body={"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T03:09:31.680Z"}
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 3.882 s <<< FAILURE! -- in com.shopsphere.common.api.QaRealHttpTest
+[ERROR] com.shopsphere.common.api.QaRealHttpTest.run -- Time elapsed: 0.393 s <<< ERROR!
+[ERROR] Errors: 
+[ERROR]   QaRealHttpTest.run:75->call:43 » IllegalArgument Malformed escape pair at index 36: http://localhost:58623/api/v1/_test/%zz
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project shopsphere-backend: 
+[ERROR] 
+[ERROR] See <scratchpad>/copy/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

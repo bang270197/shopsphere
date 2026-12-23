@@ -1,0 +1,92 @@
+QA-01 IDN/Unicode emails
+PASS QA-01 unicode local -> 400 VALIDATION_ERROR details=email
+PASS QA-01 IDN domain -> 400 VALIDATION_ERROR details=email
+PASS QA-01 punycode -> 201 data.username=qa303
+PASS QA-01 emoji -> 400 VALIDATION_ERROR details=email
+PASS QA-01 fullwidth @ -> 400 VALIDATION_ERROR details=email
+PASS QA-01 trailing dot domain -> 400 VALIDATION_ERROR details=email
+PASS QA-01 quoted local -> 400 VALIDATION_ERROR details=email
+PASS QA-01 IP literal -> 400 VALIDATION_ERROR details=email
+PASS QA-01 plus tag -> 201 data.username=qa309
+PASS QA-01 numeric tld -> 201 data.username=qa310
+QA-02 homoglyph username
+PASS QA-02 Cyrillic а + dmin -> 400 VALIDATION_ERROR details=username
+PASS QA-02 Cyrillic in customer -> 400 VALIDATION_ERROR details=username
+PASS QA-02 fullwidth admin -> 400 VALIDATION_ERROR details=username
+PASS QA-02 Turkish dotless/İ: 'ADMİN' -> 400 VALIDATION_ERROR details=username
+PASS QA-02 kelvin sign K 'staff'->no; 'ſtaff' long s -> 400 VALIDATION_ERROR details=username
+PASS QA-02 zero width 'adm​in' -> 400 VALIDATION_ERROR details=username
+FAIL QA-02 NBSP edges ' qaedge ' (strip handles NBSP?) -> 400 VALIDATION_ERROR details=username
+QA-03 password control chars
+QA-03 NUL -> 201 {"success":true,"data":{"id":"77599b9a-3853-4094-9a79-687ecfefec45","username":"qa318","email":"qa318@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:27.516Z"},"timestamp...(259 bytes)
+QA-03 control \x01 -> 201 {"success":true,"data":{"id":"7aa4dd6a-beb5-49a0-8b2c-912afe697553","username":"qa319","email":"qa319@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:27.589Z"},"timestamp...(259 bytes)
+QA-03 newline -> 201 {"success":true,"data":{"id":"ba8dce0c-53cd-4a62-b9fb-480419476605","username":"qa320","email":"qa320@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:27.661Z"},"timestamp...(259 bytes)
+QA-03 tab -> 201 {"success":true,"data":{"id":"386d0ac6-484b-4827-afe0-8f23155d4f4e","username":"qa321","email":"qa321@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:27.733Z"},"timestamp...(259 bytes)
+QA-03 only spaces 8 -> 201 {"success":true,"data":{"id":"188f0f6d-c77d-4e0d-a5dd-691eed971ecf","username":"qa322","email":"qa322@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:27.806Z"},"timestamp...(259 bytes)
+QA-03 only spaces 7 -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu phải có ít nhất 8 ký tự"}},"timestamp":"2026-12-23T04:11:27.816Z"}
+QA-03 DEL -> 201 {"success":true,"data":{"id":"75f4eaff-5e91-4d67-b7e9-a10bf642252c","username":"qa324","email":"qa324@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:27.884Z"},"timestamp...(259 bytes)
+QA-04 fullName odd
+QA-04 newline inside -> 201 {"success":true,"data":{"id":"579d63c6-b73c-4baf-a3d7-4a3333f07d03","username":"qa325","email":"qa325@example.com","fullName":"Nguyen\nVan A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:27.956Z"},"timestam...(260 bytes)
+QA-04 tab -> 201 {"success":true,"data":{"id":"88d2a154-5a9b-4d05-ad20-828ba202c390","username":"qa326","email":"qa326@example.com","fullName":"A\tB","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:28.028Z"},"timestamp":"2026-...(251 bytes)
+QA-04 NUL -> 500 {"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-23T04:11:28.103Z"}
+QA-04 control \x07 -> 201 {"success":true,"data":{"id":"dfb04d22-f1d2-48e4-8c63-856486d387b0","username":"qa328","email":"qa328@example.com","fullName":"A\u0007B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:28.172Z"},"timestamp":"2...(255 bytes)
+QA-04 only wide CJK x150 -> 201 {"success":true,"data":{"id":"8125c3e1-3132-41af-8b16-a0fe3429bcff","username":"qa329","email":"qa329@example.com","fullName":"漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢...(397 bytes)
+QA-04 emoji x76 (152 UTF-16 units) -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Họ và tên tối đa 150 ký tự"}},"timestamp":"2026-12-23T04:11:28.254Z"}
+QA-04 emoji x75 -> 201 {"success":true,"data":{"id":"b7f1f672-e7fb-4a44-8d80-211246e5e26e","username":"qa331","email":"qa331@example.com","fullName":"\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\...(1147 bytes)
+QA-04 RTL override -> 201 {"success":true,"data":{"id":"e86d553e-ffc9-4692-a879-a20b93c403cd","username":"qa332","email":"qa332@example.com","fullName":"‮evil","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:28.395Z"},"timestamp":"2026...(252 bytes)
+QA-04 zero width only -> 201 {"success":true,"data":{"id":"0118847d-4ff8-4049-9421-8a4396c9a31a","username":"qa333","email":"qa333@example.com","fullName":"​​","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:28.467Z"},"timestamp":"2026-12...(249 bytes)
+QA-04 html -> 201 {"success":true,"data":{"id":"c7ea5282-7422-4503-a94a-e4290a868ad4","username":"qa334","email":"qa334@example.com","fullName":"<script>alert(1)</script>","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:28.539Z...(272 bytes)
+QA-04 sql -> 201 {"success":true,"data":{"id":"aa9d22ad-d910-40cb-bbb9-c1bf3e9b6ba3","username":"qa335","email":"qa335@example.com","fullName":"x'); drop table users;--","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:28.613Z"...(271 bytes)
+QA-05 big/deep JSON
+QA-05 5MB fullName -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Họ và tên tối đa 150 ký tự"}},"timestamp":"2026-12-23T04:11:28.652Z"}
+QA-05 deep nesting 20000 -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T04:11:28.679Z"}
+QA-05 deep object 3000 -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T04:11:28.688Z"}
+QA-05 20MB body -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Trường này là bắt buộc","username":"Trường này là bắt buộc","email":"Trường này là bắt buộc","confirmPassword":"Trường này...(358 bytes)
+QA-06 charset
+QA-06 ISO-8859-1 label with UTF-8 bytes -> 201 {"success":true,"data":{"id":"834d684e-d024-402c-b221-586d35201c31","username":"qa337","email":"qa337@example.com","fullName":"Nguyá»n VÄn Ã","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:28.945Z"},"times...(263 bytes)
+QA-06 real latin-1 -> 201 {"success":true,"data":{"id":"1ab7a02d-6480-475f-98cb-744338b66880","username":"qa338","email":"qa338@example.com","fullName":"Nguyen Van Á","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:29.019Z"},"timestamp...(259 bytes)
+QA-06 \u-escaped, no charset -> 201 {"success":true,"data":{"id":"6e66bde8-1b79-4653-a82d-fd50c9a52fc6","username":"qa339","email":"qa339@example.com","fullName":"Nguyễn á","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:29.092Z"},"timestamp":"2...(255 bytes)
+QA-06 invalid utf8 bytes -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T04:11:29.104Z"}
+QA-06 utf-16 -> 201 {"success":true,"data":{"id":"e3a8cc18-79ae-414b-950c-4d0673a1d0fa","username":"qa340","email":"qa340@example.com","fullName":"Nguyễn","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:29.173Z"},"timestamp":"202...(253 bytes)
+QA-06 bogus charset -> 415 {"success":false,"error":{"code":"UNSUPPORTED_MEDIA_TYPE","message":"Định dạng nội dung không được hỗ trợ","details":{}},"timestamp":"2026-12-23T04:11:29.185Z"}
+QA-06 vnd.api+json -> 201 {"success":true,"data":{"id":"bfa62b7b-4520-432e-a2fc-ee6e1a18ead2","username":"qa342","email":"qa342@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:29.255Z"},"timestamp...(259 bytes)
+QA-06 Accept text/html -> 201 {"success":true,"data":{"id":"a4490c5b-31a1-40a6-b921-166cafa7ac31","username":"qa343","email":"qa343@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:29.328Z"},"timestamp...(259 bytes)
+QA-06 Accept xml -> 201 {"success":true,"data":{"id":"187cf3f7-68d9-43eb-854d-b297ced35807","username":"qa344","email":"qa344@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:29.400Z"},"timestamp...(259 bytes)
+QA-07 very long UA
+QA-07 7000-char UA -> 201 {"success":true,"data":{"id":"9bcb7fd9-8727-4fd9-96c5-75e6298dd22e","username":"qa345","email":"qa345@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:29.472Z"},"timestamp...(259 bytes)
+
+QA-07 20000-char UA -> 400 <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {fon...(431 bytes)
+QA-07 600 multibyte UA -> 201 {"success":true,"data":{"id":"02ddced2-1bd2-499b-bd66-5c90ebfa453b","username":"qa347","email":"qa347@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:29.552Z"},"timestamp...(259 bytes)
+QA-07 empty UA -> 201 {"success":true,"data":{"id":"bba832ea-bed6-4c39-b367-286028687466","username":"qa348","email":"qa348@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:29.623Z"},"timestamp...(259 bytes)
+|1
+500|2
+10|75
+QA-08 username equals email
+PASS QA-08 username==email -> 400 VALIDATION_ERROR details=username
+QA-09 sequential fast case variants
+QA-09 first -> 201 {"success":true,"data":{"id":"d0e7d8bc-ffdb-4d28-9961-1b124d9b1fc1","username":"seqa0001","email":"Seq@Example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:29.821Z"},"timestam...(260 bytes)
+QA-09 email case variant -> 409 {"success":false,"error":{"code":"EMAIL_ALREADY_EXISTS","message":"Email đã được sử dụng","details":{}},"timestamp":"2026-12-23T04:11:29.831Z"}
+QA-09 username case variant -> 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T04:11:29.838Z"}
+QA-10 createdAt UTC
+2026-12-23T04:11:29.906Z 2026-12-23T04:11:29.909Z regex Z: True
+2026-12-23 04:11:29.906023+00|2026-12-23 04:11:29.905969+00|f | JVM TZ is +07:00 per log, DB tz UTC
+QA-11 types
+QA-11 password number -> 201 {"success":true,"data":{"id":"b50cb935-8112-4318-b939-287d0fbfbe0f","username":"qa350","email":"qa350@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:30.050Z"},"timestamp...(259 bytes)
+QA-11 password number same as string confirm -> 201 {"success":true,"data":{"id":"08e0bc52-1fcc-4140-8872-92ef4db3492b","username":"qa351","email":"qa351@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:30.121Z"},"timestamp...(259 bytes)
+QA-11 username number -> 201 {"success":true,"data":{"id":"1ed1de65-bc3e-4ec3-a079-f5fe0f2035c4","username":"12345678","email":"qa352@example.com","fullName":"Nguyễn Văn A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:30.194Z"},"timest...(262 bytes)
+QA-11 phone number -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"phone":"Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0"}},"timestamp":"2026-12-23T04:11:30.204Z"}
+QA-11 phone number leading0 literal -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T04:11:30.210Z"}
+QA-11 password array -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T04:11:30.215Z"}
+QA-11 username object -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T04:11:30.221Z"}
+QA-11 fullName bool -> 201 {"success":true,"data":{"id":"58446301-f3b7-40e7-b352-4c5a5a081708","username":"qa356","email":"qa356@example.com","fullName":"true","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:30.289Z"},"timestamp":"2026-...(251 bytes)
+QA-11 email number -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"email":"Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)"}},"timestamp":"2026-12-23T04:11:30.299Z"}
+QA-12 all null / all empty
+QA-12 all null -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Trường này là bắt buộc","username":"Trường này là bắt buộc","email":"Trường này là bắt buộc","confirmPassword":"Trường này...(354 bytes)
+  detail keys: ['confirmPassword', 'email', 'fullName', 'password', 'phone', 'username']
+QA-12 all empty -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu phải có ít nhất 8 ký tự","fullName":"Trường này là bắt buộc","email":"Trường này là bắt buộc","username":"Trường ...(321 bytes)
+  detail keys: ['email', 'fullName', 'password', 'phone', 'username']
+QA-13 duplicate JSON keys / case-variant keys
+QA-13 duplicate key -> 201 {"success":true,"data":{"id":"43b44184-7ee8-4acb-85b8-4e1df1c3f66e","username":"dupkey02","email":"dk@example.com","fullName":"A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:30.379Z"},"timestamp":"2026-12-...(248 bytes)
+QA-13 Username capitalised key -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T04:11:30.391Z"}
+QA-13 trailing garbage -> 201 {"success":true,"data":{"id":"4160addc-e32d-4475-a862-7389ebaf46b8","username":"cmt0001","email":"cm@example.com","fullName":"A","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T04:11:30.459Z"},"timestamp":"2026-12-2...(247 bytes)
+QA-13 comment in JSON -> 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T04:11:30.468Z"}

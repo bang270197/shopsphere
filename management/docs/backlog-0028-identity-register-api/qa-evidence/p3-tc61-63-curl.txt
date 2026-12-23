@@ -1,0 +1,65 @@
+=== TC-61 surrogate lẻ
+TC-61 fullName high-lone A\ud800B | user=cuser001884 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-61 fullName low-lone A\udc00B | user=cuser002872 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-61 fullName high at end | user=cuser003343 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-61 fullName low at start | user=cuser004412 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-61 fullName two highs adjacent | user=cuser005763 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-61 fullName reversed pair (low,high) | user=cuser006037 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-61 password high-lone abcd\ud800efghij | user=cuser007186 | HTTP 400 | VALIDATION_ERROR | details={"password": "Mật khẩu không được chứa ký tự NUL hoặc ký tự Unicode không hợp lệ (surrogate lẻ)"}
+TC-61 password low-lone abcd\udc00efghij | user=cuser008601 | HTTP 400 | VALIDATION_ERROR | details={"password": "Mật khẩu không được chứa ký tự NUL hoặc ký tự Unicode không hợp lệ (surrogate lẻ)"}
+TC-61 confirmPassword lone only (pw valid) | user=cuser009524 | HTTP 400 | PASSWORD_MISMATCH | details={}
+TC-61 pw valid emoji / confirm lone | user=cuser010261 | HTTP 400 | PASSWORD_MISMATCH | details={}
+TC-61 both pw & confirm lone same | user=cuser011855 | HTTP 400 | VALIDATION_ERROR | details={"password": "Mật khẩu không được chứa ký tự NUL hoặc ký tự Unicode không hợp lệ (surrogate lẻ)"}
+TC-61 fullName AND password lone | user=cuser012275 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ", "password": "Mật khẩu không được chứa ký tự NUL hoặc ký tự Unicode không hợp lệ (surrogate lẻ)"}
+TC-61 EMOJI fullName+password valid pair | user=emojiuser1 | HTTP 201 | OK | details=null
+TC-61 raw UTF-8 bytes of surrogate (ED A0 80) in fullName | user=rawsurr1 | HTTP 400 | VALIDATION_ERROR | details={}
+TC-61 raw invalid UTF-8 byte FF in fullName | user=rawff1 | HTTP 400 | VALIDATION_ERROR | details={}
+=== TC-62 khoảng trắng Unicode
+TC-62 fullName only NBSP U+00A0 | user=cuser016982 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Trường này là bắt buộc"}
+TC-62 fullName only 3x NBSP | user=cuser017943 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Trường này là bắt buộc"}
+TC-62 fullName only U+2007 | user=cuser018133 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Trường này là bắt buộc"}
+TC-62 fullName only U+202F | user=cuser019451 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Trường này là bắt buộc"}
+TC-62 fullName only U+3000 | user=cuser020153 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Trường này là bắt buộc"}
+TC-62 fullName only regular spaces | user=cuser021617 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Trường này là bắt buộc"}
+TC-62 fullName mixed spaces NBSP/3000/tab-ish | user=cuser022251 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Trường này là bắt buộc"}
+TC-62 fullName empty | user=cuser023571 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Trường này là bắt buộc"}
+TC-62 fullName tab only | user=cuser024352 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Trường này là bắt buộc"}
+TC-62 fullName U+1680 ogham space only | user=cuser025479 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Trường này là bắt buộc"}
+TC-62 fullName U+2003 em space only | user=cuser026201 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Trường này là bắt buộc"}
+TC-62 fullName U+0085 NEL only | user=cuser027717 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-62 NBSP both sides " Nguyễn " | user=nbspuser1 | HTTP 201 | OK | details=null
+TC-62 U+3000 + U+202F both sides | user=nbspuser2 | HTTP 201 | OK | details=null
+=== TC-63 ký tự tách dòng / định dạng tàng hình
+TC-63 U+2028 in middle | user=cuser030679 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+2029 in middle | user=cuser031072 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+200B in middle | user=cuser032402 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+FEFF in middle | user=cuser033729 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+202E in middle | user=cuser034537 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+00AD in middle | user=cuser035883 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+2060 in middle | user=cuser036029 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+200E LRM in middle | user=cuser037080 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+0000 NUL in middle | user=cuser038084 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+000A LF in middle | user=cuser039156 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+0085 in middle | user=cuser040270 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+009F C1 in middle | user=cuser041067 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+202E at end | user=cuser042044 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 U+FEFF at start (not stripped) | user=cuser043529 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+=== TC-63 ZWJ/ZWNJ
+TC-63 ZWJ between two emoji (family) | user=zwjuser1 | HTTP 201 | OK | details=null
+TC-63 ZWJ at start | user=cuser045677 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 ZWJ at end | user=cuser046670 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 ZWJ adjacent ZWJ ZWJ | user=cuser047524 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 ZWJ next to space | user=cuser048864 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 ZWJ before space | user=cuser049060 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 ZWNJ+ZWJ adjacent | user=cuser050623 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 Persian with ZWNJ می‌خواهم | user=persianuser1 | HTTP 201 | OK | details=null
+TC-63 Vietnamese combining marks | user=viet1user | HTTP 201 | OK | details=null
+TC-63 CJK | user=cjkuser1 | HTTP 201 | OK | details=null
+TC-63 CJK with ideographic space inside | user=cjkuser2 | HTTP 201 | OK | details=null
+TC-63 emoji with variation selector (VS16, FORMAT?) | user=vs16user1 | HTTP 201 | OK | details=null
+TC-63 flag emoji (regional indicators) | user=flaguser1 | HTTP 201 | OK | details=null
+TC-63 skin tone modifier | user=skinuser1 | HTTP 201 | OK | details=null
+TC-63 tag sequence flag England (FORMAT tag chars) | user=taguser1 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}
+TC-63 Hindi ZWJ/ZWNJ conjunct (क्‍ष) | user=hindiuser1 | HTTP 201 | OK | details=null
+TC-63 150 code points emoji | user=long150u | HTTP 201 | OK | details=null
+TC-63 151 code points emoji | user=cuser061574 | HTTP 400 | VALIDATION_ERROR | details={"fullName": "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, dấu tách dòng hay ký tự Unicode không hợp lệ"}

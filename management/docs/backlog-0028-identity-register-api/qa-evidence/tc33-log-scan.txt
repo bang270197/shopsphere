@@ -1,0 +1,49 @@
+app.log lines:      627; bytes:    97882
+StrongPass         matches: 0
+Abc1234            matches: 0
+Pass1234           matches: 0
+SecretPass         matches: 0
+AAAAAAAA           matches: 0
+あああ                matches: 0
+😀😀                 matches: 0
+abcd.efgh          matches: 0
+confirmPassword    matches: 0
+passwordHash       matches: 0
+password_hash      matches: 2
+\$2[aby]\$         matches: 0
+0912345678         matches: 0
+0987654321         matches: 0
+Bearer garbage     matches: 0
+<đã-ẩn>           matches: 1
+Sec9               matches: 0
+--- lines mentioning confirmPassword/password (not 'Mật khẩu') :
+51:Using generated security password: <đã-ẩn>
+53:This generated password is for development use only. Your security configuration must be updated before running your application in production.
+83:2026-12-23T11:09:58.152+07:00  WARN 74047 --- [shopsphere-backend] [nio-8081-exec-6] c.s.common.error.GlobalExceptionHandler  : Lỗi nghiệp vụ: PASSWORD_MISMATCH
+85:2026-12-23T11:09:58.237+07:00  WARN 74047 --- [shopsphere-backend] [io-8081-exec-10] c.s.common.error.GlobalExceptionHandler  : Lỗi nghiệp vụ: PASSWORD_MISMATCH
+86:2026-12-23T11:09:58.244+07:00  WARN 74047 --- [shopsphere-backend] [nio-8081-exec-1] c.s.common.error.GlobalExceptionHandler  : Lỗi nghiệp vụ: PASSWORD_MISMATCH
+95:2026-12-23T11:10:09.782+07:00  WARN 74047 --- [shopsphere-backend] [nio-8081-exec-5] c.s.common.error.GlobalExceptionHandler  : Lỗi nghiệp vụ: PASSWORD_MISMATCH
+365:  Where: unnamed portal parameter $6] [insert into identity.users (birth_date,created_at,deleted_at,email,failed_login_attempts,full_name,gender,last_login_at,locked_until,password_changed_at,password_hash,phone,status,updated_at,username,id) values (?,?,?
+525:  Where: unnamed portal parameter $6] [insert into identity.users (birth_date,created_at,deleted_at,email,failed_login_attempts,full_name,gender,last_login_at,locked_until,password_changed_at,password_hash,phone,status,updated_at,username,id) values (?,?,?
+--- sample of exception/ERROR lines with value details (Key (...)=(...)):
+110:  Detail: Key (lower(username::text))=(racer1) already exists.
+113:  Detail: Key (lower(username::text))=(racer1) already exists.
+120:  Detail: Key (lower(username::text))=(racer1) already exists.
+122:  Detail: Key (lower(username::text))=(racer1) already exists.
+125:  Detail: Key (lower(username::text))=(racer1) already exists.
+--- distinct log message templates (level logger : first 90 chars of message)
+ 223 at       
+  54 Detail: exists.      
+  10        
+   9 INFO [nio-8081-exec-9] c.s.i.service.AuthRegistrationService : Đăng ký tài khoản
+   9 INFO [nio-8081-exec-8] c.s.i.service.AuthRegistrationService : Đăng ký tài khoản
+   7 INFO [nio-8081-exec-7] c.s.i.service.AuthRegistrationService : Đăng ký tài khoản
+   7 INFO [nio-8081-exec-2] c.s.i.service.AuthRegistrationService : Đăng ký tài khoản
+   6 WARN [nio-8081-exec-5] o.h.engine.jdbc.spi.SqlExceptionHelper : SQL Error: 0, SQLState:
+   6 WARN [nio-8081-exec-4] o.h.engine.jdbc.spi.SqlExceptionHelper : SQL Error: 0, SQLState:
+   6 WARN [nio-8081-exec-2] o.h.engine.jdbc.spi.SqlExceptionHelper : SQL Error: 0, SQLState:
+   6 WARN [nio-8081-exec-1] o.h.engine.jdbc.spi.SqlExceptionHelper : SQL Error: 0, SQLState:
+   6 WARN [io-8081-exec-10] o.h.engine.jdbc.spi.SqlExceptionHelper : SQL Error: 0, SQLState:
+   6 INFO [nio-8081-exec-6] c.s.i.service.AuthRegistrationService : Đăng ký tài khoản
+   6 ERROR [nio-8081-exec-5] o.h.engine.jdbc.spi.SqlExceptionHelper : ERROR: duplicate key value
+   6 ERROR [nio-8081-exec-4] o.h.engine.jdbc.spi.SqlExceptionHelper : ERROR: duplicate key value

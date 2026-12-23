@@ -1,0 +1,52 @@
+--- seed: Customer01 / a@x.com, soft-deleted
+INSERT 0 1
+--- TC-03a: insert username customer01 (diff email) -> expect ux_users_username_lower
+--- TC-03b: insert email A@X.COM (diff username) -> expect ux_users_email_lower
+ERROR:  23505: duplicate key value violates unique constraint "ux_users_username_lower"
+DETAIL:  Key (lower(username::text))=(customer01) already exists.
+SCHEMA NAME:  identity
+TABLE NAME:  users
+CONSTRAINT NAME:  ux_users_username_lower
+LOCATION:  _bt_check_unique, nbtinsert.c:666
+--- control: distinct values OK
+ERROR:  23505: duplicate key value violates unique constraint "ux_users_email_lower"
+DETAIL:  Key (lower(email::text))=(a@x.com) already exists.
+SCHEMA NAME:  identity
+TABLE NAME:  users
+CONSTRAINT NAME:  ux_users_email_lower
+LOCATION:  _bt_check_unique, nbtinsert.c:666
+INSERT 0 1
+--- TC-04: username 51 chars -> expect value too long
+ERROR:  22001: value too long for type character varying(50)
+LOCATION:  varchar, varchar.c:638
+--- QA: username exactly 50 -> OK
+INSERT 0 1
+--- QA: email exactly 255 -> OK
+INSERT 0 1
+--- QA: email 256 -> rejected
+--- QA: roles partial unique still allows reuse after soft delete
+ERROR:  22001: value too long for type character varying(255)
+LOCATION:  varchar, varchar.c:638
+INSERT 0 1
+UPDATE 1
+INSERT 0 1
+--- result
+                      username                      | elen | deleted 
+----------------------------------------------------+------+---------
+ Customer01                                         |    7 | t
+ other                                              |    7 | f
+ vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv |    7 | f
+ em255                                              |  255 | f
+(4 rows)
+
+ count 
+-------
+     2
+(1 row)
+
+ column_name |     data_type     | character_maximum_length 
+-------------+-------------------+--------------------------
+ email       | character varying |                      255
+ username    | character varying |                       50
+(2 rows)
+

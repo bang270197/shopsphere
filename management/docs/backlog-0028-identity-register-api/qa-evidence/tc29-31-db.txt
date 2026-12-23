@@ -1,0 +1,11 @@
+CREATE EXTENSION
+== TC-29: pw204 hash matches exact ' Pass1234 ' (with spaces), not trimmed
+pw204|t|f
+== TC-31: pw210 hash matches 20x'あ'
+pw210|t
+== TC-30 pw207 72 'A'
+pw207|t|f
+== TC-03 customer01 hash matches StrongPass123
+customer01|t
+== no users from rejected requests: count of users with username in (pw201,pw205,pw206..)
+0

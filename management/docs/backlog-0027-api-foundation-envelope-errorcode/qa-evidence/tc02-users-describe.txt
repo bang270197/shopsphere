@@ -1,0 +1,33 @@
+                                        Table "identity.users"
+        Column         |           Type           | Collation | Nullable |           Default           
+-----------------------+--------------------------+-----------+----------+-----------------------------
+ id                    | uuid                     |           | not null | gen_random_uuid()
+ username              | character varying(50)    |           | not null | 
+ email                 | character varying(255)   |           | not null | 
+ password_hash         | character varying(255)   |           | not null | 
+ full_name             | character varying(150)   |           | not null | 
+ phone                 | character varying(10)    |           | not null | 
+ gender                | character varying(10)    |           |          | 
+ birth_date            | date                     |           |          | 
+ status                | character varying(30)    |           | not null | 'ACTIVE'::character varying
+ failed_login_attempts | integer                  |           | not null | 0
+ locked_until          | timestamp with time zone |           |          | 
+ password_changed_at   | timestamp with time zone |           |          | 
+ last_login_at         | timestamp with time zone |           |          | 
+ created_at            | timestamp with time zone |           | not null | now()
+ updated_at            | timestamp with time zone |           | not null | now()
+ deleted_at            | timestamp with time zone |           |          | 
+Indexes:
+    "users_pkey" PRIMARY KEY, btree (id)
+    "ix_users_status" btree (status)
+    "ux_users_email_lower" UNIQUE, btree (lower(email::text))
+    "ux_users_username_lower" UNIQUE, btree (lower(username::text))
+Check constraints:
+    "ck_users_failed_login_attempts" CHECK (failed_login_attempts >= 0)
+    "ck_users_gender" CHECK (gender::text = ANY (ARRAY['MALE'::character varying, 'FEMALE'::character varying, 'OTHER'::character varying]::text[]))
+    "ck_users_phone" CHECK (phone::text ~ '^0[0-9]{9}$'::text)
+    "ck_users_status" CHECK (status::text = ANY (ARRAY['ACTIVE'::character varying, 'LOCKED'::character varying, 'DISABLED'::character varying]::text[]))
+Referenced by:
+    TABLE "identity.refresh_tokens" CONSTRAINT "refresh_tokens_user_id_fkey" FOREIGN KEY (user_id) REFERENCES identity.users(id)
+    TABLE "identity.user_roles" CONSTRAINT "user_roles_user_id_fkey" FOREIGN KEY (user_id) REFERENCES identity.users(id)
+

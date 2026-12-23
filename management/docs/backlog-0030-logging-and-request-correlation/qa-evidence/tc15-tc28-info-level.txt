@@ -1,0 +1,11 @@
+=== TC-15 (INFO): 10 lần GET /actuator/health
+200 200 200 200 200 200 200 200 200 200 
+dòng log có 'actuator' sau 10 lần: 0
+=== TC-13 một dòng INFO truy cập + query
+HTTP 201
+2026-12-23T08:36:18.221Z INFO  [-] [system] com.shopsphere.ShopSphereApplication - Started ShopSphereApplication in 2.047 seconds (process running for 2.233)
+2026-12-23T08:37:59.269Z INFO  [5617d4b6-ed4d-4722-af21-54aba99fd9f1] [anonymous-20261223083759111] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=f3679e84-c9f4-4c63-9119-6858644ad058
+2026-12-23T08:37:59.273Z INFO  [5617d4b6-ed4d-4722-af21-54aba99fd9f1] [anonymous-20261223083759111] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 212 ms
+secret/TOPSECRET occurrences: 0
+=== TC-28a INFO: không có DEBUG
+DEBUG lines: 0

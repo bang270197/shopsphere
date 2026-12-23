@@ -1,0 +1,22 @@
+=== DB down -> lỗi bất ngờ thật (QA-NN, bổ sung TC-18)
+db stopped
+HTTP/1.1 500 
+X-Request-Id: 4ee148da-cc1d-44d7-8070-96fec0761f4b
+X-Client-Message-Id: dbdown-20261223083322900
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 23 Dec 2026 08:33:53 GMT
+Connection: close
+
+{"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-23T08:33:53.054Z"}
+time_total=30.021907
+db started

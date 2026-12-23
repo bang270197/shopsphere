@@ -1,0 +1,59 @@
+=== TC-14/17 409 username & email, 400 validation
+409-username | HTTP 409 | USERNAME_ALREADY_EXISTS | rid=7ab16711-11c6-4f17-b6de-fed060eda275 | mid=customer01-20261223083234301
+409-email | HTTP 409 | EMAIL_ALREADY_EXISTS | rid=dfb5d984-2289-43f5-89bc-576e513ca3a2 | mid=customer01-20261223083234302
+400-weak | HTTP 400 | VALIDATION_ERROR | rid=a7a3eb07-8419-435f-a238-4261d5e85217 | mid=customer01-20261223083234303
+400-mismatch | HTTP 400 | PASSWORD_MISMATCH | rid=7bf3fd63-9716-42d3-9e1d-71b138ff5e03 | mid=customer01-20261223083234304
+=== TC-34/35 hai id gần nhau và cùng id
+TC-34-A | HTTP 201 | OK | rid=db9e4489-17bf-439e-8d27-0ae76c9c0cae | mid=customer01-20261223083234400
+TC-34-B | HTTP 201 | OK | rid=14bd235c-83e8-45c4-bba3-72c3669f160a | mid=customer01-20261223083234401
+TC-35-1 | HTTP 201 | OK | rid=e8ecb6d2-9bac-40d2-9dd2-e65ab14ab4b4 | mid=retry01-20261223083234402
+TC-35-2 | HTTP 409 | USERNAME_ALREADY_EXISTS | rid=702cdd23-f774-4110-a227-c6ddf82c58e3 | mid=retry01-20261223083234402
+=== TC-20 10 song song cùng username
+TC-20-2 | HTTP 201 | OK | rid=7a15c8e2-14a6-4406-b2cd-0af30a84d94f | mid=racer-20261223083234502
+TC-20-4 | HTTP 409 | USERNAME_ALREADY_EXISTS | rid=7c12c37e-0c4d-4e88-a380-0020f7182948 | mid=racer-20261223083234504
+TC-20-10 | HTTP 409 | USERNAME_ALREADY_EXISTS | rid=4844485a-8f87-4c89-8121-911a47988227 | mid=racer-20261223083234510
+TC-20-3 | HTTP 409 | USERNAME_ALREADY_EXISTS | rid=13b73c34-9c0b-49fd-83df-65d85d216e6e | mid=racer-20261223083234503
+TC-20-1 | HTTP 409 | USERNAME_ALREADY_EXISTS | rid=74d41190-f227-4f0b-953c-fb3a354e670a | mid=racer-20261223083234501
+TC-20-7 | HTTP 409 | USERNAME_ALREADY_EXISTS | rid=9cfba98f-1972-42ed-ac0f-39e37de87a4e | mid=racer-20261223083234507
+TC-20-5 | HTTP 409 | USERNAME_ALREADY_EXISTS | rid=a83243ad-3010-4b17-8e6e-bbb285eaee5d | mid=racer-20261223083234505
+TC-20-9 | HTTP 409 | USERNAME_ALREADY_EXISTS | rid=c437dab7-f6f7-478e-8013-a6ef433e10de | mid=racer-20261223083234509
+TC-20-6 | HTTP 409 | USERNAME_ALREADY_EXISTS | rid=742dea4b-667a-4cc2-bd6e-692091719d44 | mid=racer-20261223083234506
+TC-20-8 | HTTP 409 | USERNAME_ALREADY_EXISTS | rid=16fbc823-2b86-42cc-a13c-e1041c80f0d0 | mid=racer-20261223083234508
+racer users: 1
+=== TC-18 500: xóa mềm role CUSTOMER
+UPDATE 1
+ID500=customer01-20261223083234600
+TC-18 | HTTP 500 | INTERNAL_SERVER_ERROR | rid=135020f4-cf1f-4dc3-bfd0-e6e8814c0a21 | mid=customer01-20261223083234600
+HTTP/1.1 500 
+X-Request-Id: 61f3f661-bf68-4545-87ba-d4cc67225110
+X-Client-Message-Id: customer01-20261223083234601
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 23 Dec 2026 08:32:35 GMT
+Connection: close
+
+{"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-23T08:32:35.152Z"}
+UPDATE 1
+roles: ADMIN|;CUSTOMER|;STAFF|;
+users fail500/501: 0
+TC-18-after-restore | HTTP 201 | OK | rid=5a28466c-c839-4f05-a658-45627992b550 | mid=customer01-20261223083234602
+=== TC-10/11 song song: 60 request trộn nhiều loại, 12 luồng
+=== TC-11: nhiều request nhanh liên tiếp (300, 30 luồng, 1/3 không mã, 1/3 /actuator, 1/3 có mã)
+=== QA: client hủy giữa chừng
+HTTP/1.1 401 
+X-Request-Id: ed88024e-dfb8-4f02-87fa-6622975cbe05
+X-Client-Message-Id: abort01-20261223083234800
+curl timeout rc=28
+=== sau hủy: request kế tiếp không mã
+HTTP/1.1 400 
+=== số user trước/sau
+users: 17

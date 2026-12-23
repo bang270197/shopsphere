@@ -1,0 +1,5 @@
+PASS TC-27x case-only mismatch Password1 vs password1 -> 400 PASSWORD_MISMATCH details=
+XFF -> 201
+ip stored: 0:0:0:0:0:0:0:1
+PASS POST /api/v1/auth/login still 401 (not 404) -> 401 UNAUTHORIZED details=
+== final cleanup of generated-test password logs

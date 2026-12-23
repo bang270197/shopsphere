@@ -1,0 +1,27 @@
+##### STEP 0 baseline (no temp classes)
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.778 s -- in com.shopsphere.architecture.UserHardDeleteRuleTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.360 s -- in com.shopsphere.ModuleBoundaryTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+##### TC-19 RED: temp classes (identity.mapper.QaTmpMapper called from catalog.service.QaTmpCaller)
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.923 s <<< FAILURE! -- in com.shopsphere.ModuleBoundaryTest
+Architecture Violation [Priority: MEDIUM] - Rule 'no classes that reside in a package 'com.shopsphere.catalog..' should depend on classes that reside in any package ['com.shopsphere.identity.controller..', 'com.shopsphere.identity.service..', 'com.shopsphere.identity.repository..', 'com.shopsphere.identity.domain..', 'com.shopsp
+	at com.tngtech.archunit.lang.ArchRule$Assertions.assertNoViolation(ArchRule.java:94)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.check(ArchRule.java:86)
+	at com.tngtech.archunit.lang.ArchRule$Factory$SimpleArchRule.check(ArchRule.java:165)
+[ERROR]   ModuleBoundaryTest.modulesOnlyUseOtherModulesThroughTheirApiPackage:40 Architecture Violation [Priority: MEDIUM] - Rule 'no classes that reside in a package 'com.shopsphere.catalog..' should depend on classes that reside in any package ['com.shopsphere.identity.controller..', 'com.shopsphere.identity.service..', 'com.s
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+##### TC-19 control: same temp classes but 'mapper' removed from INTERNAL_PACKAGES -> proves the list entry is what catches it
+19:    private static final List<String> INTERNAL_PACKAGES =
+20-            List.of("controller", "service", "repository", "domain", "dto");
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.877 s -- in com.shopsphere.ModuleBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+##### TC-19 GREEN: temp classes removed
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.913 s -- in com.shopsphere.ModuleBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

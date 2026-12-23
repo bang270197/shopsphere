@@ -1,0 +1,8 @@
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.shopsphere.common.config.ProductionSecretsGuardTest
+Tests run: 71, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.404 s -- in com.shopsphere.common.api.AcceptHeaderRealHttpTest
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.125 s -- in com.shopsphere.common.api.ApiEnvelopeTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in com.shopsphere.common.api.InstantSerializationTest
+[WARNING] The following options were not recognized by any processor: '[mapstruct.unmappedTargetPolicy, mapstruct.defaultComponentModel]'
+[INFO] Tests run: 226, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  25.074 s

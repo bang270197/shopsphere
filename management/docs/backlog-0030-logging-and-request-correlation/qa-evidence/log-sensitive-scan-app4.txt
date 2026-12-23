@@ -1,0 +1,15 @@
+pattern 'Password1': 0
+pattern 'Pass.*word1': 0
+pattern 'example\.com': 0
+pattern 'Nguyen': 1
+pattern 'Nguy': 1
+pattern 'qapass': 0
+pattern '0912345678': 0
+pattern '\$2[aby]\$': 0
+pattern 'Detail: Key': 0
+pattern 'generated security password': 0
+pattern 'emojiuser1': 0
+pattern 'cuser0': 0
+pattern 'nbspuser': 0
+pattern 'zwjuser': 0
+pattern 'FAKE': 0

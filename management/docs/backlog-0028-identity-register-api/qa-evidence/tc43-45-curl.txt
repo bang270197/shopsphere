@@ -1,0 +1,27 @@
+== TC-43 both dup
+PASS TC-43 -> 409 USERNAME_ALREADY_EXISTS details=
+== TC-44
+GET /actuator/health -> 200 {"status":"UP"}
+GET /actuator/info -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+GET /actuator/env -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+GET /api/v1/auth/login -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+POST /api/v1/auth/login -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+POST /api/v1/auth/register/ -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+POST /api/v1/auth/register2 -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+POST /auth/register -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+POST /api/v1/auth/register;x=1 -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+POST /api/v1//auth/register -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+POST /api/v1/AUTH/register -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+GET /error -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+GET /v3/api-docs -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+GET /swagger-ui.html -> 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+basic auth with Spring default user:
+401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-2...(157 bytes)
+register with bogus basic auth: 201 {"success":true,"data":{"id":"51d6ad2e-ab9b-47e9-bf2c-4744ff086054","username":"basicreg01","email":"basicreg01@x.com","fullName":"Nguyễn Vă...(263 bytes)
+register with garbage bearer: 201 {"success":true,"data":{"id":"fb9b5083-f91d-4f2a-8d99-1ac7c594da93","username":"bearerreg01","email":"bearerreg01@x.com","fullName":"Nguyễn ...(265 bytes)
+== TC-45
+CUSTOMER|23
+users total 23 | users without exactly 1 role: 0
+events USER_REGISTERED|SUCCESS|23|0|{"role": "CUSTOMER"}
+users without event: 0
+assigned_by not null: 0

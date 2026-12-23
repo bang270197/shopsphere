@@ -1,0 +1,27 @@
+$ curl -X POST --data-binary @20MB http://localhost:8081/api/v1/anything
+HTTP/1.1 100 
+
+HTTP/1.1 401 
+Content-Type: application/json;charset=UTF-8
+Content-Length: 174
+Date: Wed, 23 Dec 2026 03:02:21 GMT
+Connection: close
+
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T03:02:21.146Z"}
+
+$ curl -i -X TRACE
+HTTP/1.1 400 
+Allow: HEAD, DELETE, POST, GET, OPTIONS, PUT
+Content-Length: 0
+
+$ curl --path-as-is /api/v1/../v2/x
+HTTP/1.1 401 
+Content-Type: application/json;charset=UTF-8
+Content-Length: 174
+Date: Wed, 23 Dec 2026 03:02:21 GMT
+
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T03:02:21.165Z"}
+
+$ curl /actuator/env /actuator/info
+401
+401

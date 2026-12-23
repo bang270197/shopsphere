@@ -1,0 +1,26 @@
+=== sample body of type error
+[password=12345678] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:41.841Z"}
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:41.841Z"}
+=== TC-56
+users=13 roles=13 events=13
+[dup username key] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.022Z"}
+[dup password key] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.044Z"}
+[dup key identical value] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.064Z"}
+[trailing xyz] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.083Z"}
+[trailing second object] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.100Z"}
+[trailing whitespace only] HTTP 201 {"success":true,"data":{"id":"647f9e0f-b774-4558-86e8-1d2d5b7e8ea1","username":"dupkey01","email":"dupkey01@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:36:42.181Z"},"timestamp":"2026-12-23T06:36:42.185Z"}
+[trailing comma] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.203Z"}
+[trailing garbage after ws] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.220Z"}
+[leading BOM] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:42.239Z"}
+[unknown field roles] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.258Z"}
+[empty body] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.277Z"}
+[array body] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.295Z"}
+[string body] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.313Z"}
+[null body] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.333Z"}
+[number body] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.354Z"}
+[truncated] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T06:36:42.373Z"}
+users=14 roles=14 events=14
+=== ok valid (control) with trailing newline allowed?
+[valid +
+] HTTP 409 {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-23T06:36:42.540Z"}
+users=14 roles=14 events=14

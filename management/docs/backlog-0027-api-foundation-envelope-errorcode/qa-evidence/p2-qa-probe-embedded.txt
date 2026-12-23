@@ -1,0 +1,43 @@
+QAPROBE 200 thành công | Accept=application/xml | 200 | CT=application/json | len=106
+QAPROBE 200 thành công | Accept=NONE | 200 | CT=application/json | len=106
+QAPROBE 200 thành công | Accept=LONG7014 | 200 | CT=application/json | len=106
+QAPROBE 200 thành công | Accept=a/b;q=zzz,,,;; | 200 | CT=application/json | len=106
+QAPROBE 400 validation | Accept=application/xml | 400 | CT=application/json | len=201
+QAPROBE 400 validation | Accept=NONE | 400 | CT=application/json | len=201
+QAPROBE 400 validation | Accept=LONG7014 | 400 | CT=application/json | len=201
+QAPROBE 400 validation | Accept=a/b;q=zzz,,,;; | 400 | CT=application/json | len=201
+QAPROBE 400 JSON sai | Accept=application/xml | 400 | CT=application/json | len=138
+QAPROBE 400 JSON sai | Accept=NONE | 400 | CT=application/json | len=138
+QAPROBE 400 JSON sai | Accept=LONG7014 | 400 | CT=application/json | len=138
+QAPROBE 400 JSON sai | Accept=a/b;q=zzz,,,;; | 400 | CT=application/json | len=138
+QAPROBE 401 chưa đăng nhập (chuỗi thật) | Accept=application/xml | 401 | CT=application/json;charset=UTF-8 | len=157
+QAPROBE 401 chưa đăng nhập (chuỗi thật) | Accept=NONE | 401 | CT=application/json;charset=UTF-8 | len=157
+QAPROBE 401 chưa đăng nhập (chuỗi thật) | Accept=LONG7014 | 401 | CT=application/json;charset=UTF-8 | len=157
+QAPROBE 401 chưa đăng nhập (chuỗi thật) | Accept=a/b;q=zzz,,,;; | 401 | CT=application/json;charset=UTF-8 | len=157
+QAPROBE 403 đã đăng nhập nhưng bị chặn (chuỗi thật) | Accept=application/xml | 403 | CT=application/json;charset=UTF-8 | len=152
+QAPROBE 403 đã đăng nhập nhưng bị chặn (chuỗi thật) | Accept=NONE | 403 | CT=application/json;charset=UTF-8 | len=152
+QAPROBE 403 đã đăng nhập nhưng bị chặn (chuỗi thật) | Accept=LONG7014 | 403 | CT=application/json;charset=UTF-8 | len=152
+QAPROBE 403 đã đăng nhập nhưng bị chặn (chuỗi thật) | Accept=a/b;q=zzz,,,;; | 403 | CT=application/json;charset=UTF-8 | len=152
+QAPROBE 404 không tìm thấy | Accept=application/xml | 404 | CT=application/json | len=144
+QAPROBE 404 không tìm thấy | Accept=NONE | 404 | CT=application/json | len=144
+QAPROBE 404 không tìm thấy | Accept=LONG7014 | 404 | CT=application/json | len=144
+QAPROBE 404 không tìm thấy | Accept=a/b;q=zzz,,,;; | 404 | CT=application/json | len=144
+QAPROBE 405 sai method | Accept=application/xml | 405 | CT=application/json | len=172
+QAPROBE 405 sai method | Accept=NONE | 405 | CT=application/json | len=172
+QAPROBE 405 sai method | Accept=LONG7014 | 405 | CT=application/json | len=172
+QAPROBE 405 sai method | Accept=a/b;q=zzz,,,;; | 405 | CT=application/json | len=172
+QAPROBE 409 ApiException | Accept=application/xml | 409 | CT=application/json | len=154
+QAPROBE 409 ApiException | Accept=NONE | 409 | CT=application/json | len=154
+QAPROBE 409 ApiException | Accept=LONG7014 | 409 | CT=application/json | len=154
+QAPROBE 409 ApiException | Accept=a/b;q=zzz,,,;; | 409 | CT=application/json | len=154
+QAPROBE 415 sai media type | Accept=application/xml | 415 | CT=application/json | len=160
+QAPROBE 415 sai media type | Accept=NONE | 415 | CT=application/json | len=160
+QAPROBE 415 sai media type | Accept=LONG7014 | 415 | CT=application/json | len=160
+QAPROBE 415 sai media type | Accept=a/b;q=zzz,,,;; | 415 | CT=application/json | len=160
+QAPROBE 500 ngoại lệ bất ngờ | Accept=application/xml | 500 | CT=application/json | len=167
+QAPROBE 500 ngoại lệ bất ngờ | Accept=NONE | 500 | CT=application/json | len=167
+QAPROBE 500 ngoại lệ bất ngờ | Accept=LONG7014 | 500 | CT=application/json | len=167
+QAPROBE 500 ngoại lệ bất ngờ | Accept=a/b;q=zzz,,,;; | 500 | CT=application/json | len=167
+QAPROBE HEAD /_test/ok xml | 200 | CT=application/json | len=0
+QAPROBE OPTIONS /_test/ok xml | 200 | CT=- | len=0
+QAPROBE ok xml body={"success":true,"data":{"name":"demo","at":"2026-01-02T03:04:05Z"},"timestamp":"2026-12-23T03:20:19.803Z"}

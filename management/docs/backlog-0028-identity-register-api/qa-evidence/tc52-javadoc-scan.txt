@@ -1,0 +1,1 @@
+declarations scanned: 28 missing javadoc: 0

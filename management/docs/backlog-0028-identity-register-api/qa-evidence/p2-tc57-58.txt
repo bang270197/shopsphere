@@ -1,0 +1,34 @@
+=== TC-57
+users=14 events=14
+POST /api/v1/auth/login  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+POST /api/v1/auth/anything  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+POST /api/v1/auth/register/  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+POST /api/v1/auth/register//  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+POST /api/v1/auth/register.json  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+POST /api/v1/auth/Register  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+POST /api/v1/auth/register;x=1  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+POST /api/v1/auth/%72egister  => 201 {"success":true,"data":{"id":"d08bfe85-0e70-45d7-b191-3b09614a0f5e","username":"q57user","email":"q57user@example.com","fullName":"A B","status":"ACTI
+POST /api/v1/auth  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+POST /api/v1/auth/  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+POST /auth/register  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+POST /api/auth/register  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+GET /api/v1/auth/register  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+PUT /api/v1/auth/register  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+DELETE /api/v1/auth/register  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+PATCH /api/v1/auth/register  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+OPTIONS /api/v1/auth/register  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+--- health + other
+GET /actuator/health  => 200 {"status":"UP"}
+GET /actuator/info  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+POST /api/v1/users  => 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"20
+users=15 events=15
+q57user rows: 1
+=== TC-58
+[Password1 vs password1] HTTP 400 {"success":false,"error":{"code":"PASSWORD_MISMATCH","message":"Mật khẩu xác nhận không khớp","details":{}},"timestamp":"2026-12-23T06:37:01.337Z"}
+[password1 vs Password1] HTTP 400 {"success":false,"error":{"code":"PASSWORD_MISMATCH","message":"Mật khẩu xác nhận không khớp","details":{}},"timestamp":"2026-12-23T06:37:01.359Z"}
+[trailing space in confirm] HTTP 400 {"success":false,"error":{"code":"PASSWORD_MISMATCH","message":"Mật khẩu xác nhận không khớp","details":{}},"timestamp":"2026-12-23T06:37:01.379Z"}
+[unicode ss] HTTP 400 {"success":false,"error":{"code":"PASSWORD_MISMATCH","message":"Mật khẩu xác nhận không khớp","details":{}},"timestamp":"2026-12-23T06:37:01.397Z"}
+[turkish I] HTTP 400 {"success":false,"error":{"code":"PASSWORD_MISMATCH","message":"Mật khẩu xác nhận không khớp","details":{}},"timestamp":"2026-12-23T06:37:01.415Z"}
+[NFC vs NFD] HTTP 400 {"success":false,"error":{"code":"PASSWORD_MISMATCH","message":"Mật khẩu xác nhận không khớp","details":{}},"timestamp":"2026-12-23T06:37:01.432Z"}
+[exact match control] HTTP 201 {"success":true,"data":{"id":"613e49ad-9038-496f-b6aa-e3bda8fe9fe2","username":"q58user7","email":"q58user7@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:37:01.512Z"},"timestamp":"2026-12-23T06:37:01.515Z"}
+users=16 events=16

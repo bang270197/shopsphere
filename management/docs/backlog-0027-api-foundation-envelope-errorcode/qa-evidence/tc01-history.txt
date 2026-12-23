@@ -1,0 +1,14 @@
+## flyway_schema_history
+ installed_rank | version |            description            |  checksum   | success 
+----------------+---------+-----------------------------------+-------------+---------
+              1 | 1       | create module schemas             | -2001703358 | t
+              2 | 2       | identity rbac                     |  1225207720 | t
+              3 | 3       | identity refresh tokens           |  1765517362 | t
+              4 | 4       | identity user unique never reused |  1891298917 | t
+(4 rows)
+
+## git diff HEAD V1-V3 (empty = unchanged)
+(end diff)
+V1__create_module_schemas committed=4ee4053d1698 working=4ee4053d1698
+V2__identity_rbac committed=94ba4fdfc271 working=94ba4fdfc271
+V3__identity_refresh_tokens committed=6b3174d00467 working=6b3174d00467

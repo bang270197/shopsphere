@@ -1,0 +1,80 @@
+# Mutation runs (performed on a COPY of backend, never on the real tree). Test class(es) run per mutation; RED = at least one failure.
+== MUTATION M01-no-fail-on-unknown (src/main/resources/application.yml): [ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0
+[ERROR]   ApiEnvelopeTest.unknownPropertyIsRejectedAndNothingRuns:191->call:110 
+[INFO] BUILD FAILURE
+== MUTATION M02-prefix-api (src/main/java/com/shopsphere/common/config/ApiPrefixConfig.java): [ERROR] Tests run: 14, Failures: 13, Errors: 0, Skipped: 0
+[ERROR]   ApiEnvelopeTest.anonymousOnProtectedMethodIs401Envelope:268->call:110 
+[ERROR]   ApiEnvelopeTest.apiExceptionBecomesErrorEnvelope:138->call:110 
+[ERROR]   ApiEnvelopeTest.apiExceptionDetailsAreReturned:154->call:110 
+[ERROR]   ApiEnvelopeTest.malformedJsonIsValidationError:178->call:110 
+[ERROR]   ApiEnvelopeTest.missingAuthorityIs403Envelope:259->call:110 
+[ERROR]   ApiEnvelopeTest.onlyVersionedPrefixServesTheEndpoint:237->call:110 
+[ERROR]   ApiEnvelopeTest.successIsWrappedWithoutErrorKey:125->call:110 
+[ERROR]   ApiEnvelopeTest.unexpectedExceptionIs500WithoutLeakingAndIsLogged:245->call:110 
+[INFO] BUILD FAILURE
+== MUTATION M03-v4-partial (src/main/resources/db/migration/V4__identity_user_unique_never_reused.sql): [ERROR] Tests run: 32, Failures: 2, Errors: 0, Skipped: 0
+[ERROR]   IdentitySchemaTest.rejectsReusingEmailAndUsernameAfterSoftDelete:256 
+[ERROR]   IdentitySchemaTest.userUniqueIndexesAreUnconditionalAndOthersStayPartial:267 
+[INFO] BUILD FAILURE
+== MUTATION M04-v4-email-partial (src/main/resources/db/migration/V4__identity_user_unique_never_reused.sql): [ERROR] Tests run: 32, Failures: 2, Errors: 0, Skipped: 0
+[ERROR]   IdentitySchemaTest.rejectsReusingEmailAndUsernameAfterSoftDelete:258 
+[ERROR]   IdentitySchemaTest.userUniqueIndexesAreUnconditionalAndOthersStayPartial:269 
+[INFO] BUILD FAILURE
+== MUTATION M05-v4-varchar100 (src/main/resources/db/migration/V4__identity_user_unique_never_reused.sql): [ERROR] Tests run: 32, Failures: 1, Errors: 0, Skipped: 0
+[ERROR]   IdentitySchemaTest.usernameIsVarchar50AndEmailStaysVarchar255:287 
+[INFO] BUILD FAILURE
+== MUTATION M06-rename-event (src/main/java/com/shopsphere/identity/domain/SecurityEventType.java): [INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+== MUTATION M07-echo-value (src/main/java/com/shopsphere/common/error/GlobalExceptionHandler.java): [ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0
+[ERROR]   ApiEnvelopeTest.validationErrorListsEveryFieldWithoutEchoingValues:170 
+[INFO] BUILD FAILURE
+== MUTATION M08-dates-as-timestamps (src/main/resources/application.yml): [ERROR] Tests run: 14, Failures: 2, Errors: 0, Skipped: 0
+[ERROR]   ApiEnvelopeTest.apiExceptionBecomesErrorEnvelope:148 
+[ERROR]   ApiEnvelopeTest.successIsWrappedWithoutErrorKey:130 
+[INFO] BUILD FAILURE
+== MUTATION M09-errorcode-status (src/main/java/com/shopsphere/common/error/ErrorCode.java): [ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0
+[ERROR]   ErrorCodeTest.hasTheTenMinimumCodesWithExpectedHttpStatus:38->lambda$hasTheTenMinimumCodesWithExpectedHttpStatus$0:39 [PASSWORD_MISMATCH] 
+[INFO] BUILD FAILURE
+== MUTATION M10-bcrypt-hardcode (src/main/java/com/shopsphere/common/security/PasswordEncoderConfig.java): [ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+[ERROR]   PasswordEncoderTest.bcryptHashesAreSaltedAndStrengthComesFromConfig:41 
+[INFO] BUILD FAILURE
+== MUTATION M11-no-nonnull (src/main/java/com/shopsphere/common/api/ApiResponse.java): [ERROR] Tests run: 17, Failures: 3, Errors: 0, Skipped: 0
+[ERROR]   ApiEnvelopeTest.apiExceptionBecomesErrorEnvelope:140 
+[ERROR]   ApiEnvelopeTest.successIsWrappedWithoutErrorKey:127 
+[ERROR]   SecurityEnvelopeTest.anonymousGets401Envelope:55 
+[INFO] BUILD FAILURE
+== MUTATION M12-no-accessdenied-handler (src/main/java/com/shopsphere/common/error/GlobalExceptionHandler.java): [ERROR] Tests run: 14, Failures: 2, Errors: 0, Skipped: 0
+[ERROR]   ApiEnvelopeTest.anonymousOnProtectedMethodIs401Envelope:268->call:110 
+[ERROR]   ApiEnvelopeTest.missingAuthorityIs403Envelope:259->call:110 
+[INFO] BUILD FAILURE
+== MUTATION M13-leak-500 (src/main/java/com/shopsphere/common/error/GlobalExceptionHandler.java): [ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0
+[ERROR]   ApiEnvelopeTest.unexpectedExceptionIs500WithoutLeakingAndIsLogged:248 
+[INFO] BUILD FAILURE
+== MUTATION M14-no-500-log (src/main/java/com/shopsphere/common/error/GlobalExceptionHandler.java): [ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0
+[ERROR]   ApiEnvelopeTest.unexpectedExceptionIs500WithoutLeakingAndIsLogged:250 
+[INFO] BUILD FAILURE
+== MUTATION M15-mapstruct-no-spring (pom.xml): [ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0
+[ERROR]   MapStructSetupTest.generatedMapperIsASpringBeanAndMapsCorrectly » UnsatisfiedDependency Error creating bean with name 'com.shopsphere.common.mapping.MapStructSetupTest': Unsatisfied dependen
+[INFO] BUILD FAILURE
+== MUTATION M16-401-as-403 (src/main/java/com/shopsphere/common/security/SecurityConfig.java): [ERROR] Tests run: 7, Failures: 3, Errors: 0, Skipped: 0
+[ERROR]   ApplicationIntegrationTest.everythingElseIsDeniedWithEnvelope:54 Status expected:<401> but was:<403>
+[ERROR]   SecurityEnvelopeTest.anonymousGets401Envelope:51 
+[ERROR]   SecurityEnvelopeTest.malformedJsonToDeniedPathIs401:68 
+[INFO] BUILD FAILURE
+== MUTATION M17-health-wrapped (src/main/java/com/shopsphere/common/security/SecurityConfig.java): [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+== MUTATION M18-hardcode-code-message (src/main/java/com/shopsphere/common/error/ErrorCode.java): [ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0
+[ERROR]   ErrorCodeTest.codeEqualsNameAndMessageIsVietnamese:47 [VALIDATION_ERROR] 
+[INFO] BUILD FAILURE
+== MUTATION M19-timestamp-no-z (src/main/java/com/shopsphere/common/api/ApiResponseFactory.java): [INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+## Re-runs (first M06/M17 mutations were ineffective: M06 replaced a comment occurrence, M17 left a covering matcher)
+== MUTATION M06b-rename-event-constant (src/main/java/com/shopsphere/identity/domain/SecurityEventType.java): [ERROR] Tests run: 12, Failures: 2, Errors: 0, Skipped: 0
+[ERROR]   IdentityEnumTest.registeredWasRenamedToUserRegistered:160 
+[ERROR]   IdentityEnumTest.securityEventTypeHasTwentyTwoValues:149 
+[INFO] BUILD FAILURE
+== MUTATION M17b-health-denied (src/main/java/com/shopsphere/common/security/SecurityConfig.java): [ERROR] Tests run: 4, Failures: 2, Errors: 0, Skipped: 0
+[ERROR]   ApplicationIntegrationTest.healthIsNotWrappedInEnvelope:67 Expected no value at JSON path "$.success" but found: false
+[ERROR]   ApplicationIntegrationTest.healthIsOpenAndUp:47 Status expected:<200> but was:<401>
+[INFO] BUILD FAILURE

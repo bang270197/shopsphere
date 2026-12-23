@@ -1,0 +1,18 @@
+               t               |          indexname           |                                                                  indexdef                                                                   
+-------------------------------+------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------
+ identity.permissions          | permissions_pkey             | CREATE UNIQUE INDEX permissions_pkey ON identity.permissions USING btree (id)
+ identity.permissions          | ux_permissions_code          | CREATE UNIQUE INDEX ux_permissions_code ON identity.permissions USING btree (code) WHERE (deleted_at IS NULL)
+ identity.refresh_tokens       | refresh_tokens_pkey          | CREATE UNIQUE INDEX refresh_tokens_pkey ON identity.refresh_tokens USING btree (id)
+ identity.refresh_tokens       | ux_refresh_tokens_token_hash | CREATE UNIQUE INDEX ux_refresh_tokens_token_hash ON identity.refresh_tokens USING btree (token_hash)
+ identity.role_permissions     | role_permissions_pkey        | CREATE UNIQUE INDEX role_permissions_pkey ON identity.role_permissions USING btree (id)
+ identity.role_permissions     | ux_role_permissions_active   | CREATE UNIQUE INDEX ux_role_permissions_active ON identity.role_permissions USING btree (role_id, permission_id) WHERE (deleted_at IS NULL)
+ identity.roles                | roles_pkey                   | CREATE UNIQUE INDEX roles_pkey ON identity.roles USING btree (id)
+ identity.roles                | ux_roles_code                | CREATE UNIQUE INDEX ux_roles_code ON identity.roles USING btree (code) WHERE (deleted_at IS NULL)
+ identity.user_roles           | user_roles_pkey              | CREATE UNIQUE INDEX user_roles_pkey ON identity.user_roles USING btree (id)
+ identity.user_roles           | ux_user_roles_active         | CREATE UNIQUE INDEX ux_user_roles_active ON identity.user_roles USING btree (user_id, role_id) WHERE (deleted_at IS NULL)
+ identity.user_security_events | user_security_events_pkey    | CREATE UNIQUE INDEX user_security_events_pkey ON identity.user_security_events USING btree (id)
+ identity.users                | users_pkey                   | CREATE UNIQUE INDEX users_pkey ON identity.users USING btree (id)
+ identity.users                | ux_users_email_lower         | CREATE UNIQUE INDEX ux_users_email_lower ON identity.users USING btree (lower((email)::text))
+ identity.users                | ux_users_username_lower      | CREATE UNIQUE INDEX ux_users_username_lower ON identity.users USING btree (lower((username)::text))
+(14 rows)
+

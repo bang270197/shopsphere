@@ -1,0 +1,7 @@
+declarations checked: 72 | without Javadoc: 6
+   ('src/main/java/com/shopsphere/common/logging/CorrelationKeys.java', 33, 'private CorrelationKeys() {')
+   ('src/main/java/com/shopsphere/common/config/ProductionSecretsGuard.java', 24, 'public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication ')
+   ('src/main/java/com/shopsphere/common/config/ProductionSecretsGuard.java', 38, 'public int getOrder() {')
+   ('src/test/java/com/shopsphere/support/RealHttp.java', 37, 'private RealHttp() {')
+   ('src/test/java/com/shopsphere/support/TestClientMessageId.java', 28, 'private TestClientMessageId() {')
+   ('src/test/java/com/shopsphere/support/LogCapture.java', 50, 'public void append(LogEvent event) {')

@@ -17,6 +17,10 @@
 
 | ID | Title | Waiting on | Detail |
 |----|-------|-----------|--------|
+| [0030](0030-logging-and-request-correlation.md) | Log4j2 (`@Log4j2`) và mã tương quan request `X-Client-Message-Id` bắt buộc (ADR 0018) | Owner đọc code; quyết có sửa ngay QA-10 (P3) không; rồi commit | Built; clean verify 738 test xanh ×3; qa PASS 44/44 + hồi quy 0029 12/12 + 0028 Phase 3 3/3; 1 lỗi P3 (log status), xem Outcome |
+| [0029](0029-base-controller.md) | Refactor — `BaseController` (ADR 0016) và `@ApiVersion` (ADR 0017) | Owner đọc code; xem ghi chú lỗi chập chờn của `AcceptHeaderRealHttpTest` (xử lý ở 0030); rồi commit | Built; clean verify 550 test xanh ở lần chạy thứ hai và thứ ba (lần đầu của PM có 1 lỗi chập chờn chưa rõ nguyên nhân); qa PASS (hồi quy trong lượt 0030) |
+| [0028](0028-identity-register-api.md) | Identity — API đăng ký `POST /api/v1/auth/register` (CUSTOMER), ADR 0015 | Owner đọc code + `api-design-java-api.md`; xóa `Register.md`; rồi commit | Built; clean verify 536 test xanh; qa PASS Phase 1 52/52 và Phase 2 8/8; Phase 3 (TC-61..63) qa PASS 3/3 |
+| [0027](0027-api-foundation-envelope-errorcode.md) | API foundation — dạng bao, ErrorCode, `/api/v1`, JSON chặt, BCrypt, MapStruct, V4 (ADR 0015) | Owner đọc code + `02-identity-data-model.md`, rồi commit | Built; clean verify 226 test xanh; qa PASS 25/0/0 (có thử phá bản sao); F8 (actuator) chấp nhận, xem ticket |
 | [0026](0026-identity-security-principles-entities.md) | Identity — nguyên tắc bảo mật vào entity (`refresh_tokens` V3, `@SQLRestriction`, 22 sự kiện, quyền chỉ-ADMIN), ADR 0013 | Owner đọc code + `02-identity-data-model.md`, rồi commit | Built; clean verify 119 test xanh; qa PASS 24/0/0 (có thử phá bản sao); rulings và việc cho service trong ticket |
 | [0025](0025-identity-entity-finalization.md) | Identity — hoàn thiện entity (cột hồ sơ, hành vi nghiệp vụ), ADR 0011 | Owner đọc code + `02-identity-data-model.md`, rồi commit | Built; clean verify 94 test xanh; qa PASS 30/0/0; xem rulings và danh sách việc cho service trong ticket |
 
@@ -63,7 +67,8 @@ Backend thật cho module `identity`, làm từng lát một (mục đích học
 | 1 — [0024](0024-identity-rbac-foundation.md) | Nền RBAC: migration V2, entity, repository, tài liệu dữ liệu (Phase 4: theo Design v1.0) | Closed |
 | 1b — [0025](0025-identity-entity-finalization.md) | Hoàn thiện entity: hồ sơ khách, hành vi `User`/`Role`, `REGISTERED` | Awaiting Owner |
 | 1c — [0026](0026-identity-security-principles-entities.md) | Nguyên tắc bảo mật vào entity (ADR 0013) | Awaiting Owner |
-| 2 | Đăng ký `POST /auth/register` (chỉ tạo CUSTOMER) | chưa mở |
+| 1d — [0027](0027-api-foundation-envelope-errorcode.md) | Hạ tầng API dùng chung (ADR 0015) | Awaiting Owner |
+| 2 — [0028](0028-identity-register-api.md) | Đăng ký `POST /api/v1/auth/register` (chỉ tạo CUSTOMER) | Awaiting Owner |
 | 2b | Command bootstrap ADMIN đầu tiên (ADR 0012) | chưa mở |
 | 3 | Đăng nhập `POST /auth/login` (access JWT 15 phút + refresh token, khóa tạm 5 lần/15 phút, sự kiện) | chưa mở |
 | 4 | Xác thực mỗi request, `@PreAuthorize` theo quyền | chưa mở |

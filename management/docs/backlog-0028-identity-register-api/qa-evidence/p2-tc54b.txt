@@ -1,0 +1,29 @@
+=== TC-54 (qa54u101 = 150 emoji -> 201 earlier; 151 -> 400; 76 emoji -> 201)
+users=2 roles=2 events=2
+[150 a] HTTP 201 {"success":true,"data":{"id":"dca338cb-d790-413a-8e10-d90c00caa7a0","username":"q4062550","email":"q4062550@example.com","fullName":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+[diacritics NFC] HTTP 201 {"success":true,"data":{"id":"2f0fc292-ab07-49da-ab48-7e030eba49b0","username":"q4991820","email":"q4991820@example.com","fullName":"Nguyễn Văn Ạ","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:36:18.573Z"},"timestamp":"2026-12-23T06:36:18.5
+[combining NFD] HTTP 201 {"success":true,"data":{"id":"94e9cfd9-b7d1-465b-8140-9b8b3530b19c","username":"q5923290","email":"q5923290@example.com","fullName":"Nguyễn Văn","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:36:18.663Z"},"timestamp":"2026-12-23T06:36:18.
+[CJK] HTTP 201 {"success":true,"data":{"id":"41000358-5bfb-43b1-9496-ad2c0ea10dfa","username":"q6821500","email":"q6821500@example.com","fullName":"山田 太郎","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:36:18.752Z"},"timestamp":"2026-12-23T06:36:18.756Z"}
+[RTL arabic] HTTP 201 {"success":true,"data":{"id":"6f5d82bd-a9c7-43a5-867b-b8a9d477fe78","username":"q7710370","email":"q7710370@example.com","fullName":"محمد علي","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:36:18.841Z"},"timestamp":"2026-12-23T06:36:18.845Z"
+[NBSP only] HTTP 201 {"success":true,"data":{"id":"05658ffa-e619-4fa3-bde5-3831b23a8f54","username":"q8600800","email":"q8600800@example.com","fullName":" ","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:36:18.930Z"},"timestamp":"2026-12-23T06:36:18.934Z"}
+[U+3000 padded] HTTP 201 {"success":true,"data":{"id":"c5ace06c-4270-498e-ae65-d6d23c8adab5","username":"q9489210","email":"q9489210@example.com","fullName":"Lan","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:36:19.018Z"},"timestamp":"2026-12-23T06:36:19.023Z"}
+[U+2028 inside] HTTP 201 {"success":true,"data":{"id":"bc3e488c-f769-4aa1-8d5d-83c3c5ef4f09","username":"q0374540","email":"q0374540@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:36:19.107Z"},"timestamp":"2026-12-23T06:36:19.110Z"}
+[U+2029 inside] HTTP 201 {"success":true,"data":{"id":"3d33a471-bcd2-4064-83f1-73b202f6145d","username":"q1252670","email":"q1252670@example.com","fullName":"A B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:36:19.195Z"},"timestamp":"2026-12-23T06:36:19.199Z"}
+[lone surrogate] HTTP 201 {"success":true,"data":{"id":"0601ac00-80af-4a0d-b52b-324637840c4a","username":"q2144990","email":"q2144990@example.com","fullName":"A���B","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:36:19.285Z"},"timestamp":"2026-12-23T06:36:19.290Z"
+[ZWJ family] HTTP 201 {"success":true,"data":{"id":"18b2aa99-536d-445d-b925-d66da2cbfc53","username":"q3048720","email":"q3048720@example.com","fullName":"������‍������‍������","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-23T06:36:19.378Z"},"timesta
+users=13 roles=13 events=13
+qa54u101|150|[😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀]
+qa54u201|76|[😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀]
+q4062550|150|[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]
+q4991820|12|[Nguyễn Văn Ạ]
+q5923290|13|[Nguyễn Văn]
+q6821500|5|[山田 太郎]
+q7710370|8|[محمد علي]
+q8600800|1|[ ]
+q9489210|3|[Lan]
+q0374540|3|[A B]
+q1252670|3|[A B]
+q2144990|3|[A?B]
+q3048720|5|[👨‍👩‍👧]
+log exceptions:
+12

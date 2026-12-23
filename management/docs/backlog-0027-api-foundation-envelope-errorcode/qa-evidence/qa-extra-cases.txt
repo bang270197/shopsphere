@@ -1,0 +1,17 @@
+##### TC-21 extra: declare 'void deleteByEmail(String e);' inside UserRepository
+[ERROR]   UserHardDeleteRuleTest.productionCodeNeverHardDeletesUsers:49 Architecture Violation [Priority: MEDIUM] - Rule 'methods that are declared in com.shopsphere.identity.repository.UserRepository
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+##### QA-01..07 scratch tests (QaExtraTest, in the COPY only)
+QA06 status=400 body={"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T03:04:05.123Z"}
+QA06b status=400 body={"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T03:04:05.123Z"}
+QA06c status=400 body={"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-23T03:04:05.123Z"}
+QA07 status=200 len=5000074
+QA04 status=406 ct=null body=[]
+QA01 timestamp=2026-12-23T03:04:05.123Z
+QA02 json={"success":true,"data":{"name":"n","at":"2026-12-23T03:04:05.123456789Z"},"timestamp":"2026-12-23T03:04:05.123456789Z"}
+[ERROR] Tests run: 7, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 1.281 s <<< FAILURE! -- in com.shopsphere.common.api.QaExtraTest
+[ERROR]   QaExtraTest.qa05_acceptXmlOnError:95 » Servlet Request processing failed: com.shopsphere.common.error.ApiException: Tên đăng nhập đã được sử dụng
+[ERROR] Tests run: 7, Failures: 0, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE

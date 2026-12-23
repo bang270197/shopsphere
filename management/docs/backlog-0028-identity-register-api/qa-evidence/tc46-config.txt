@@ -1,0 +1,14 @@
+baseline counts users|user_roles|events: 23|23|23
+--- deleted_at set UPDATE 1
+TC-46 deleted_at set -> 500 {"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-23T04:10:29.378Z"}
+   counts after: 23|23|23
+   fix: UPDATE 1
+--- is_assignable=false UPDATE 1
+TC-46 is_assignable=false -> 500 {"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-23T04:10:29.529Z"}
+   counts after: 23|23|23
+   fix: UPDATE 1
+--- code renamed (missing) UPDATE 1
+TC-46 code renamed (missing) -> 500 {"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-23T04:10:29.675Z"}
+   counts after: 23|23|23
+   fix: UPDATE 1
+after restore -> 201 {"success":true,"data":{"id":"8b257f83-415a-4a4e-a488-d5ff45e36421","username":"cfgafter01","email":...(267 bytes)

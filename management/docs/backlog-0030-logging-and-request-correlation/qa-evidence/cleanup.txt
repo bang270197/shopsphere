@@ -1,0 +1,6 @@
+== dọn dẹp
+8081: trống
+55441: trống
+container qa-pg-0030: 0 (0 = đã xóa)
+tiến trình spring-boot:run/ShopSphereApplication: 0 (kiểm lại bằng ps sau khi thoát)
+băm nội dung backend/ (bỏ target/, .idea/, .git/): trước=ea051833a716bba3ed644214eb6ce239a39179e9 sau=ea051833a716bba3ed644214eb6ce239a39179e9

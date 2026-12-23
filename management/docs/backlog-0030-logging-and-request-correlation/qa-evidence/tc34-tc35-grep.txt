@@ -1,0 +1,13 @@
+== TC-34: grep '\[customer01-20261223083234400\]' toàn log (request thứ nhất)
+2026-12-23T08:32:34.589Z INFO  [db9e4489-17bf-439e-8d27-0ae76c9c0cae] [customer01-20261223083234400] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=09b25187-4888-43e6-91c7-cf24b7e422
+2026-12-23T08:32:34.592Z INFO  [db9e4489-17bf-439e-8d27-0ae76c9c0cae] [customer01-20261223083234400] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 74 ms
+-- số dòng chứa [customer01-20261223083234401] trong cùng kết quả grep của customer01-20261223083234400: 0
+== request thứ hai [customer01-20261223083234401]
+2026-12-23T08:32:34.689Z INFO  [14bd235c-83e8-45c4-bba3-72c3669f160a] [customer01-20261223083234401] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=c2b21fc6-d07a-47ee-8d10-420ca183d4
+2026-12-23T08:32:34.690Z INFO  [14bd235c-83e8-45c4-bba3-72c3669f160a] [customer01-20261223083234401] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 70 ms
+== TC-35: cùng mã retry01-20261223083234402 gọi hai lần
+2026-12-23T08:32:34.787Z INFO  [e8ecb6d2-9bac-40d2-9dd2-e65ab14ab4b4] [retry01-20261223083234402] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=803451c6-9372-4b2e-811a-0716771e5972
+2026-12-23T08:32:34.787Z INFO  [e8ecb6d2-9bac-40d2-9dd2-e65ab14ab4b4] [retry01-20261223083234402] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 70 ms
+2026-12-23T08:32:34.817Z WARN  [702cdd23-f774-4110-a227-c6ddf82c58e3] [retry01-20261223083234402] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: USERNAME_ALREADY_EXISTS (HTTP 409)
+2026-12-23T08:32:34.818Z INFO  [702cdd23-f774-4110-a227-c6ddf82c58e3] [retry01-20261223083234402] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 409 in 2 ms
+-- số requestId khác nhau: 2

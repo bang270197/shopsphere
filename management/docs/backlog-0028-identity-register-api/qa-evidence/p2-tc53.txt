@@ -1,0 +1,15 @@
+=== TC-53 control chars in fullName
+[fn="A\u0000B"] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển (xuống dòng, tab...)"}},"timestamp":"2026-12-23T06:35:52.784Z"}
+[fn="A\nB"] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển (xuống dòng, tab...)"}},"timestamp":"2026-12-23T06:35:52.802Z"}
+[fn="A\tB"] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển (xuống dòng, tab...)"}},"timestamp":"2026-12-23T06:35:52.811Z"}
+[fn="A\u007fB"] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển (xuống dòng, tab...)"}},"timestamp":"2026-12-23T06:35:52.820Z"}
+[fn="A\u0085B"] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển (xuống dòng, tab...)"}},"timestamp":"2026-12-23T06:35:52.828Z"}
+[fn="A\u009fB"] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển (xuống dòng, tab...)"}},"timestamp":"2026-12-23T06:35:52.837Z"}
+[fn="A\rB"] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển (xuống dòng, tab...)"}},"timestamp":"2026-12-23T06:35:52.845Z"}
+[fn="A\u001bB"] HTTP 400 {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"fullName":"Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển (xuống dòng, tab...)"}},"timestamp":"2026-12-23T06:35:52.854Z"}
+users after:
+ERROR:  relation "users" does not exist
+LINE 1: select count(*) from users
+                             ^
+app log exceptions:
+0

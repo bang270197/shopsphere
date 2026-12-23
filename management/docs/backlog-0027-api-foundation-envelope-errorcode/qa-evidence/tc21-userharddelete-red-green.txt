@@ -1,0 +1,30 @@
+##### TC-21 RED variant T1: users.deleteById(id);
+[ERROR]   UserHardDeleteRuleTest.productionCodeNeverHardDeletesUsers:48 Architecture Violation [Priority: MEDIUM] - Rule 'no classes should call method where target owner assignable to com.shopsphere.identity.repository.UserRepository, because User chỉ được xó
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+##### TC-21 RED variant T2: users.delete(u);
+[ERROR]   UserHardDeleteRuleTest.productionCodeNeverHardDeletesUsers:48 Architecture Violation [Priority: MEDIUM] - Rule 'no classes should call method where target owner assignable to com.shopsphere.identity.repository.UserRepository, because User chỉ được xó
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+##### TC-21 RED variant T3: users.deleteAll();
+[ERROR]   UserHardDeleteRuleTest.productionCodeNeverHardDeletesUsers:48 Architecture Violation [Priority: MEDIUM] - Rule 'no classes should call method where target owner assignable to com.shopsphere.identity.repository.UserRepository, because User chỉ được xó
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+##### TC-21 RED variant T4: users.deleteAllById(ids);
+[ERROR]   UserHardDeleteRuleTest.productionCodeNeverHardDeletesUsers:48 Architecture Violation [Priority: MEDIUM] - Rule 'no classes should call method where target owner assignable to com.shopsphere.identity.repository.UserRepository, because User chỉ được xó
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+##### TC-21 RED variant T5: users.deleteAllInBatch();
+[ERROR]   UserHardDeleteRuleTest.productionCodeNeverHardDeletesUsers:48 Architecture Violation [Priority: MEDIUM] - Rule 'no classes should call method where target owner assignable to com.shopsphere.identity.repository.UserRepository, because User chỉ được xó
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+##### TC-21 RED variant T6: org.springframework.data.jpa.repository.JpaRepository<User,UUID> r = users; r.deleteById(id);
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+##### TC-21 RED variant T7: org.springframework.data.repository.CrudRepository<User,UUID> r = users; r.delete(u);
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+##### TC-21 GREEN: all temp classes removed
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.800 s -- in com.shopsphere.architecture.UserHardDeleteRuleTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

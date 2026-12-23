@@ -1,0 +1,50 @@
+# TC-25 grep '/api' không kèm v1 trong backend (README, documents, src, pom, yml; trừ target)
+--- README.md: mọi '/api'
+30:- Controllers declare paths **without** a prefix; every `@RestController` is served under `/api/v1` automatically (`A
+31:- Every response under `/api/v1` is wrapped in `ApiResponse`: success `{ "success": true, "data": ..., "timestamp": .
+--- mọi '/api' KHÔNG theo sau bởi /v1 (README, documents, src, resources, pom)
+documents/architecture/01-overview.md:14:- **API surface:** JSON over REST under the **`/api/v1`** prefix (ADR 0015). Controllers declare paths **without** the prefix; `ApiPrefixConfig` (`API_PREFIX = "/api/v1"`) adds it
+documents/architecture/01-overview.md:16:- **Errors:** error codes are the `ErrorCode` enum (`common/error`: string code, HTTP status, Vietnamese message; minimum set `VALIDATION_ERROR`, `PASSWORD_MISMATCH`, `USERNAME_AL
+documents/coding-conventions.md:8:- Luồng một request: `Controller → Service → Repository / Mapper → Response DTO`. Mọi response (thành công lẫn lỗi) bao trong `ApiResponse` của `common/api` (ADR 0015): thành công `{ "su
+src/test/java/com/shopsphere/common/api/ApiEnvelopeTest.java:46: * trong test. Mở {@code /api/**} bằng một filter chain chỉ có trong test để request tới được MVC; việc chặn 401/403
+src/test/java/com/shopsphere/common/api/ApiEnvelopeTest.java:60:    /** Nối dây chỉ cho test: đồng hồ cố định và chain mở {@code /api/**}. */
+src/test/java/com/shopsphere/common/api/ApiEnvelopeTest.java:71:        /** Chain ưu tiên cao: cho mọi request {@code /api/**} đi qua để chạm MVC. */
+src/test/java/com/shopsphere/common/api/ApiEnvelopeTest.java:75:            http.securityMatcher("/api/**")
+src/test/java/com/shopsphere/common/api/ApiEnvelopeTest.java:234:    /** TC-14: tiền tố là /api/v1; đường dẫn cũ /api/... không còn endpoint. */
+src/test/java/com/shopsphere/common/api/ApiEnvelopeTest.java:238:        JsonNode body = call(get("/api/_test/ok"), 404);
+src/main/java/com/shopsphere/common/security/SecurityConfig.java:44:    /** CORS cho {@code /api/**} theo danh sách origin cấu hình. */
+src/main/java/com/shopsphere/common/security/SecurityConfig.java:52:        source.registerCorsConfiguration("/api/**", config);
+--- '/api/' còn trong management/docs (ngoại lệ ghi nhận)
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/test-cases.md:4:**Căn cứ:** [ADR 0015](../../decisions/0015-register-api-contract-and-api-
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/test-cases.md:26:| TC-14 | P0 | UC-5 Prefix | — | Gọi `/api/v1/<test>` và `/api/<test>` | 
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/test-cases.md:37:| TC-25 | P1 | UC-12 | — | Đọc `backend/README.md` và tài liệu hướng dẫn 
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:4:**Compatibility:** **BREAKING so với skeleton** (đã được ADR 0015
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:15:| Mọi đường dẫn khác (kể cả `/api/v1/...` và `/api/...`) | Chưa 
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:21:- **Thời gian:** mọi `Instant` (trong `data` lẫn `timestamp`) do
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:134:| TC-06, TC-15 / UC-3, UC-6 | Bao thành công, ISO UTC `Z` | `co
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:135:| TC-07 / UC-3 | `ApiException` thành bao lỗi, `details` | `com
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:136:| TC-08 / UC-3 | Validation 400, không phản chiếu giá trị | `co
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:137:| TC-09 / UC-3 | JSON sai; trường lạ bị từ chối | `common/api/A
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:138:| TC-10 / UC-3 | 405, 415, 404 | `common/api/ApiEnvelopeTest.ja
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:139:| TC-11 / UC-3 | 500 không lộ nội bộ, log error | `common/api/A
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:141:| TC-13 / UC-4 | 403 dạng bao | `common/security/SecurityEnvelo
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:142:| TC-14 / UC-5 | `/api/v1` có endpoint, `/api/...` 404; health 
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:145:| TC-23 / UC-12 | Mọi `Accept` x 200/400/401/403/404/405/409/41
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/api-design-java-api.md:146:| TC-24 / UC-12 | `Instant` nano giây cắt về mili giây ở `data`
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/qa-report.md:32:| TC-14 | PASS | `tc12-tc14-curl.txt`, `ApiEnvelopeTest.onlyVersionedPrefi
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/qa-report.md:40:| TC-22 | PASS | `tc22-clean-verify-summary.txt`, `tc22-javadoc-check.txt`
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/qa-report.md:66:| M02 | `API_PREFIX` `/api/v1` -> `/api` | ĐỎ 13/14 test `ApiEnvelopeTest`
+<repo>/management/docs/backlog-0027-api-foundation-envelope-errorcode/qa-report.md:106:- **F3 (thấp) — `backend/README.md:30` còn cũ:** "every `@RestController`
+--- chữ 'api' lẻ trong README (có 'api' package?)
+30:- Controllers declare paths **without** a prefix; every `@RestController` is served under `/api/v1` automatically (`ApiPrefixConfig`, ADR
+31:- Every response under `/api/v1` is wrapped in `ApiResponse`: success `{ "success": true, "data": ..., "timestamp": ... }`. The API only 
+34:- Cross-module use goes only through a module's `api` package (enforced by `ModuleBoundaryTest`).
+
+--- khớp chính xác (-o, ngữ cảnh 25 ký tự) của /api không kèm v1, trong documents/ README.md
+
+--- python: mọi '/api' KHÔNG theo sau bởi '/v1' trong README.md + documents/**/*.md
+documents/coding-conventions.md:8: ...rong `ApiResponse` của `common/api` (ADR 0015): thành...
+documents/architecture/01-overview.md:14: ...ed in `ApiResponse`** (`common/api`): success `{ "succ...
+documents/architecture/01-overview.md:14: ...description lives in `../docs/api/`....
+documents/architecture/01-overview.md:16: ...-foundation-envelope-errorcode/api-design-java-api.md`...
+tổng: 4

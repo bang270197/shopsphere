@@ -1,0 +1,15 @@
+=== TC-59 events for q59* users (ip_address must be getRemoteAddr, never forwarded values)
+q5923290|0:0:0:0:0:0:0:1|USER_REGISTERED|SUCCESS|{"role": "CUSTOMER"}
+q59all|0:0:0:0:0:0:0:1|USER_REGISTERED|SUCCESS|{"role": "CUSTOMER"}
+q59base|0:0:0:0:0:0:0:1|USER_REGISTERED|SUCCESS|{"role": "CUSTOMER"}
+q59fwd|0:0:0:0:0:0:0:1|USER_REGISTERED|SUCCESS|{"role": "CUSTOMER"}
+q59real|0:0:0:0:0:0:0:1|USER_REGISTERED|SUCCESS|{"role": "CUSTOMER"}
+q59xff|0:0:0:0:0:0:0:1|USER_REGISTERED|SUCCESS|{"role": "CUSTOMER"}
+--- distinct ip over all events:
+0:0:0:0:0:0:0:1|27
+--- any forwarded value anywhere:
+0
+--- orphans check (users without role / without event):
+0
+--- bcrypt check lone-surrogate/c1 hashes verify via pgcrypto?
+q58user7|t

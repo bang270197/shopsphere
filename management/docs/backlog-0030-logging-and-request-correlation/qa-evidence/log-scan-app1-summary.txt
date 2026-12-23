@@ -1,0 +1,23 @@
+timestamped records: 743
+stray (non-formatted) lines after start: 7
+  STRAY:   .   ____          _            __ _ _
+  STRAY:  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+  STRAY: ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+  STRAY:  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  STRAY:   '  |____| .__|_| |_|_| |_\__, | / / / /
+records with EMPTY rid or mid: 0
+rid '-' but mid != system: 0
+requestIds: 500 | rids with >1 distinct clientMessageId: 0
+mids shared by several rids: {'retry01-20261223083234402': 2} | system shared by 122
+rids WITHOUT access line: 0
+rids with >1 access line: 0
+rids on /api* whose mid is only system: 3
+    ('ea759b97-14be-4c67-aa93-5bb8c834cc9f', 'OPTIONS /api/v1/auth/register -> 200 in 3 ms')
+    ('8012c743-4fb5-4449-a7ce-7b86a0b84909', 'OPTIONS /api/v1/auth/register -> 403 in 0 ms')
+    ('51e6b9a2-0a3b-4589-9619-e0a129856e66', 'OPTIONS /api/v1/auth/register -> 200 in 0 ms')
+invalid-* not equal invalid-<rid>: 1
+invalid requests: 170 | not exactly (1 WARN + 1 access): 1
+loggers seen inside requests: {'com.shopsphere.common.logging.CorrelationFilter': 669, 'com.shopsphere.identity.service.AuthRegistrationService': 19, 'com.shopsphere.common.error.GlobalExceptionHandler': 40, 'com.zaxxer.hikari.pool.PoolBase': 10}
+levels: {'INFO': 404, 'DEBUG': 118, 'WARN': 218, 'ERROR': 3}
+access status counts: {'200': 117, '400': 189, '201': 17, '401': 148, '403': 2, '404': 1, '415': 1, '409': 22, '500': 3}
+system-only (rid -) loggers: {'com.shopsphere.ShopSphereApplication': 4, 'com.shopsphere.common.logging.CorrelationFilter': 1}

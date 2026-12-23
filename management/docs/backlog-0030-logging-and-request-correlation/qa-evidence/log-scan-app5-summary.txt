@@ -1,0 +1,20 @@
+timestamped records: 47
+stray (non-formatted) lines after start: 7
+  STRAY:   .   ____          _            __ _ _
+  STRAY:  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+  STRAY: ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+  STRAY:  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  STRAY:   '  |____| .__|_| |_|_| |_\__, | / / / /
+records with EMPTY rid or mid: 0
+rid '-' but mid != system: 0
+requestIds: 29 | rids with >1 distinct clientMessageId: 0
+mids shared by several rids: {'meth-20261223091955401': 4, 'cors-20261223091955402': 4} | system shared by 2
+rids WITHOUT access line: 0
+rids with >1 access line: 0
+rids on /api* whose mid is only system: 0
+invalid-* not equal invalid-<rid>: 0
+invalid requests: 12 | not exactly (1 WARN + 1 access): 0
+loggers seen inside requests: {'com.shopsphere.common.logging.CorrelationFilter': 41, 'com.shopsphere.identity.service.AuthRegistrationService': 1}
+levels: {'INFO': 31, 'DEBUG': 4, 'WARN': 12}
+access status counts: {'200': 2, '401': 12, '400': 13, '403': 1, '201': 1}
+system-only (rid -) loggers: {'com.shopsphere.ShopSphereApplication': 4, 'com.shopsphere.common.logging.CorrelationFilter': 1}

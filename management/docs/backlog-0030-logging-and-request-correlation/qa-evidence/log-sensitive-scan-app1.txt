@@ -1,0 +1,61 @@
+== quét app1.log (dev, DEBUG) sau chuỗi request đa dạng + DB down
+pattern 'qapass': 0
+pattern 'Password1': 0
+pattern 'Password2': 0
+pattern 'CHANGE_ME_LOCAL_ONLY': 0
+pattern '\$2[aby]\$': 0
+pattern '@example\.com': 0
+pattern 'example\.com': 0
+pattern '0912345678': 0
+pattern 'Nguyen Van': 0
+pattern 'SUPERSECRET': 0
+pattern 'Detail: Key': 0
+pattern 'generated security password': 0
+pattern 'tc04user': 0
+pattern 'tc13user': 0
+pattern 'racer01': 0
+pattern 'dbdownuser': 0
+pattern 'dbdown@': 0
+pattern 'secret': 0
+pattern 'JWT_SECRET': 0
+pattern 'jdbc:postgresql': 0
+pattern 'passw': 15
+-- lines matching 'jdbc:postgresql' or 'passw' (case-insens)
+2026-12-23T08:31:12.449Z WARN  [cb21f6ae-7b7a-4eb5-be04-2b4410d6ac9c] [anonymous-20261223083109034] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi validation ở các trường: [email, confirmPassword, fullName, phone, password, username]
+2026-12-23T08:31:12.523Z WARN  [859584d3-cbf3-4ab6-8b68-a3a8cb97bada] [anonymous-20261223083109035] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi validation ở các trường: [phone, username, confirmPassword, email, fullName, password]
+2026-12-23T08:31:12.600Z WARN  [422f9d1e-87fc-41a0-928a-719fa8c53453] [anonymous-20261223083109037] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi validation ở các trường: [confirmPassword, email, username, phone, fullName, password]
+2026-12-23T08:32:34.447Z WARN  [a7a3eb07-8419-435f-a238-4261d5e85217] [customer01-20261223083234303] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi validation ở các trường: [password]
+2026-12-23T08:32:34.476Z WARN  [7bf3fd63-9716-42d3-9e1d-71b138ff5e03] [customer01-20261223083234304] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: PASSWORD_MISMATCH (HTTP 400)
+2026-12-23T08:32:35.422Z WARN  [f23fe8fc-b10f-4a2c-a7e6-97d7e35eb09b] [par03-20261223083234703] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi validation ở các trường: [fullName, email, password, username, confirmPassword, phone]
+2026-12-23T08:32:35.428Z WARN  [19cd9392-eae3-42a2-8252-d1b9922f108c] [par02-20261223083234709] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi validation ở các trường: [fullName, password, username, confirmPassword, email, phone]
+2026-12-23T08:32:35.445Z WARN  [97c4e07e-e4cf-49e5-bcd6-9f65364a3256] [par01-20261223083234715] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi validation ở các trường: [phone, username, confirmPassword, fullName, password, email]
+2026-12-23T08:32:35.453Z WARN  [9b0f0405-0d6b-4b04-a1f7-283edf7c90b8] [par00-20261223083234721] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi validation ở các trường: [password, fullName, email, username, confirmPassword, phone]
+2026-12-23T08:32:35.474Z WARN  [e48d37c9-e9e9-4897-9d0c-e54d93c4d55e] [par06-20261223083234727] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi validation ở các trường: [email, confirmPassword, username, fullName, phone, password]
+-- lines mentioning racer or Key (
+2026-12-23T08:32:34.941Z INFO  [7a15c8e2-14a6-4406-b2cd-0af30a84d94f] [racer-20261223083234502] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=427a4531-
+2026-12-23T08:32:34.941Z INFO  [7a15c8e2-14a6-4406-b2cd-0af30a84d94f] [racer-20261223083234502] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 86 ms
+2026-12-23T08:32:34.948Z WARN  [a83243ad-3010-4b17-8e6e-bbb285eaee5d] [racer-20261223083234505] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: USERNAME_ALREADY_EXISTS (HTTP 409)
+2026-12-23T08:32:34.948Z WARN  [9cfba98f-1972-42ed-ac0f-39e37de87a4e] [racer-20261223083234507] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: USERNAME_ALREADY_EXISTS (HTTP 409)
+2026-12-23T08:32:34.948Z WARN  [13b73c34-9c0b-49fd-83df-65d85d216e6e] [racer-20261223083234503] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: USERNAME_ALREADY_EXISTS (HTTP 409)
+2026-12-23T08:32:34.948Z WARN  [4844485a-8f87-4c89-8121-911a47988227] [racer-20261223083234510] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: USERNAME_ALREADY_EXISTS (HTTP 409)
+2026-12-23T08:32:34.948Z WARN  [74d41190-f227-4f0b-953c-fb3a354e670a] [racer-20261223083234501] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: USERNAME_ALREADY_EXISTS (HTTP 409)
+2026-12-23T08:32:34.948Z WARN  [c437dab7-f6f7-478e-8013-a6ef433e10de] [racer-20261223083234509] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: USERNAME_ALREADY_EXISTS (HTTP 409)
+2026-12-23T08:32:34.948Z WARN  [7c12c37e-0c4d-4e88-a380-0020f7182948] [racer-20261223083234504] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: USERNAME_ALREADY_EXISTS (HTTP 409)
+2026-12-23T08:32:34.950Z INFO  [4844485a-8f87-4c89-8121-911a47988227] [racer-20261223083234510] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 409 in 92 ms
+-- stack trace of ERROR dbdown: first 6 + any 'Caused by'
+2026-12-23T08:33:53.045Z ERROR [4ee148da-cc1d-44d7-8070-96fec0761f4b] [dbdown-20261223083322900] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+org.springframework.dao.DataAccessResourceFailureException: Unable to acquire JDBC Connection [HikariPool-1 - Connection is not available, request timed out after 30003ms (total=0, active=0, idle=0, w
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.convertHibernateAccessException(HibernateJpaDialect.java:278) ~[spring-orm-6.2.19.jar:6.2.19]
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.convertHibernateAccessException(HibernateJpaDialect.java:256) ~[spring-orm-6.2.19.jar:6.2.19]
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:241) ~[spring-orm-6.2.19.jar:6.2.19]
+	at org.springframework.orm.jpa.AbstractEntityManagerFactoryBean.translateExceptionIfPossible(AbstractEntityManagerFactoryBean.java:560) ~[spring-orm-6.2.19.jar:6.2.19]
+	at org.springframework.dao.support.ChainedPersistenceExceptionTranslator.translateExceptionIfPossible(ChainedPersistenceExceptionTranslator.java:61) ~[spring-tx-6.2.19.jar:6.2.19]
+	at org.springframework.dao.support.DataAccessUtils.translateIfNecessary(DataAccessUtils.java:343) ~[spring-tx-6.2.19.jar:6.2.19]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:160) ~[spring-tx-6.2.19.jar:6.2.19]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.19.jar:6.2.19]
+	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:136) ~[spring-data-jpa-3.5
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.19.jar:6.2.19]
+154:Caused by: org.hibernate.exception.JDBCConnectionException: Unable to acquire JDBC Connection [HikariPool-1 - Connection is not available, request timed out after 30003ms (total=0, active=0, idle=0, waiting=0)] [n/a]
+202:Caused by: java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30003ms (total=0, active=0, idle=0, waiting=0)
+252:Caused by: org.postgresql.util.PSQLException: Connection to 127.0.0.1:55441 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+268:Caused by: java.net.ConnectException: Connection refused (connect failed)

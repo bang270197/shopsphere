@@ -1,0 +1,33 @@
+=== QA-NN: request bị StrictHttpFirewall từ chối (path có ; hoặc %0d%0a): status trong log truy cập so với status client nhận
+--- GET /api/v1;x=1/zzz  id=fw-20261223083805202
+HTTP/1.1 401 
+X-Request-Id: 96bf864a-3f03-4a9f-b9b6-14da0c33a37b
+X-Client-Message-Id: fw-20261223083805202
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:38:05.423Z"}2026-12-23T08:38:05.420Z INFO  [96bf864a-3f03-4a9f-b9b6-14da0c33a37b] [fw-20261223083805202] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1;x=1/zzz -> 400 in 1 ms
+--- GET /api/v1/zzz%0d%0aX  id=fw-20261223083805202
+HTTP/1.1 401 
+X-Request-Id: 5f23d40a-168d-4ba7-82ca-4a49ea056e45
+X-Client-Message-Id: fw-20261223083805202
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:38:05.446Z"}2026-12-23T08:38:05.420Z INFO  [96bf864a-3f03-4a9f-b9b6-14da0c33a37b] [fw-20261223083805202] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1;x=1/zzz -> 400 in 1 ms
+2026-12-23T08:38:05.446Z INFO  [5f23d40a-168d-4ba7-82ca-4a49ea056e45] [fw-20261223083805202] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/zzz%0d%0aX -> 400 in 0 ms
+--- GET /api/v1/zzz%2f%2fx  id=fw-20261223083805202
+HTTP/1.1 400 
+Content-Type: text/html;charset=utf-8
+Content-Language: en
+<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;
+2026-12-23T08:38:05.420Z INFO  [96bf864a-3f03-4a9f-b9b6-14da0c33a37b] [fw-20261223083805202] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1;x=1/zzz -> 400 in 1 ms
+2026-12-23T08:38:05.446Z INFO  [5f23d40a-168d-4ba7-82ca-4a49ea056e45] [fw-20261223083805202] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/zzz%0d%0aX -> 400 in 0 ms
+--- GET /api/v1/zzz%5c  id=fw-20261223083805202
+HTTP/1.1 400 
+Content-Type: text/html;charset=utf-8
+Content-Language: en
+<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;
+2026-12-23T08:38:05.420Z INFO  [96bf864a-3f03-4a9f-b9b6-14da0c33a37b] [fw-20261223083805202] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1;x=1/zzz -> 400 in 1 ms
+2026-12-23T08:38:05.446Z INFO  [5f23d40a-168d-4ba7-82ca-4a49ea056e45] [fw-20261223083805202] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/zzz%0d%0aX -> 400 in 0 ms
+--- GET /api/v1/zzz%25  id=fw-20261223083805202
+HTTP/1.1 401 
+X-Request-Id: d929684a-92b0-4c5b-9c0a-d87123d04e06
+X-Client-Message-Id: fw-20261223083805202
+{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-23T08:38:05.499Z"}2026-12-23T08:38:05.420Z INFO  [96bf864a-3f03-4a9f-b9b6-14da0c33a37b] [fw-20261223083805202] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1;x=1/zzz -> 400 in 1 ms
+2026-12-23T08:38:05.446Z INFO  [5f23d40a-168d-4ba7-82ca-4a49ea056e45] [fw-20261223083805202] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/zzz%0d%0aX -> 400 in 0 ms
+2026-12-23T08:38:05.498Z INFO  [d929684a-92b0-4c5b-9c0a-d87123d04e06] [fw-20261223083805202] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/zzz%25 -> 400 in 0 ms

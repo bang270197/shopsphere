@@ -1,0 +1,37 @@
+PASS TC-10 customer07 (soft-deleted Customer07) -> 409 USERNAME_ALREADY_EXISTS details=
+PASS TC-10 Customer07 exact -> 409 USERNAME_ALREADY_EXISTS details=
+== TC-20 email soft-deleted: Customer@Example.com is soft-deleted
+PASS TC-20 A@X.com style: CUSTOMER@EXAMPLE.COM -> 409 EMAIL_ALREADY_EXISTS details=
+== TC-18/19
+PASS TC-18 same email other username -> 409 EMAIL_ALREADY_EXISTS details=
+(setup) User@example.com
+201
+PASS TC-19 user@example.com -> 409 EMAIL_ALREADY_EXISTS details=
+PASS TC-19 USER@EXAMPLE.COM -> 409 EMAIL_ALREADY_EXISTS details=
+== TC-21
+PASS TC-21 'user@' -> 400 VALIDATION_ERROR details=email
+PASS TC-21 'user@localhost' -> 400 VALIDATION_ERROR details=email
+PASS TC-21 'a b@x.com' -> 400 VALIDATION_ERROR details=email
+PASS TC-21 '@x.com' -> 400 VALIDATION_ERROR details=email
+PASS TC-21 'user@@x.com' -> 400 VALIDATION_ERROR details=email
+PASS TC-21 'user.x.com' -> 400 VALIDATION_ERROR details=email
+PASS TC-21 'a@b..com' -> 400 VALIDATION_ERROR details=email
+PASS TC-21 'a@-b.com' -> 400 VALIDATION_ERROR details=email
+PASS TC-21 '.a@x.com' -> 400 VALIDATION_ERROR details=email
+PASS TC-21 'a.@x.com' -> 400 VALIDATION_ERROR details=email
+PASS TC-21 'a..b@x.com' -> 400 VALIDATION_ERROR details=email
+PASS TC-21 'a@x.c om' -> 400 VALIDATION_ERROR details=email
+FAIL TC-21 'user@x.com\n' -> 201 data.username=em115
+PASS TC-21 'a@b,c.com' -> 400 VALIDATION_ERROR details=email
+== TC-22
+len 255 local len 59
+PASS TC-22 255 chars (local>64) -> 201 data.username=em255a
+PASS TC-22 256 chars -> 400 VALIDATION_ERROR details=email
+== TC-23
+PASS TC-23 missing -> 400 VALIDATION_ERROR details=email
+PASS TC-23 empty -> 400 VALIDATION_ERROR details=email
+PASS TC-23 blank -> 400 VALIDATION_ERROR details=email
+PASS TC-23 null -> 400 VALIDATION_ERROR details=email
+== TC-24
+PASS TC-24 User@example.com dup earlier -> use Other@Example.com -> 201 data.username=em24a
+PASS TC-24 user@gmail.com -> 201 data.username=em24b

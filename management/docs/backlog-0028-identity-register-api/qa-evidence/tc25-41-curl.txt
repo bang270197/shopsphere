@@ -1,0 +1,75 @@
+== TC-25/26
+PASS TC-25 7 chars -> 400 VALIDATION_ERROR details=password
+PASS TC-26 8 chars -> 201 data.username=pw202
+== TC-27 mismatch
+PASS TC-27 -> 400 PASSWORD_MISMATCH details=
+== TC-28 mismatch + bad username
+PASS TC-28 -> 400 VALIDATION_ERROR details=username
+== TC-29
+PASS TC-29 spaces same -> 201 data.username=pw204
+  user: pw204
+PASS TC-29 confirm differs only by spaces -> 400 PASSWORD_MISMATCH details=
+PASS TC-29 confirm differs trailing -> 400 PASSWORD_MISMATCH details=
+== TC-30
+PASS TC-30 72 bytes -> 201 data.username=pw207
+PASS TC-30 73 bytes -> 400 VALIDATION_ERROR details=password
+== TC-31
+PASS TC-31 30x3-byte (90 bytes) -> 400 VALIDATION_ERROR details=password
+PASS TC-31 20x3-byte (60B) -> 201 data.username=pw210
+  user: pw210
+PASS TC-31 24x3-byte (72B) -> 201 data.username=pw211
+PASS TC-31 25x3-byte (75B) -> 400 VALIDATION_ERROR details=password
+PASS TC-31 emoji 4B x18 (72B) -> 201 data.username=pw213
+PASS TC-31 emoji 4B x19 (76B) -> 400 VALIDATION_ERROR details=password
+PASS TC-31 7 emoji (<8 chars but 28B) -> 400 VALIDATION_ERROR details=password
+== TC-32
+PASS TC-32 no password -> 400 VALIDATION_ERROR details=password
+PASS TC-32 no confirm -> 400 VALIDATION_ERROR details=confirmPassword
+PASS TC-32 null both -> 400 VALIDATION_ERROR details=confirmPassword,password
+== TC-34 fullName
+PASS TC-34 empty -> 400 VALIDATION_ERROR details=fullName
+PASS TC-34 blank -> 400 VALIDATION_ERROR details=fullName
+PASS TC-34 missing -> 400 VALIDATION_ERROR details=fullName
+PASS TC-34 null -> 400 VALIDATION_ERROR details=fullName
+== TC-35
+PASS TC-35 150 -> 201 data.username=pw223
+PASS TC-35 151 -> 400 VALIDATION_ERROR details=fullName
+PASS TC-35 150 after trim (+spaces) -> 201 data.username=pw225
+== TC-36 phone
+PASS TC-36 9 digits -> 400 VALIDATION_ERROR details=phone
+PASS TC-36 11 digits -> 400 VALIDATION_ERROR details=phone
+PASS TC-36 starts 1 -> 400 VALIDATION_ERROR details=phone
+PASS TC-36 letter -> 400 VALIDATION_ERROR details=phone
+PASS TC-36 spaces -> 400 VALIDATION_ERROR details=phone
+PASS TC-36 empty -> 400 VALIDATION_ERROR details=phone
+PASS TC-36 missing -> 400 VALIDATION_ERROR details=phone
+PASS TC-36 +84 -> 400 VALIDATION_ERROR details=phone
+PASS TC-36 arabic digits -> 400 VALIDATION_ERROR details=phone
+PASS TC-36 fullwidth -> 400 VALIDATION_ERROR details=phone
+== TC-37 same phone twice
+PASS TC-37 a -> 201 data.username=pw236
+PASS TC-37 b -> 201 data.username=pw237
+== TC-38/39 unknown fields
+PASS TC-38/39 extra roles -> 400 VALIDATION_ERROR details=
+PASS TC-38/39 extra role -> 400 VALIDATION_ERROR details=
+PASS TC-38/39 extra status -> 400 VALIDATION_ERROR details=
+PASS TC-38/39 extra id -> 400 VALIDATION_ERROR details=
+PASS TC-38/39 extra deletedAt -> 400 VALIDATION_ERROR details=
+PASS TC-38/39 extra isAdmin -> 400 VALIDATION_ERROR details=
+PASS TC-38/39 extra passwordHash -> 400 VALIDATION_ERROR details=
+PASS TC-38/39 extra ROLES -> 400 VALIDATION_ERROR details=
+== TC-40 malformed
+PASS TC-40 bad json -> 400 VALIDATION_ERROR details=
+PASS TC-40 empty body -> 400 VALIDATION_ERROR details=
+PASS TC-40 no body -> 400 VALIDATION_ERROR details=
+PASS TC-40 array -> 400 VALIDATION_ERROR details=
+PASS TC-40 string -> 400 VALIDATION_ERROR details=
+PASS TC-40 {} -> 400 VALIDATION_ERROR details=password,username,email,confirmPassword,fullName,phone
+PASS TC-40 null -> 400 VALIDATION_ERROR details=
+== TC-41
+PASS TC-41 text/plain -> 415 UNSUPPORTED_MEDIA_TYPE details=
+PASS TC-41 no content-type -> 415 UNSUPPORTED_MEDIA_TYPE details=
+PASS TC-41 GET -> 401 UNAUTHORIZED details=
+PASS TC-41 PUT -> 401 UNAUTHORIZED details=
+PASS TC-41 DELETE -> 401 UNAUTHORIZED details=
+PASS TC-41 PATCH -> 401 UNAUTHORIZED details=

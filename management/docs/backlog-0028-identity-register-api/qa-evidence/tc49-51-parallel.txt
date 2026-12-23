@@ -1,0 +1,49 @@
+== TC-49 round 1: 10 parallel same username racer1, different emails
+   1 201
+   9 409
+   9 "code":"USERNAME_ALREADY_EXISTS"
+1|1|1
+== TC-49 round 2: 10 parallel same username racer2, different emails
+   1 201
+   9 409
+   9 "code":"USERNAME_ALREADY_EXISTS"
+1|1|1
+== TC-49 round 3: 10 parallel same username racer3, different emails
+   1 201
+   9 409
+   9 "code":"USERNAME_ALREADY_EXISTS"
+1|1|1
+== TC-50 round 1: 10 parallel same email different case, different usernames
+   1 201
+   9 409
+   9 "code":"EMAIL_ALREADY_EXISTS"
+1
+1
+1
+1
+== TC-50 round 2: 10 parallel same email different case, different usernames
+   1 201
+   9 409
+   9 "code":"EMAIL_ALREADY_EXISTS"
+1
+1
+1
+1
+== TC-50 round 3: 10 parallel same email different case, different usernames
+   1 201
+   9 409
+   9 "code":"EMAIL_ALREADY_EXISTS"
+1
+1
+1
+1
+== TC-51: 20 parallel distinct (xargs -P20)
+xargs: command line cannot be assembled, too long
+0|0|0
+0
+== TC-51: 20 parallel distinct (xargs -P20)
+  20 201
+20|20|20
+0
+deadlock mentions in app.log: 0
+unique-violation mentions in app.log (race path): 54
