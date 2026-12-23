@@ -1,7 +1,8 @@
 package com.shopsphere.identity.domain;
 
 /**
- * Loại sự kiện bảo mật (cột {@code user_security_events.event_type}), 11 giá trị: 10 giá trị của thiết kế v1.0 và {@code REGISTERED} (ADR 0011).
+ * Loại sự kiện bảo mật (cột {@code user_security_events.event_type}), 22 giá trị: 10 giá trị của thiết kế v1.0,
+ * {@code REGISTERED} (ADR 0011) và 11 giá trị bổ sung theo ADR 0013 (nguyên tắc 6: audit mọi thao tác bảo mật quan trọng).
  * DB không check cột này vì danh sách còn mở rộng; thêm giá trị mới ở đây khi có chức năng tương ứng.
  */
 public enum SecurityEventType {
@@ -26,5 +27,27 @@ public enum SecurityEventType {
     /** Thu hồi vai trò khỏi người dùng. */
     ROLE_REVOKED,
     /** Đăng ký tài khoản mới. */
-    REGISTERED
+    REGISTERED,
+    /** Tạo tài khoản ADMIN đầu tiên bằng cơ chế bootstrap (ADR 0012). */
+    ADMIN_BOOTSTRAPPED,
+    /** Kích hoạt (mở lại) tài khoản. */
+    ACCOUNT_ACTIVATED,
+    /** Xóa mềm tài khoản. */
+    ACCOUNT_DELETED,
+    /** Tạo vai trò mới. */
+    ROLE_CREATED,
+    /** Cập nhật thông tin vai trò. */
+    ROLE_UPDATED,
+    /** Xóa mềm vai trò. */
+    ROLE_DELETED,
+    /** Gán quyền cho vai trò. */
+    ROLE_PERMISSION_GRANTED,
+    /** Thu hồi quyền khỏi vai trò. */
+    ROLE_PERMISSION_REVOKED,
+    /** Truy cập bị từ chối do thiếu quyền (ghi bằng transaction độc lập). */
+    ACCESS_DENIED,
+    /** Làm mới access token bằng refresh token thành công. */
+    TOKEN_REFRESHED,
+    /** Phát hiện dùng lại refresh token đã bị thay thế (nghi bị đánh cắp), cả chuỗi bị thu hồi. */
+    TOKEN_REUSE_DETECTED
 }

@@ -3,6 +3,7 @@ package com.shopsphere.common.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.shopsphere.identity.domain.Permission;
+import com.shopsphere.identity.domain.RefreshToken;
 import com.shopsphere.identity.domain.Role;
 import com.shopsphere.identity.domain.RolePermission;
 import com.shopsphere.identity.domain.SecurityEvent;
@@ -141,7 +142,8 @@ class BaseEntityTest {
         users.saveAndFlush(saved);
         em.clear();
 
-        assertThat(users.findById(saved.getId()).orElseThrow().isDeleted()).isTrue();
+        // @SQLRestriction (ADR 0013) giấu bản ghi đã xóa khỏi findById, nên kiểm bằng truy vấn native có chủ đích.
+        assertThat(users.findById(saved.getId())).isEmpty();
         assertThat(jdbc.queryForObject("select deleted_at from identity.users where id = ?",
                 java.sql.Timestamp.class, saved.getId()).toInstant()).isEqualTo(when);
     }
@@ -171,6 +173,8 @@ class BaseEntityTest {
         assertThat(mappedColumns(UserRole.class)).isEqualTo(tableColumns("user_roles"));
         assertThat(mappedColumns(RolePermission.class)).isEqualTo(tableColumns("role_permissions"));
         assertThat(mappedColumns(SecurityEvent.class)).isEqualTo(tableColumns("user_security_events"));
+        assertThat(mappedColumns(RefreshToken.class)).isEqualTo(tableColumns("refresh_tokens"));
+        assertThat(SoftDeletableEntity.class.isAssignableFrom(RefreshToken.class)).isFalse();
     }
 
     /** Sự kiện được đặt createdAt khi lưu và Hibernate khởi động được với ddl-auto=validate. */

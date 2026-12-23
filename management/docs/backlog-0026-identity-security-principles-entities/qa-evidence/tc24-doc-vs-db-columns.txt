@@ -1,0 +1,35 @@
+permissions: db=9 doc=7 DIFF {'created_at', 'updated_at'}
+refresh_tokens: db=10 doc=10 SAME-SET
+role_permissions: db=5 doc=5 SAME-SET
+roles: db=9 doc=7 DIFF {'created_at', 'updated_at'}
+user_roles: db=6 doc=6 SAME-SET
+user_security_events: db=10 doc=10 SAME-SET
+users: db=16 doc=16 SAME-SET
+column mismatches: 4
+ix_refresh_tokens_family_id in doc: 1
+ix_refresh_tokens_user_id in doc: 1
+ix_role_permissions_permission_id in doc: 1
+ix_role_permissions_role_id in doc: 1
+ix_user_roles_role_id in doc: 1
+ix_user_roles_user_id in doc: 1
+ix_user_security_events_user_created in doc: 1
+ix_users_status in doc: 1
+ux_permissions_code in doc: 1
+ux_refresh_tokens_token_hash in doc: 1
+ux_role_permissions_active in doc: 1
+ux_roles_code in doc: 1
+ux_user_roles_active in doc: 1
+ux_users_email_lower in doc: 1
+ux_users_username_lower in doc: 1
+ck_permissions_code in doc: 1
+ck_refresh_tokens_expiry in doc: 1
+ck_user_security_events_result in doc: 2
+ck_users_failed_login_attempts in doc: 1
+ck_users_gender in doc: 2
+ck_users_phone in doc: 1
+ck_users_status in doc: 2
+refresh_tokens_user_id_fkey in doc: 1
+role_permissions_permission_id_fkey in doc: 0
+role_permissions_role_id_fkey in doc: 0
+user_roles_role_id_fkey in doc: 0
+user_roles_user_id_fkey in doc: 0

@@ -5,6 +5,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SQLRestriction;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.AccessLevel;
@@ -19,6 +20,7 @@ import lombok.NonNull;
  */
 @Entity
 @Table(schema = "identity", name = "user_roles")
+@SQLRestriction("deleted_at IS NULL")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class UserRole extends SoftDeletableEntity {

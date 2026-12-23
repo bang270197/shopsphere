@@ -17,6 +17,7 @@
 
 | ID | Title | Waiting on | Detail |
 |----|-------|-----------|--------|
+| [0026](0026-identity-security-principles-entities.md) | Identity — nguyên tắc bảo mật vào entity (`refresh_tokens` V3, `@SQLRestriction`, 22 sự kiện, quyền chỉ-ADMIN), ADR 0013 | Owner đọc code + `02-identity-data-model.md`, rồi commit | Built; clean verify 119 test xanh; qa PASS 24/0/0 (có thử phá bản sao); rulings và việc cho service trong ticket |
 | [0025](0025-identity-entity-finalization.md) | Identity — hoàn thiện entity (cột hồ sơ, hành vi nghiệp vụ), ADR 0011 | Owner đọc code + `02-identity-data-model.md`, rồi commit | Built; clean verify 94 test xanh; qa PASS 30/0/0; xem rulings và danh sách việc cho service trong ticket |
 
 ## Epics
@@ -61,13 +62,15 @@ Backend thật cho module `identity`, làm từng lát một (mục đích học
 |---|---|---|
 | 1 — [0024](0024-identity-rbac-foundation.md) | Nền RBAC: migration V2, entity, repository, tài liệu dữ liệu (Phase 4: theo Design v1.0) | Closed |
 | 1b — [0025](0025-identity-entity-finalization.md) | Hoàn thiện entity: hồ sơ khách, hành vi `User`/`Role`, `REGISTERED` | Awaiting Owner |
-| 2 | Đăng ký `POST /auth/register` | chưa mở |
-| 3 | Đăng nhập `POST /auth/login` (JWT, khóa tạm, sự kiện) | chưa mở |
+| 1c — [0026](0026-identity-security-principles-entities.md) | Nguyên tắc bảo mật vào entity (ADR 0013) | Awaiting Owner |
+| 2 | Đăng ký `POST /auth/register` (chỉ tạo CUSTOMER) | chưa mở |
+| 2b | Command bootstrap ADMIN đầu tiên (ADR 0012) | chưa mở |
+| 3 | Đăng nhập `POST /auth/login` (access JWT 15 phút + refresh token, khóa tạm 5 lần/15 phút, sự kiện) | chưa mở |
 | 4 | Xác thực mỗi request, `@PreAuthorize` theo quyền | chưa mở |
 | 5 | Hồ sơ của tôi `GET/PUT /me` | chưa mở |
-| 6 | Làm mới token và đăng xuất | chưa mở |
+| 6 | Làm mới token (xoay vòng, phát hiện dùng lại) và đăng xuất (kích hoạt lại theo ADR 0013) | chưa mở |
 | 7 | Đổi mật khẩu | chưa mở |
-| 8 | Quản trị người dùng (cần chốt cách tạo ADMIN đầu tiên) | chưa mở |
+| 8 | Quản trị người dùng (gán/thu hồi vai trò, bảo vệ ADMIN cuối cùng, khóa tuần tự dùng chung với lát 2b) | chưa mở |
 | 9 | Quản trị vai trò và quyền | chưa mở |
 | 10 | Xem nhật ký bảo mật | chưa mở |
 

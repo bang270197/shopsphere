@@ -29,8 +29,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers
 class IdentitySchemaTest {
 
-    private static final List<String> SIX_TABLES = List.of(
-            "users", "roles", "user_roles", "permissions", "role_permissions", "user_security_events");
+    private static final List<String> SEVEN_TABLES = List.of(
+            "users", "roles", "user_roles", "permissions", "role_permissions", "user_security_events",
+            "refresh_tokens");
 
     @Container
     @ServiceConnection
@@ -48,6 +49,7 @@ class IdentitySchemaTest {
      */
     @AfterEach
     void cleanUp() {
+        jdbc.update("delete from identity.refresh_tokens");
         jdbc.update("delete from identity.user_security_events");
         jdbc.update("delete from identity.user_roles");
         jdbc.update("delete from identity.users");
@@ -95,25 +97,28 @@ class IdentitySchemaTest {
                 String.class, roleCode);
     }
 
-    /** TC-01: đúng 6 bảng, không còn refresh_tokens. */
+    /** TC-01 (0026): đúng 7 bảng (6 bảng cũ và refresh_tokens); Flyway đã áp V1, V2, V3 thành công. */
     @Test
-    void createsExactlySixTablesAndNoRefreshTokens() {
+    void createsExactlySevenTablesAndFlywayAppliedV1ToV3() {
         List<String> tables = jdbc.queryForList(
                 "select table_name from information_schema.tables "
                         + "where table_schema = 'identity' and table_type = 'BASE TABLE' "
                         + "and table_name <> 'flyway_schema_history'",
                 String.class);
-        assertThat(tables).containsExactlyInAnyOrderElementsOf(SIX_TABLES).doesNotContain("refresh_tokens");
+        assertThat(tables).containsExactlyInAnyOrderElementsOf(SEVEN_TABLES);
+        List<String> versions = jdbc.queryForList(
+                "select version from flyway_schema_history where success order by installed_rank", String.class);
+        assertThat(versions).containsExactly("1", "2", "3");
     }
 
-    /** TC-02: cột id của cả 6 bảng đều là uuid. */
+    /** TC-02: cột id của cả 7 bảng đều là uuid. */
     @Test
     void everyTableHasUuidPrimaryKey() {
         List<String> uuidIdTables = jdbc.queryForList(
                 "select table_name from information_schema.columns "
                         + "where table_schema = 'identity' and column_name = 'id' and data_type = 'uuid'",
                 String.class);
-        assertThat(uuidIdTables).containsExactlyInAnyOrderElementsOf(SIX_TABLES);
+        assertThat(uuidIdTables).containsExactlyInAnyOrderElementsOf(SEVEN_TABLES);
     }
 
     /** TC-01 (0025): users có đúng 16 cột; full_name, phone NOT NULL; gender, birth_date cho phép null. */
@@ -340,10 +345,10 @@ class IdentitySchemaTest {
 
     /**
      * TC-16: assigned_by, actor_user_id và user_id của sự kiện là tham chiếu logic, không có FK;
-     * toàn schema chỉ có đúng 4 FK nội bộ.
+     * toàn schema chỉ có đúng 5 FK nội bộ (4 cũ và refresh_tokens.user_id; TC-04 của 0026).
      */
     @Test
-    void logicalReferencesHaveNoForeignKeyAndOnlyFourForeignKeysExist() {
+    void logicalReferencesHaveNoForeignKeyAndOnlyFiveForeignKeysExist() {
         UUID user = insertUser("alice", "a@x.com");
         jdbc.update("insert into identity.user_roles (user_id, role_id, assigned_by) values (?, ?, ?)",
                 user, roleId("STAFF"), UUID.randomUUID());
@@ -357,7 +362,8 @@ class IdentitySchemaTest {
                 String.class);
         assertThat(foreignKeys).containsExactlyInAnyOrder(
                 "identity.user_roles.user_id", "identity.user_roles.role_id",
-                "identity.role_permissions.role_id", "identity.role_permissions.permission_id");
+                "identity.role_permissions.role_id", "identity.role_permissions.permission_id",
+                "identity.refresh_tokens.user_id");
     }
 
     /** TC-17: xóa cứng user không ảnh hưởng nhật ký sự kiện (không FK, user_id giữ nguyên). */
@@ -393,5 +399,92 @@ class IdentitySchemaTest {
                         + "and data_type <> 'timestamp with time zone'",
                 String.class);
         assertThat(nonTimestamptz).isEmpty();
+    }
+
+    /** Chèn một refresh token hợp lệ (hết hạn sau 1 ngày) với hash cho trước, trả về id. */
+    private UUID insertToken(UUID userId, String hash) {
+        return jdbc.queryForObject(
+                "insert into identity.refresh_tokens (user_id, family_id, token_hash, expires_at) "
+                        + "values (?, gen_random_uuid(), ?, now() + interval '1 day') returning id",
+                UUID.class, userId, hash);
+    }
+
+    /** Chuỗi hex giả dài đúng n ký tự dùng làm token_hash. */
+    private static String hash(int length) {
+        return "a".repeat(length);
+    }
+
+    /** TC-02 (0026): refresh_tokens có đúng 10 cột với kiểu, độ dài và NOT NULL đúng đặc tả ADR 0013. */
+    @Test
+    void refreshTokensHasExactlyTheSpecifiedColumns() {
+        List<java.util.Map<String, Object>> rows = jdbc.queryForList(
+                "select column_name, data_type, character_maximum_length as len, is_nullable, column_default "
+                        + "from information_schema.columns where table_schema = 'identity' "
+                        + "and table_name = 'refresh_tokens'");
+        java.util.Map<String, java.util.Map<String, Object>> byName = new java.util.HashMap<>();
+        rows.forEach(r -> byName.put((String) r.get("column_name"), r));
+
+        assertThat(byName.keySet()).containsExactlyInAnyOrder("id", "user_id", "family_id", "token_hash", "expires_at",
+                "revoked_at", "replaced_by", "ip_address", "user_agent", "created_at");
+        assertThat(byName.get("id")).containsEntry("data_type", "uuid");
+        assertThat(byName.get("user_id")).containsEntry("data_type", "uuid").containsEntry("is_nullable", "NO");
+        assertThat(byName.get("family_id")).containsEntry("data_type", "uuid").containsEntry("is_nullable", "NO");
+        assertThat(byName.get("token_hash")).containsEntry("len", 64).containsEntry("is_nullable", "NO");
+        assertThat(byName.get("expires_at")).containsEntry("data_type", "timestamp with time zone")
+                .containsEntry("is_nullable", "NO");
+        assertThat(byName.get("revoked_at")).containsEntry("data_type", "timestamp with time zone")
+                .containsEntry("is_nullable", "YES");
+        assertThat(byName.get("replaced_by")).containsEntry("data_type", "uuid").containsEntry("is_nullable", "YES");
+        assertThat(byName.get("ip_address")).containsEntry("len", 45).containsEntry("is_nullable", "YES");
+        assertThat(byName.get("user_agent")).containsEntry("len", 500).containsEntry("is_nullable", "YES");
+        assertThat(byName.get("created_at")).containsEntry("is_nullable", "NO");
+        assertThat((String) byName.get("created_at").get("column_default")).contains("now()");
+    }
+
+    /** TC-03 (0026): token_hash trùng bị ux_refresh_tokens_token_hash từ chối; 65 ký tự vượt varchar(64). */
+    @Test
+    void rejectsDuplicateTokenHashAndOverlongHash() {
+        UUID user = insertUser("alice", "a@x.com");
+        insertToken(user, hash(64));
+
+        assertThatThrownBy(() -> insertToken(user, hash(64)))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ux_refresh_tokens_token_hash");
+        assertThatThrownBy(() -> insertToken(user, hash(65))).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    /** TC-04 (0026): user_id không tồn tại bị FK từ chối; replaced_by là tham chiếu logic (giá trị bất kỳ vẫn ghi được). */
+    @Test
+    void rejectsUnknownUserAndLeavesReplacedByUnconstrained() {
+        assertThatThrownBy(() -> insertToken(UUID.randomUUID(), hash(60)))
+                .isInstanceOf(DataIntegrityViolationException.class);
+
+        UUID user = insertUser("alice", "a@x.com");
+        jdbc.update("insert into identity.refresh_tokens (user_id, family_id, token_hash, expires_at, replaced_by) "
+                + "values (?, gen_random_uuid(), ?, now() + interval '1 day', gen_random_uuid())", user, hash(61));
+        assertThat(jdbc.queryForObject("select count(*) from identity.refresh_tokens", Integer.class)).isEqualTo(1);
+    }
+
+    /** TC-05 (0026): expires_at <= created_at bị ck_refresh_tokens_expiry từ chối. */
+    @Test
+    void rejectsExpiryNotAfterCreation() {
+        UUID user = insertUser("alice", "a@x.com");
+        String insert = "insert into identity.refresh_tokens (user_id, family_id, token_hash, expires_at, created_at) "
+                + "values (?, gen_random_uuid(), ?, ?::timestamptz, '2026-12-22T10:00:00Z')";
+
+        assertThatThrownBy(() -> jdbc.update(insert, user, hash(50), "2026-12-22T10:00:00Z"))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_refresh_tokens_expiry");
+        assertThatThrownBy(() -> jdbc.update(insert, user, hash(51), "2026-12-22T09:59:59Z"))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_refresh_tokens_expiry");
+        jdbc.update(insert, user, hash(52), "2026-12-22T10:00:01Z");
+    }
+
+    /** TC-06 (0026): có hai chỉ mục tra cứu theo user_id và family_id. */
+    @Test
+    void refreshTokensHasLookupIndexes() {
+        List<String> indexes = jdbc.queryForList(
+                "select indexname from pg_indexes where schemaname = 'identity' and tablename = 'refresh_tokens'",
+                String.class);
+        assertThat(indexes).contains("ix_refresh_tokens_user_id", "ix_refresh_tokens_family_id",
+                "ux_refresh_tokens_token_hash");
     }
 }

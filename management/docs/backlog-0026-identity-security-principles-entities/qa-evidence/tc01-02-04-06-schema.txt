@@ -1,0 +1,69 @@
+== TC-01 tables
+      table_name      
+----------------------
+ permissions
+ refresh_tokens
+ role_permissions
+ roles
+ user_roles
+ user_security_events
+ users
+(7 rows)
+
+ installed_rank | version |       description       |  checksum   | success 
+----------------+---------+-------------------------+-------------+---------
+              1 | 1       | create module schemas   | -2001703358 | t
+              2 | 2       | identity rbac           |  1225207720 | t
+              3 | 3       | identity refresh tokens |  1765517362 | t
+(3 rows)
+
+== V2 sha256 HEAD vs working tree (git show read-only)
+834447c7e47a95657862eb4253dedc2d98f2f20c586a966aa4c9dee3bd5e2d45  -
+834447c7e47a95657862eb4253dedc2d98f2f20c586a966aa4c9dee3bd5e2d45  backend/src/main/resources/db/migration/V2__identity_rbac.sql
+== TC-02 columns
+ column_name |        data_type         | character_maximum_length | is_nullable |  column_default   
+-------------+--------------------------+--------------------------+-------------+-------------------
+ id          | uuid                     |                          | NO          | gen_random_uuid()
+ user_id     | uuid                     |                          | NO          | 
+ family_id   | uuid                     |                          | NO          | 
+ token_hash  | character varying        |                       64 | NO          | 
+ expires_at  | timestamp with time zone |                          | NO          | 
+ revoked_at  | timestamp with time zone |                          | YES         | 
+ replaced_by | uuid                     |                          | YES         | 
+ ip_address  | character varying        |                       45 | YES         | 
+ user_agent  | character varying        |                      500 | YES         | 
+ created_at  | timestamp with time zone |                          | NO          | now()
+(10 rows)
+
+== TC-06 indexes
+          indexname           |                                               indexdef                                               
+------------------------------+------------------------------------------------------------------------------------------------------
+ ix_refresh_tokens_family_id  | CREATE INDEX ix_refresh_tokens_family_id ON identity.refresh_tokens USING btree (family_id)
+ ix_refresh_tokens_user_id    | CREATE INDEX ix_refresh_tokens_user_id ON identity.refresh_tokens USING btree (user_id)
+ refresh_tokens_pkey          | CREATE UNIQUE INDEX refresh_tokens_pkey ON identity.refresh_tokens USING btree (id)
+ ux_refresh_tokens_token_hash | CREATE UNIQUE INDEX ux_refresh_tokens_token_hash ON identity.refresh_tokens USING btree (token_hash)
+(4 rows)
+
+== TC-04 FKs
+             t             |               conname               |                      pg_get_constraintdef                       
+---------------------------+-------------------------------------+-----------------------------------------------------------------
+ identity.user_roles       | user_roles_role_id_fkey             | FOREIGN KEY (role_id) REFERENCES identity.roles(id)
+ identity.user_roles       | user_roles_user_id_fkey             | FOREIGN KEY (user_id) REFERENCES identity.users(id)
+ identity.role_permissions | role_permissions_permission_id_fkey | FOREIGN KEY (permission_id) REFERENCES identity.permissions(id)
+ identity.role_permissions | role_permissions_role_id_fkey       | FOREIGN KEY (role_id) REFERENCES identity.roles(id)
+ identity.refresh_tokens   | refresh_tokens_user_id_fkey         | FOREIGN KEY (user_id) REFERENCES identity.users(id)
+(5 rows)
+
+ fk_count 
+----------
+        5
+(1 row)
+
+== constraints rt
+           conname           | contype |                pg_get_constraintdef                 
+-----------------------------+---------+-----------------------------------------------------
+ ck_refresh_tokens_expiry    | c       | CHECK ((expires_at > created_at))
+ refresh_tokens_pkey         | p       | PRIMARY KEY (id)
+ refresh_tokens_user_id_fkey | f       | FOREIGN KEY (user_id) REFERENCES identity.users(id)
+(3 rows)
+

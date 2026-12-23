@@ -4,6 +4,7 @@ import com.shopsphere.common.persistence.SoftDeletableAuditableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SQLRestriction;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,6 +20,7 @@ import lombok.NonNull;
  */
 @Entity
 @Table(schema = "identity", name = "roles")
+@SQLRestriction("deleted_at IS NULL")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Role extends SoftDeletableAuditableEntity {
@@ -50,6 +52,11 @@ public class Role extends SoftDeletableAuditableEntity {
         this.description = description;
         this.system = system;
         this.assignable = assignable;
+    }
+
+    /** Đúng khi {@code code} khớp vai trò hệ thống {@link SystemRole#ADMIN} (phân biệt hoa/thường). */
+    public boolean isSystemAdmin() {
+        return SystemRole.ADMIN.matches(code);
     }
 
     /** Đổi tên hiển thị và mô tả (không đổi mã, không đổi cờ hệ thống). */

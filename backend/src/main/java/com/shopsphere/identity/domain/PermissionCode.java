@@ -60,6 +60,14 @@ public enum PermissionCode {
         return action;
     }
 
+    /**
+     * Quyền chỉ-ADMIN (ADR 0013, nguyên tắc 1): {@code role:manage} và {@code permission:manage}; service từ chối gán
+     * các quyền này cho bất kỳ vai trò nào khác {@code ADMIN}. Quyền gán vai trò cho user sẽ được thêm vào đây khi có.
+     */
+    public boolean isAdminOnly() {
+        return this == ROLE_MANAGE || this == PERMISSION_MANAGE;
+    }
+
     /** So sánh một mã quyền dạng chuỗi (ví dụ {@code Permission.getCode()}) với quyền này. */
     public boolean matches(String otherCode) {
         return code.equals(otherCode);

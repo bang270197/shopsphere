@@ -8,7 +8,8 @@ import lombok.Getter;
 /**
  * Lớp cha cho entity có xóa mềm nhưng <b>không</b> có {@code created_at}/{@code updated_at}
  * (bảng nối {@code user_roles}, {@code role_permissions}: chỉ có {@code assigned_at} riêng và {@code deleted_at}).
- * Bản ghi "hiện hành" là bản ghi có {@code deletedAt == null}; mọi truy vấn phải lọc điều đó rõ ràng.
+ * Bản ghi "hiện hành" là bản ghi có {@code deletedAt == null}; entity xóa mềm của identity gắn
+ * {@code @SQLRestriction("deleted_at IS NULL")} (ADR 0013) nên truy vấn thông thường không thấy bản ghi đã xóa.
  */
 @MappedSuperclass
 @Getter

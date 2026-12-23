@@ -1,0 +1,53 @@
+BEGIN
+INSERT 0 2
+INSERT 0 7
+--- before
+ id | usr | fam |       revoked_at       
+----+-----+-----+------------------------
+ 01 | a1  | f1  | 
+ 02 | a1  | f2  | 
+ 03 | a1  | f3  | 2026-12-01 00:00:00+00
+ 04 | b2  | f4  | 
+ 05 | a1  | f5  | 2026-12-02 00:00:00+00
+ 06 | a1  | f5  | 
+ 07 | b2  | f7  | 
+(7 rows)
+
+--- revokeAllActiveByUserId(A, 2026-12-22T10:00Z)  expect UPDATE 4 (tokens 1,2,5? no: 1,2,6 + ...)
+UPDATE 3
+--- after user revoke
+ id | usr | fam |       revoked_at       
+----+-----+-----+------------------------
+ 01 | a1  | f1  | 2026-12-22 10:00:00+00
+ 02 | a1  | f2  | 2026-12-22 10:00:00+00
+ 03 | a1  | f3  | 2026-12-01 00:00:00+00
+ 04 | b2  | f4  | 
+ 05 | a1  | f5  | 2026-12-02 00:00:00+00
+ 06 | a1  | f5  | 2026-12-22 10:00:00+00
+ 07 | b2  | f7  | 
+(7 rows)
+
+ROLLBACK
+BEGIN
+=== revokeFamily scenario (fresh)
+INSERT 0 2
+INSERT 0 4
+--- revokeFamily(F5, now) expect UPDATE 2 (the shared family across 2 users: QA-04 shows revokeFamily also reaches other user with same family_id) 
+UPDATE 2
+ id | usr | fam |       revoked_at       
+----+-----+-----+------------------------
+ 05 | a1  | f5  | 2026-12-02 00:00:00+00
+ 06 | a1  | f5  | 2026-12-22 10:00:00+00
+ 07 | b2  | f5  | 2026-12-22 10:00:00+00
+ 08 | a1  | f8  | 
+(4 rows)
+
+--- second call returns 0 (idempotent)
+UPDATE 0
+ROLLBACK
+--- QA: replaced_by pointing to non-existent id is accepted (no FK) and cleanup check
+ leftover 
+----------
+        0
+(1 row)
+

@@ -1,0 +1,71 @@
+--- setup user
+INSERT 0 1
+INSERT 0 1
+--- TC-03a first insert (expect OK)
+INSERT 0 1
+--- TC-03b duplicate token_hash (expect ux_refresh_tokens_token_hash)
+ERROR:  duplicate key value violates unique constraint "ux_refresh_tokens_token_hash"
+DETAIL:  Key (token_hash)=(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) already exists.
+--- TC-03c token_hash 65 chars (expect varchar(64))
+--- TC-04 user_id not existing (expect FK)
+ERROR:  value too long for type character varying(64)
+ERROR:  insert or update on table "refresh_tokens" violates foreign key constraint "refresh_tokens_user_id_fkey"
+DETAIL:  Key (user_id)=(768469ca-b6e7-4fe4-ab2e-672080b8ecf7) is not present in table "users".
+--- TC-04 replaced_by non-existent id (expect OK: no FK)
+INSERT 0 1
+--- TC-05a expires_at = created_at (expect ck)
+--- TC-05b expires_at < created_at (expect ck)
+ERROR:  new row for relation "refresh_tokens" violates check constraint "ck_refresh_tokens_expiry"
+DETAIL:  Failing row contains (0a455231-9cd0-4a77-bc50-de18b02f00a6, 00000000-0000-0000-0000-0000000000a1, df98e0bf-877b-4684-a8d5-4e20c9e52e2c, ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 2026-12-22 10:00:00+00, null, null, null, null, 2026-12-22 10:00:00+00).
+--- TC-05c expires_at = default now() same stmt (expect ck)
+ERROR:  new row for relation "refresh_tokens" violates check constraint "ck_refresh_tokens_expiry"
+DETAIL:  Failing row contains (00b7dd0a-7c4b-4d8b-b7fa-85b7048235ac, 00000000-0000-0000-0000-0000000000a1, 5827b43e-95ab-4e69-98c1-b641a6e1a99b, ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 2026-12-22 09:00:00+00, null, null, null, null, 2026-12-22 10:00:00+00).
+ERROR:  new row for relation "refresh_tokens" violates check constraint "ck_refresh_tokens_expiry"
+DETAIL:  Failing row contains (dc80605c-ccca-42a4-976b-b0402dcee1b1, 00000000-0000-0000-0000-0000000000a1, 37e23637-098c-416a-9017-a7c1b3730df5, ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 2026-12-22 09:57:03.510424+00, null, null, null, null, 2026-12-22 09:57:03.510424+00).
+--- TC-05d expires_at 1 microsecond after created_at (expect OK)
+INSERT 0 1
+--- NOT NULL checks (expect NOT NULL violations)
+ERROR:  null value in column "user_id" of relation "refresh_tokens" violates not-null constraint
+DETAIL:  Failing row contains (26b66002-e873-4279-9136-c338c3a5993d, null, a534f305-e7ef-4991-9e1f-c56aa03db9a1, 1111111111111111111111111111111111111111111111111111111111111111, 2026-12-23 09:57:03.510883+00, null, null, null, null, 2026-12-22 09:57:03.510883+00).
+ERROR:  null value in column "family_id" of relation "refresh_tokens" violates not-null constraint
+DETAIL:  Failing row contains (e9a4c314-cb2f-4c7f-8d83-2728d21822e2, 00000000-0000-0000-0000-0000000000a1, null, 1111111111111111111111111111111111111111111111111111111111111111, 2026-12-23 09:57:03.511004+00, null, null, null, null, 2026-12-22 09:57:03.511004+00).
+ERROR:  null value in column "token_hash" of relation "refresh_tokens" violates not-null constraint
+DETAIL:  Failing row contains (ee8edb17-0e69-4de7-a96f-76249c87f24a, 00000000-0000-0000-0000-0000000000a1, 1fdd1f7c-d152-4fbf-914c-5e767689c3b8, null, 2026-12-23 09:57:03.511097+00, null, null, null, null, 2026-12-22 09:57:03.511097+00).
+ERROR:  null value in column "expires_at" of relation "refresh_tokens" violates not-null constraint
+DETAIL:  Failing row contains (b3e991db-46ac-48e5-a927-e16da796046e, 00000000-0000-0000-0000-0000000000a1, cace64cc-5243-435b-be82-5272cf99823d, 1111111111111111111111111111111111111111111111111111111111111111, null, null, null, null, null, 2026-12-22 09:57:03.511257+00).
+--- ip 46 chars / ua 501 chars (expect too long)
+ERROR:  value too long for type character varying(45)
+ERROR:  value too long for type character varying(500)
+--- ip 45 / ua 500 (expect OK)
+INSERT 0 1
+--- QA-01 uppercase vs lowercase hash (expect both OK: case-sensitive)
+INSERT 0 1
+INSERT 0 1
+ERROR:  duplicate key value violates unique constraint "ux_refresh_tokens_token_hash"
+DETAIL:  Key (token_hash)=(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) already exists.
+ distinct_case_variants 
+------------------------
+                      3
+(1 row)
+
+--- QA-02 non-hex 64 chars (no hex check: expect OK, documented gap)
+INSERT 0 1
+INSERT 0 1
+--- QA-03 expires_at infinity / far future
+INSERT 0 1
+INSERT 0 1
+ERROR:  new row for relation "refresh_tokens" violates check constraint "ck_refresh_tokens_expiry"
+DETAIL:  Failing row contains (c95d48b1-6615-4891-b5ef-2bd361dc6bce, 00000000-0000-0000-0000-0000000000a1, 264e5f5b-6f11-4ed6-b640-688733c9febf, 5555555555555555555555555555555555555555555555555555555555555555, -infinity, null, null, null, null, 2026-12-22 09:57:03.513377+00).
+--- QA-04 same family_id across 2 users (no constraint: expect OK)
+INSERT 0 1
+INSERT 0 1
+--- QA-05 hard delete user that still has refresh tokens (expect FK block)
+ERROR:  update or delete on table "users" violates foreign key constraint "refresh_tokens_user_id_fkey" on table "refresh_tokens"
+DETAIL:  Key (id)=(00000000-0000-0000-0000-0000000000a1) is still referenced from table "refresh_tokens".
+--- QA-06 soft delete user keeps tokens
+UPDATE 1
+ b_tokens_after_soft_delete 
+----------------------------
+                          1
+(1 row)
+

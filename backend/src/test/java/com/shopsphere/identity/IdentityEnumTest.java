@@ -143,23 +143,27 @@ class IdentityEnumTest {
                 .isEqualTo(UserStatus.values().length);
     }
 
-    /** TC-09 (0025): SecurityEventType có 11 giá trị (10 của thiết kế v1.0 và REGISTERED, ADR 0011). */
+    /** TC-08 (0026): SecurityEventType có đúng 22 giá trị (10 của v1.0, REGISTERED và 11 giá trị của ADR 0013). */
     @Test
-    void securityEventTypeHasElevenValuesIncludingRegistered() {
-        assertThat(names(SecurityEventType.class)).hasSize(11).containsExactlyInAnyOrder(
+    void securityEventTypeHasTwentyTwoValues() {
+        assertThat(names(SecurityEventType.class)).hasSize(22).containsExactlyInAnyOrder(
                 "LOGIN_SUCCESS", "LOGIN_FAILED", "LOGOUT", "PASSWORD_CHANGED", "PASSWORD_RESET", "ACCOUNT_LOCKED",
-                "ACCOUNT_UNLOCKED", "ACCOUNT_DISABLED", "ROLE_ASSIGNED", "ROLE_REVOKED", "REGISTERED");
+                "ACCOUNT_UNLOCKED", "ACCOUNT_DISABLED", "ROLE_ASSIGNED", "ROLE_REVOKED", "REGISTERED",
+                "ADMIN_BOOTSTRAPPED", "ACCOUNT_ACTIVATED", "ACCOUNT_DELETED", "ROLE_CREATED", "ROLE_UPDATED",
+                "ROLE_DELETED", "ROLE_PERMISSION_GRANTED", "ROLE_PERMISSION_REVOKED", "ACCESS_DENIED",
+                "TOKEN_REFRESHED", "TOKEN_REUSE_DETECTED");
     }
 
-    /** TC-09 (0025): lưu được sự kiện REGISTERED (DB không check event_type). */
+    /** TC-08 (0026): mọi giá trị SecurityEventType lưu được và cột chứa đúng tên enum (STRING, DB không check). */
     @Test
-    void registeredEventIsPersisted() {
-        SecurityEvent event = events.saveAndFlush(SecurityEvent.builder()
-                .eventType(SecurityEventType.REGISTERED).result(SecurityEventResult.SUCCESS).build());
-        em.clear();
-
-        assertThat(jdbc.queryForObject("select event_type from identity.user_security_events where id = ?",
-                String.class, event.getId())).isEqualTo("REGISTERED");
+    void everyEventTypeIsPersistedByName() {
+        for (SecurityEventType type : SecurityEventType.values()) {
+            SecurityEvent event = events.saveAndFlush(SecurityEvent.builder()
+                    .eventType(type).result(SecurityEventResult.SUCCESS).build());
+            em.clear();
+            assertThat(jdbc.queryForObject("select event_type from identity.user_security_events where id = ?",
+                    String.class, event.getId())).isEqualTo(type.name());
+        }
     }
 
     /** TC-08 (0025): Gender có 3 giá trị và được lưu bằng chuỗi. */

@@ -1,0 +1,38 @@
+=== M1 remove @SQLRestriction from User
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.991 s <<< FAILURE! -- in com.shopsphere.identity.repository.SoftDeleteRestrictionTest
+[ERROR] com.shopsphere.identity.repository.SoftDeleteRestrictionTest.hidesSoftDeletedUsers -- Time elapsed: 0.009 s <<< FAILURE!
+[ERROR]   SoftDeleteRestrictionTest.hidesSoftDeletedUsers:79->assertHidden:64 [findById] 
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0
+exit-done
+0
+=== M2 remove explicit deleted_at filters from effective query
+exit-done
+=== M3 isUsable boundary (>= instead of >)
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.051 s <<< FAILURE! -- in com.shopsphere.identity.domain.RefreshTokenBehaviorTest
+[ERROR] com.shopsphere.identity.domain.RefreshTokenBehaviorTest.isUsableOnlyBeforeExpiryAndWhenNotRevoked -- Time elapsed: 0.006 s <<< FAILURE!
+[ERROR]   RefreshTokenBehaviorTest.isUsableOnlyBeforeExpiryAndWhenNotRevoked:61 
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0
+exit-done
+=== M4 revoke not idempotent
+[ERROR] Tests run: 7, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.047 s <<< FAILURE! -- in com.shopsphere.identity.domain.RefreshTokenBehaviorTest
+[ERROR] com.shopsphere.identity.domain.RefreshTokenBehaviorTest.rotateRevokesAndRecordsReplacement -- Time elapsed: 0.024 s <<< FAILURE!
+[ERROR] com.shopsphere.identity.domain.RefreshTokenBehaviorTest.revokeKeepsFirstTimestamp -- Time elapsed: 0.001 s <<< FAILURE!
+[ERROR]   RefreshTokenBehaviorTest.revokeKeepsFirstTimestamp:84 
+[ERROR]   RefreshTokenBehaviorTest.rotateRevokesAndRecordsReplacement:98 
+[ERROR] Tests run: 7, Failures: 2, Errors: 0, Skipped: 0
+exit-done
+=== M5 modifying queries touch revoked tokens too
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 2.847 s <<< FAILURE! -- in com.shopsphere.identity.repository.RefreshTokenRepositoryTest
+[ERROR] com.shopsphere.identity.repository.RefreshTokenRepositoryTest.revokeAllActiveByUserIdOnlyTouchesActiveTokensOfThatUser -- Time elapsed: 0.039 s <<< FAILURE!
+[ERROR] com.shopsphere.identity.repository.RefreshTokenRepositoryTest.revokeFamilyOnlyTouchesActiveTokensOfThatFamily -- Time elapsed: 0.018 s <<< FAILURE!
+[ERROR]   RefreshTokenRepositoryTest.revokeAllActiveByUserIdOnlyTouchesActiveTokensOfThatUser:116 
+[ERROR]   RefreshTokenRepositoryTest.revokeFamilyOnlyTouchesActiveTokensOfThatFamily:139 
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0
+exit-done
+=== M6 toString includes tokenHash
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.047 s <<< FAILURE! -- in com.shopsphere.identity.domain.RefreshTokenBehaviorTest
+[ERROR] com.shopsphere.identity.domain.RefreshTokenBehaviorTest.toStringHidesSensitiveFields -- Time elapsed: 0.005 s <<< FAILURE!
+[ERROR]   RefreshTokenBehaviorTest.toStringHidesSensitiveFields:111 
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0
+exit-done
+ALLDONE

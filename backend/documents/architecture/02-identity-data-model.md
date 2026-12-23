@@ -1,16 +1,18 @@
 # Mô hình dữ liệu — module `identity`
 
-Nguồn sự thật: migration `src/main/resources/db/migration/V2__identity_rbac.sql` (tickets [0024](../../../management/backlog/0024-identity-rbac-foundation.md) và [0025](../../../management/backlog/0025-identity-entity-finalization.md), ADR [0009](../../../management/decisions/0009-adopt-identity-access-design-v1.md) và [0011](../../../management/decisions/0011-customer-profile-columns-stay-in-users.md)), theo thiết kế gốc [`ShopSphere_Identity_Access_Database_Design_v1.0.md`](../../../management/decisions/ShopSphere_Identity_Access_Database_Design_v1.0.md). Mọi bảng nằm trong schema `identity`. Mọi migration sau này đổi bảng của `identity` **phải cập nhật tài liệu này trong cùng thay đổi**.
+Nguồn sự thật: migration `src/main/resources/db/migration/V2__identity_rbac.sql` và `V3__identity_refresh_tokens.sql` (tickets [0024](../../../management/backlog/0024-identity-rbac-foundation.md), [0025](../../../management/backlog/0025-identity-entity-finalization.md) và [0026](../../../management/backlog/0026-identity-security-principles-entities.md), ADR [0009](../../../management/decisions/0009-adopt-identity-access-design-v1.md), [0011](../../../management/decisions/0011-customer-profile-columns-stay-in-users.md) và [0013](../../../management/decisions/0013-identity-security-principles.md)), theo thiết kế gốc [`ShopSphere_Identity_Access_Database_Design_v1.0.md`](../../../management/decisions/ShopSphere_Identity_Access_Database_Design_v1.0.md). Mọi bảng nằm trong schema `identity`. Mọi migration sau này đổi bảng của `identity` **phải cập nhật tài liệu này trong cùng thay đổi**.
 
 **Khác thiết kế gốc v1.0 (mục 5.1 `users`):** theo ADR 0011, bốn cột hồ sơ khách `full_name`, `phone`, `gender`, `birth_date` **ở lại trong `users`** (v1.0 đã bỏ chúng sang một schema `customer` chưa tồn tại); `username` do người dùng nhập; thêm sự kiện `REGISTERED`. Mọi phần khác theo v1.0.
 
+**Khác thiết kế gốc v1.0 (ADR 0013, ticket 0026):** v1.0 mục 1.2 không có bảng `refresh_tokens` ("khi thực sự cần"); Owner chọn chiến lược access token 15 phút + refresh token xoay vòng nên **thêm bảng `refresh_tokens`** (migration `V3`, mục 3.7), **mở rộng `SecurityEventType` từ 10 lên 22 loại** (mục 5), **thêm `@SQLRestriction` cho 5 entity xóa mềm** (mục 2) và **cờ quyền chỉ-ADMIN** `PermissionCode.isAdminOnly()` (mục 7). Số khóa ngoại nội bộ từ 4 lên 5 (v1.0 mục 7 cho phép FK nội bộ schema).
+
 Mô hình RBAC: **quyền gắn vào vai trò, người dùng chỉ được gán vai trò**. Quyền hiệu lực của một người = hợp quyền của mọi vai trò họ đang có, tính trên các bản ghi chưa xóa mềm (mục 6).
 
-*Cập nhật lần cuối: 2026-12-22 (ticket 0025: cột hồ sơ trong `users`, enum `Gender`, sự kiện `REGISTERED`, hành vi entity).*
+*Cập nhật lần cuối: 2026-12-22 (ticket 0026: bảng `refresh_tokens` (V3), `@SQLRestriction`, 22 loại sự kiện, quyền chỉ-ADMIN, chiến lược JWT).*
 
 ## 1. Sơ đồ quan hệ (ER)
 
-Đường nét liền là khóa ngoại thật (4 cái). `user_security_events` và các cột `assigned_by`, `actor_user_id` chỉ là tham chiếu logic tới `users.id` (không có khóa ngoại).
+Đường nét liền là khóa ngoại thật (5 cái). `user_security_events` và các cột `assigned_by`, `actor_user_id` chỉ là tham chiếu logic tới `users.id` (không có khóa ngoại).
 
 ```mermaid
 erDiagram
@@ -18,6 +20,7 @@ erDiagram
     roles ||--o{ user_roles : "gán cho (FK)"
     roles ||--o{ role_permissions : "chứa (FK)"
     permissions ||--o{ role_permissions : "thuộc (FK)"
+    users ||--o{ refresh_tokens : "sở hữu (FK)"
     users ||..o{ user_security_events : "phát sinh (logic, không FK)"
 
     users {
@@ -87,15 +90,27 @@ erDiagram
         jsonb metadata
         timestamptz created_at
     }
+    refresh_tokens {
+        uuid id PK
+        uuid user_id FK
+        uuid family_id "chuỗi xoay vòng"
+        varchar token_hash "unique, SHA-256 hex 64"
+        timestamptz expires_at "check > created_at"
+        timestamptz revoked_at
+        uuid replaced_by "logic, không FK"
+        varchar ip_address
+        varchar user_agent
+        timestamptz created_at
+    }
 ```
 
 ## 2. Quy ước chung
 
-- **Khóa chính:** cả 6 bảng đều `uuid PRIMARY KEY DEFAULT gen_random_uuid()`. Hai bảng nối (`user_roles`, `role_permissions`) có id UUID riêng, không dùng khóa kép.
+- **Khóa chính:** cả 7 bảng đều `uuid PRIMARY KEY DEFAULT gen_random_uuid()`. Hai bảng nối (`user_roles`, `role_permissions`) có id UUID riêng, không dùng khóa kép.
 - **Thời gian:** mọi cột `*_at`, `locked_until` là `timestamptz`; ứng dụng đọc/ghi theo UTC (`spring.jpa.properties.hibernate.jdbc.time_zone=UTC`).
-- **Xóa mềm:** `users`, `roles`, `permissions`, `user_roles`, `role_permissions` có `deleted_at`; `NULL` là hiện hành. `user_security_events` chỉ ghi thêm. Mọi truy vấn "hiện hành" phải lọc `deleted_at IS NULL` viết rõ trong câu truy vấn.
+- **Xóa mềm:** `users`, `roles`, `permissions`, `user_roles`, `role_permissions` có `deleted_at`; `NULL` là hiện hành. `user_security_events` chỉ ghi thêm; `refresh_tokens` **không** xóa mềm (thu hồi bằng `revoked_at`). Entity xóa mềm gắn `@SQLRestriction("deleted_at IS NULL")` (ADR 0013): xem mục 2.1.
 - **Duy nhất có điều kiện:** các unique index đều `WHERE deleted_at IS NULL`, nên sau khi xóa mềm có thể dùng lại giá trị (chính sách tái sử dụng chưa được Owner xác nhận về nghiệp vụ, ADR 0009 điểm 2).
-- **Khóa ngoại:** đúng 4 FK nội bộ (bảng dưới). `assigned_by`, `actor_user_id`, `user_security_events.user_id` là tham chiếu logic, cố ý không FK.
+- **Khóa ngoại:** đúng 5 FK nội bộ (bảng dưới). `assigned_by`, `actor_user_id`, `user_security_events.user_id` là tham chiếu logic, cố ý không FK.
 
 | Bảng nguồn | Cột | Bảng đích |
 |---|---|---|
@@ -103,6 +118,15 @@ erDiagram
 | `user_roles` | `role_id` | `roles.id` |
 | `role_permissions` | `role_id` | `roles.id` |
 | `role_permissions` | `permission_id` | `permissions.id` |
+| `refresh_tokens` | `user_id` | `users.id` (tên ràng buộc do Postgres đặt: `refresh_tokens_user_id_fkey`) |
+
+### 2.1 Xóa mềm an toàn mặc định (`@SQLRestriction`, ADR 0013 nguyên tắc 5)
+
+- `User`, `Role`, `Permission`, `UserRole`, `RolePermission` đều gắn `@SQLRestriction("deleted_at IS NULL")` (Hibernate `org.hibernate.annotations.SQLRestriction`). Mọi truy vấn qua JPA, kể cả `findById`, `findAll`, `existsById`, `count`, JPQL và derived query, tự thêm điều kiện này nên **bản ghi đã xóa không lọt ra từ các truy vấn gửi xuống DB** nếu quên lọc. Giới hạn cần nhớ: trong **cùng một persistence context**, entity vừa `markDeleted` và đã nằm trong bộ nhớ vẫn được `findById` trả về từ cache cấp 1 cho tới khi `flush()` rồi `clear()` (hoặc transaction kết thúc); service không được dựa vào `findById` để kiểm tra "đã xóa" ngay sau khi xóa trong cùng transaction mà phải dùng chính entity đang giữ (`isDeleted()`).
+- `markDeleted` + flush rồi đọc lại (sau `clear()`) thì bản ghi biến mất khỏi JPA, nhưng **vẫn còn vật lý trong DB**. Muốn xem bản ghi đã xóa (lịch sử gán vai trò, kiểm toán) phải dùng truy vấn **native có chủ đích** (`JdbcTemplate`/`@Query(nativeQuery = true)`) kèm comment nêu lý do.
+- Truy vấn bảo mật **vẫn lọc tường minh** (không dựa riêng vào annotation): `PermissionRepository.findEffectiveCodesByUserId` lọc `deleted_at IS NULL` ở cả 5 chỗ; các `...AndDeletedAtIsNull` giữ nguyên.
+- `RefreshToken` **không** có `@SQLRestriction` và không có `deleted_at`: token đã thu hồi phải còn đọc được để phát hiện dùng lại token đã thay thế.
+- Test: `SoftDeleteRestrictionTest` (cả 5 entity), `IdentityRepositoryTest` (quyền hiệu lực vẫn đúng).
 
 ## 3. Các bảng
 
@@ -221,6 +245,35 @@ erDiagram
 **Chỉ mục / ràng buộc:** `ix_user_security_events_user_created` `(user_id, created_at DESC)`; `ck_user_security_events_result`: `result IN ('SUCCESS','FAILURE')`. **Không** check `event_type` (danh sách còn mở rộng) và **không** index `actor_user_id` (chưa có nhu cầu tra cứu).
 **Ví dụ:** ADMIN gán vai trò: `user_id` = người bị tác động, `actor_user_id` = ADMIN, `event_type = ROLE_ASSIGNED`, `result = SUCCESS`, `metadata = {"role":"STAFF"}`.
 
+### 3.7 `refresh_tokens`
+**Mục đích:** refresh token đã phát hành (ADR 0013): chuỗi ngẫu nhiên không đọc được, **chỉ lưu bản băm SHA-256** (hex 64 ký tự, băm ở service), xoay vòng mỗi lần dùng. Các token sinh ra từ cùng một lần đăng nhập chung `family_id`; dùng lại token đã bị thay thế = thu hồi cả chuỗi. Thu hồi bằng `revoked_at` (không xóa mềm).
+
+| Cột | Kiểu | Null | Mặc định | Ý nghĩa |
+|---|---|---|---|---|
+| `id` | uuid | không | `gen_random_uuid()` | Khóa chính |
+| `user_id` | uuid | không | | FK → `users.id` |
+| `family_id` | uuid | không | | Chuỗi xoay vòng |
+| `token_hash` | varchar(64) | không | | Bản băm SHA-256 của token; unique; không bao giờ lưu token gốc |
+| `expires_at` | timestamptz | không | | Mốc hết hạn (đúng bằng mốc này là đã hết hạn) |
+| `revoked_at` | timestamptz | có | | Mốc thu hồi; null là chưa thu hồi |
+| `replaced_by` | uuid | có | | Id token thay thế khi xoay vòng (tham chiếu logic, không FK) |
+| `ip_address` | varchar(45) | có | | IP lúc phát hành |
+| `user_agent` | varchar(500) | có | | Trình duyệt/thiết bị lúc phát hành |
+| `created_at` | timestamptz | không | `now()` | Mốc phát hành |
+
+**Chỉ mục / ràng buộc:** `ux_refresh_tokens_token_hash` unique `(token_hash)` (toàn bảng, không điều kiện); `ck_refresh_tokens_expiry`: `expires_at > created_at`; `ix_refresh_tokens_user_id`; `ix_refresh_tokens_family_id`; FK `user_id → users(id)`.
+**Ví dụ:** chuỗi `F1` có token cũ (`revoked_at` có giá trị, `replaced_by` = id token mới) và token mới (`revoked_at` null). Dùng lại token cũ ⇒ `revokeFamily(F1, now)` thu hồi mọi token chưa thu hồi của `F1`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> HoatDong: new RefreshToken
+    HoatDong --> DaThayThe: rotate(newId, now)
+    HoatDong --> DaThuHoi: revoke(now)
+    HoatDong --> HetHan: now >= expiresAt
+    DaThayThe --> [*]: dùng lại = bị đánh cắp, revokeFamily
+    note right of HoatDong: isUsable = chưa thu hồi và expiresAt sau now
+```
+
 ## 4. Seed và ma trận vai trò × quyền
 
 3 vai trò hệ thống (`is_system = true`): `CUSTOMER`, `STAFF`, `ADMIN`. 12 quyền. `ADMIN` được cấp cả 12 qua `role_permissions` (không có ngoại lệ "ADMIN vượt mọi kiểm tra").
@@ -243,12 +296,16 @@ erDiagram
 
 Khi thêm quyền mới, migration của module đó phải thêm dòng `permissions` và cập nhật `role_permissions` của `ADMIN`.
 
-## 5. Loại sự kiện bảo mật (`event_type`) — 11 giá trị
+**Quyền chỉ-ADMIN (ADR 0013 nguyên tắc 1):** `role:manage` và `permission:manage` (`PermissionCode.isAdminOnly() == true`); service từ chối gán chúng cho bất kỳ vai trò nào khác `ADMIN`. Entity chỉ cung cấp cờ, việc chặn nằm ở service (lát quản trị).
+
+## 5. Loại sự kiện bảo mật (`event_type`) — 22 giá trị
+
+10 giá trị của Design v1.0, `REGISTERED` (ADR 0011) và 11 giá trị bổ sung theo ADR 0013 (nguyên tắc 6). DB không check `event_type` nên mở rộng không đổi schema.
 
 | Giá trị | Ý nghĩa |
 |---|---|
 | `LOGIN_SUCCESS` | Đăng nhập thành công |
-| `LOGIN_FAILED` | Đăng nhập thất bại |
+| `LOGIN_FAILED` | Đăng nhập thất bại (ghi bằng transaction độc lập) |
 | `LOGOUT` | Đăng xuất |
 | `PASSWORD_CHANGED` | Đổi mật khẩu |
 | `PASSWORD_RESET` | Đặt lại mật khẩu |
@@ -257,7 +314,18 @@ Khi thêm quyền mới, migration của module đó phải thêm dòng `permiss
 | `ACCOUNT_DISABLED` | Vô hiệu hóa tài khoản |
 | `ROLE_ASSIGNED` | Gán vai trò cho người dùng |
 | `ROLE_REVOKED` | Thu hồi vai trò khỏi người dùng |
-| `REGISTERED` | Đăng ký tài khoản mới (thêm theo ADR 0011) |
+| `REGISTERED` | Đăng ký tài khoản mới (ADR 0011) |
+| `ADMIN_BOOTSTRAPPED` | Tạo ADMIN đầu tiên bằng bootstrap (ADR 0012) |
+| `ACCOUNT_ACTIVATED` | Kích hoạt (mở lại) tài khoản |
+| `ACCOUNT_DELETED` | Xóa mềm tài khoản |
+| `ROLE_CREATED` | Tạo vai trò |
+| `ROLE_UPDATED` | Cập nhật vai trò |
+| `ROLE_DELETED` | Xóa mềm vai trò |
+| `ROLE_PERMISSION_GRANTED` | Gán quyền cho vai trò |
+| `ROLE_PERMISSION_REVOKED` | Thu hồi quyền khỏi vai trò |
+| `ACCESS_DENIED` | Truy cập bị từ chối (ghi bằng transaction độc lập) |
+| `TOKEN_REFRESHED` | Làm mới token thành công |
+| `TOKEN_REUSE_DETECTED` | Phát hiện dùng lại refresh token đã thay thế, cả chuỗi bị thu hồi |
 
 Quy tắc: không ghi mật khẩu, access/refresh token, `phone`, `email` hay thông tin xác thực nhạy cảm vào `description` hoặc `metadata`.
 
@@ -281,9 +349,9 @@ Quy ước: hằng số tập cố định là `enum`, lưu bằng `@Enumerated(
 | `UserStatus` | `users.status` | `ACTIVE`, `LOCKED`, `DISABLED` | check `ck_users_status` |
 | `Gender` | `users.gender` | `MALE`, `FEMALE`, `OTHER` | check `ck_users_gender`; null được |
 | `SecurityEventResult` | `user_security_events.result` | `SUCCESS`, `FAILURE` | check `ck_user_security_events_result` |
-| `SecurityEventType` | `user_security_events.event_type` | 11 giá trị mục 5 | DB không check |
-| `SystemRole` | `roles.code` (3 dòng seed) | `CUSTOMER`, `STAFF`, `ADMIN` | `getCode()`, `matches()`, `fromCode()`; `Role.code` vẫn `String` vì vai trò có thể tạo động |
-| `PermissionCode` | `permissions.code` (12 dòng seed) | 12 mã mục 4 | `getCode()` = `resource:action`, `getResource()`, `getAction()`; `Permission.code` vẫn `String` |
+| `SecurityEventType` | `user_security_events.event_type` | 22 giá trị mục 5 | DB không check |
+| `SystemRole` | `roles.code` (3 dòng seed) | `CUSTOMER`, `STAFF`, `ADMIN` | `getCode()`, `matches()`, `fromCode()`; `Role.code` vẫn `String` vì vai trò có thể tạo động; `Role.isSystemAdmin()` dùng `SystemRole.ADMIN.matches(code)` |
+| `PermissionCode` | `permissions.code` (12 dòng seed) | 12 mã mục 4 | `getCode()` = `resource:action`, `getResource()`, `getAction()`, `isAdminOnly()` (đúng với `ROLE_MANAGE`, `PERMISSION_MANAGE`); `Permission.code` vẫn `String` |
 
 `@PreAuthorize` cần hằng chuỗi lúc biên dịch; chưa có lớp hằng chuỗi (để lát phân quyền quyết). Test `IdentityEnumTest` giữ cho enum và DB không lệch nhau (mọi `PermissionCode`/`SystemRole` có đúng một dòng seed; check constraint chấp nhận đúng tập giá trị enum).
 
@@ -300,6 +368,7 @@ classDiagram
     SoftDeletableEntity <|-- UserRole
     SoftDeletableEntity <|-- RolePermission
     CreatedAtEntity <|-- SecurityEvent
+    CreatedAtEntity <|-- RefreshToken
     SoftDeletableAuditableEntity <|-- User
     SoftDeletableAuditableEntity <|-- Role
     SoftDeletableAuditableEntity <|-- Permission
@@ -314,14 +383,14 @@ classDiagram
 |---|---|---|
 | `BaseEntity` | `id` | gốc của mọi entity |
 | `SoftDeletableEntity` | `id`, `deleted_at` | `user_roles`, `role_permissions` (có `assigned_at` riêng, không có `created_at`/`updated_at`) |
-| `CreatedAtEntity` | `id`, `created_at` | `user_security_events` |
+| `CreatedAtEntity` | `id`, `created_at` | `user_security_events`, `refresh_tokens` |
 | `AuditableEntity` | `id`, `created_at`, `updated_at` | trung gian |
 | `SoftDeletableAuditableEntity` | `id`, `created_at`, `updated_at`, `deleted_at` | `users`, `roles`, `permissions` |
 
 `deleted_at` nằm ở hai lớp vì Java chỉ cho kế thừa một lớp cha. Test `BaseEntityTest.everyEntityMapsExactlyTheColumnsOfItsTable` chứng minh mỗi entity ánh xạ đúng và đủ cột của bảng. Entity không định nghĩa `equals/hashCode` tự động (ADR 0008); `User.toString()` chỉ in id, username, email, status (không in `passwordHash`, `phone`, `fullName`).
 
 ## 9. Cách tạo lại DB dev
-`V2` đã được viết lại tại chỗ (ADR 0009). DB dev nào đã chạy `V2` cũ sẽ báo lỗi checksum của Flyway: xóa DB dev rồi chạy lại. Từ lúc Owner commit, `V2` là bất biến; thay đổi sau đó đi bằng migration `V3+` và cập nhật tài liệu này.
+`V2` đã được viết lại tại chỗ (ADR 0009). DB dev nào đã chạy `V2` cũ (trước khi Owner commit) sẽ báo lỗi checksum của Flyway: xóa DB dev rồi chạy lại. Từ lúc Owner commit, `V2` là bất biến; DB đã chạy `V2` hiện tại chỉ cần chạy tiếp `V3` (không cần xóa). Thay đổi sau đó đi bằng migration `V4+` và cập nhật tài liệu này.
 
 ## 10. Hành vi của entity
 
@@ -358,5 +427,29 @@ stateDiagram-v2
 - `Permission`: chỉ đọc (quyền chỉ thêm bằng migration).
 - `UserRole`, `RolePermission`: `assignedAt` là `null` đến lúc lưu, `@PrePersist` đặt giá trị (không đổi khi cập nhật); `isActive()` = `deletedAt == null`; `revoke(at)` gọi `markDeleted(at)`.
 
+### 10.3 `RefreshToken` (ADR 0013)
+Entity không có setter; thời điểm hiện tại do người gọi truyền vào. Băm SHA-256 do service làm, entity chỉ nhận chuỗi băm.
+
+| Method | Hành vi |
+|---|---|
+| `new RefreshToken(userId, familyId, tokenHash, expiresAt, ipAddress, userAgent)` | Bốn tham số đầu bắt buộc (null → `NullPointerException`); `ipAddress`/`userAgent` nhận null; chưa thu hồi, chưa thay thế. |
+| `isUsable(now)` | Chưa thu hồi **và** `expiresAt` sau `now` (đúng bằng `expiresAt` là hết hạn). |
+| `revoke(now)` | Đặt `revokedAt = now`; idempotent, giữ mốc thu hồi đầu tiên. |
+| `rotate(replacedById, now)` | `revoke(now)` và ghi `replacedBy`. |
+| `isReplaced()` | `replacedBy != null`. |
+
+`toString()` chỉ in id, userId, familyId, expiresAt, revokedAt, replacedBy; **không** in `tokenHash`, `ipAddress`, `userAgent`.
+
+`RefreshTokenRepository`: `findByTokenHash(String)`, `findAllByFamilyId(UUID)`, và hai câu `@Modifying` JPQL tường minh trả số dòng, chỉ đụng token **chưa thu hồi** (`revoked_at IS NULL`): `int revokeAllActiveByUserId(userId, now)` và `int revokeFamily(familyId, now)` (cả hai `flushAutomatically` và `clearAutomatically`).
+
+## 10A. Chiến lược JWT (tóm tắt ADR 0013)
+
+- **Access token (JWT) sống 15 phút:** claim `sub` (userId), `jti`, `iat`, `exp`, `roles` (mã vai trò), `perms` (mã quyền); không chứa email, họ tên, SĐT hay trạng thái khác. Ký bằng `JWT_SECRET`.
+- **Refresh token:** chuỗi ngẫu nhiên không đọc được (không phải JWT), sống nhiều ngày (cấu hình, đề xuất 7), chỉ lưu bản băm SHA-256 trong `refresh_tokens`, xoay vòng mỗi lần dùng; dùng lại token đã thay thế = thu hồi cả chuỗi `family_id` và ghi `TOKEN_REUSE_DETECTED`.
+- **Làm mới token** nạp lại vai trò, quyền từ DB và kiểm tài khoản còn hoạt động (chưa xóa mềm, `status = ACTIVE`, không khóa tạm).
+- **Độ trễ chấp nhận được:** đổi quyền hay vô hiệu hóa có hiệu lực trên access token đã phát hành tối đa 15 phút; đổi vai trò, đổi quyền của role, vô hiệu hóa, khóa, xóa mềm, đổi mật khẩu **thu hồi mọi refresh token** của người bị ảnh hưởng; thao tác quản trị đọc lại actor từ DB. Đăng xuất thu hồi refresh token (không có danh sách đen access token).
+- Phần entity/schema của chiến lược này (bảng, repository thu hồi, cờ) nằm ở ticket 0026; ký/đọc JWT, băm, xoay vòng, thu hồi hàng loạt khi đổi quyền là việc của các lát service/API sau.
+
 ## 11. Ghi chú thay đổi
+- **2026-12-22 (ticket 0026):** thêm `V3__identity_refresh_tokens.sql` (bảng `refresh_tokens`, FK thứ 5; không sửa `V2`), entity/repository `RefreshToken`, `@SQLRestriction("deleted_at IS NULL")` trên 5 entity xóa mềm, `SecurityEventType` 22 giá trị, `PermissionCode.isAdminOnly()`, `Role.isSystemAdmin()`. Lệch Design v1.0 có chủ ý, xem ADR 0013.
 - **2026-12-22 (ticket 0025):** thêm `full_name`, `phone`, `gender`, `birth_date` và hai check constraint vào `users` (sửa `V2` tại chỗ, ADR 0011; DB dev đã chạy `V2` cũ phải xóa); thêm `Gender`, `SecurityEventType.REGISTERED`; thay `@Setter status` bằng method nghiệp vụ; thêm hành vi cho `Role`, `UserRole`, `RolePermission`.

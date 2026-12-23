@@ -1,0 +1,13 @@
+QA12 OK: hash lookup is case sensitive, two distinct rows
+QA11 past expiry via JPA -> DataIntegrityViolationException / org.hibernate.exception.ConstraintViolationException: could not execute statement [ERROR: new row for relation "refresh_tokens" violates check constraint "ck_refresh_tokens_expiry"
+QA08 OK: findAll after soft-delete of seed role STAFF = [ADMIN, CUSTOMER]; recreate STAFF allowed
+QA14 OK: revoked token still visible (no SQLRestriction), repeat revoke returns 0, unknown family 0
+QA15 events baseline 0
+QA09 revokedAt=2026-12-22T10:00:00Z replacedBy==first? false replacedBy==second? true
+QA10 65-char hash via JPA -> rejected
+QA07 unflushed findById present=true
+QA07 flushed-no-clear findById present=true
+QA07 flushed-no-clear existsById=false
+QA07 flushed-no-clear count-of-u7-by-JPQL=0
+QA07 after clear findById present=false
+QA13 OK: hard delete of user having refresh token blocked by FK
