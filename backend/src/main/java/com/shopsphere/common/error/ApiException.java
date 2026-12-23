@@ -1,35 +1,29 @@
 package com.shopsphere.common.error;
 
 import java.util.Map;
-import org.springframework.http.HttpStatus;
+import lombok.Getter;
 
-/** Base class for domain exceptions that map to a typed error response. */
+/**
+ * Ngoại lệ nghiệp vụ mang một {@link ErrorCode}; {@link GlobalExceptionHandler} đổi nó thành body lỗi.
+ * Thông điệp lấy từ {@link ErrorCode}, {@code details} (trường → thông điệp) là tùy chọn.
+ */
+@Getter
 public class ApiException extends RuntimeException {
 
-    private final HttpStatus status;
-    private final String code;
-    private final transient Map<String, Object> details;
+    private final ErrorCode errorCode;
 
-    public ApiException(HttpStatus status, String code, String message) {
-        this(status, code, message, Map.of());
+    /** Chi tiết theo trường; mặc định rỗng, bất biến. Không đưa giá trị người dùng đã nhập vào đây. */
+    private final transient Map<String, String> details;
+
+    /** Tạo lỗi không kèm chi tiết. */
+    public ApiException(ErrorCode errorCode) {
+        this(errorCode, Map.of());
     }
 
-    public ApiException(HttpStatus status, String code, String message, Map<String, Object> details) {
-        super(message);
-        this.status = status;
-        this.code = code;
+    /** Tạo lỗi kèm chi tiết theo trường ({@code null} được coi là rỗng). */
+    public ApiException(ErrorCode errorCode, Map<String, String> details) {
+        super(errorCode.getMessage());
+        this.errorCode = errorCode;
         this.details = details == null ? Map.of() : Map.copyOf(details);
-    }
-
-    public HttpStatus getStatus() {
-        return status;
-    }
-
-    public String getCode() {
-        return code;
-    }
-
-    public Map<String, Object> getDetails() {
-        return details;
     }
 }

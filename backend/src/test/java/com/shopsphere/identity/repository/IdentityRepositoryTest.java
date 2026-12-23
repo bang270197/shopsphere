@@ -1,6 +1,7 @@
 package com.shopsphere.identity.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.shopsphere.identity.domain.PermissionCode;
 import com.shopsphere.identity.domain.Role;
@@ -26,6 +27,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -184,7 +186,7 @@ class IdentityRepositoryTest {
     /** TC-24: tìm theo email/username không phân biệt hoa/thường và chỉ thấy bản ghi chưa xóa. */
     @Test
     void findsOnlyActiveUsersIgnoringCase() {
-        User deleted = saveUser("old", "A@x.com");
+        User deleted = saveUser("old", "old@x.com");
         deleted.markDeleted(Instant.now());
         users.saveAndFlush(deleted);
         User active = saveUser("Alice", "A@x.com");
@@ -197,6 +199,9 @@ class IdentityRepositoryTest {
         assertThat(users.existsByEmailIgnoreCaseAndDeletedAtIsNull("a@x.com")).isTrue();
         assertThat(users.existsByEmailIgnoreCaseAndDeletedAtIsNull("none@x.com")).isFalse();
         assertThat(users.existsByUsernameIgnoreCaseAndDeletedAtIsNull("alice")).isTrue();
+        // ADR 0015: tài khoản đã xóa mềm vẫn giữ username/email, truy vấn "chưa xóa" không thấy nhưng DB vẫn chặn tái dùng.
+        assertThat(users.existsByEmailIgnoreCaseAndDeletedAtIsNull("old@x.com")).isFalse();
+        assertThatThrownBy(() -> saveUser("OLD", "other@x.com")).isInstanceOf(DataIntegrityViolationException.class);
     }
 
     /** Tra vai trò theo mã chỉ trả vai trò chưa xóa; mapping hiệu lực của user-role và role-permission. */

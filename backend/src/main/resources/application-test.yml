@@ -2,3 +2,10 @@
 app:
   jwt:
     secret: test-only-secret-not-for-real-use-0123456789abcdef
+  security:
+    bcrypt-strength: 4 # hạ cost để test chạy nhanh
+server:
+  address: 127.0.0.1 # test HTTP thật chỉ nghe loopback IPv4, khớp địa chỉ client dùng (ticket 0030, việc 9)
+logging:
+  console:
+    threshold: WARN # build không ồn: console chỉ in WARN trở lên; test bắt log bằng appender riêng

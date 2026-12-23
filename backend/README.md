@@ -27,8 +27,42 @@ Environment variables: `SPRING_PROFILES_ACTIVE` (default `dev`), `SERVER_PORT`, 
 - `prod`: **refuses to start** if `JWT_SECRET` or `SPRING_DATASOURCE_PASSWORD` is missing or equals `CHANGE_ME_LOCAL_ONLY`.
 
 ## Conventions worth knowing
-- Controllers declare paths **without** `/api`; every `@RestController` is served under `/api` automatically.
+- Controllers declare paths **without** a prefix; every `@RestController` is served under `/api/v1` automatically (`ApiPrefixConfig`, ADR 0015). `/actuator/**` is unchanged and not wrapped.
+- Every response under `/api/v1` is wrapped in `ApiResponse`: success `{ "success": true, "data": ..., "timestamp": ... }`. The API only returns JSON and ignores the request `Accept` header; `Instant` values are ISO-8601 UTC with `Z`, truncated to milliseconds.
 - Everything except `/actuator/health` is denied until a feature ticket adds authentication.
-- Errors always use `{ "code", "message", "details" }`; throw `ApiException` subclasses from services.
+- Errors always use `{ "success": false, "error": { "code", "message", "details" }, "timestamp": ... }` with the HTTP status of the `ErrorCode`; services throw `ApiException(ErrorCode)`.
 - Cross-module use goes only through a module's `api` package (enforced by `ModuleBoundaryTest`).
 - Flyway: `src/main/resources/db/migration`. The order module's schema is named `orders` (`order` is a reserved SQL word); the Java package stays `com.shopsphere.order`.
+
+## Logging and request correlation (ADR 0018)
+Logs go to the **console** through Log4j2 (code uses Lombok `@Log4j2`; there is no Logback). One line looks like:
+
+```
+2026-12-23T07:21:20.532Z INFO  [3f2a9c1e-7b1d-4e0a-9a52-0c1d6f7e8a90] [anonymous-20261223072120105] c.s.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 142 ms
+```
+Fields: UTC time, level, `[requestId]`, `[clientMessageId]`, logger, message. **Every line inside a request has both ids**: `clientMessageId` is the value the client sent, or `invalid-<requestId>` on the one request the server rejected for a missing/bad id. Outside a request (startup, shutdown, threads without MDC, `/actuator`, CORS preflight without an id) the line shows `[-] [system]`, e.g. `... INFO  [-] [system] com.shopsphere.ShopSphereApplication - Started ShopSphereApplication in 2.177 seconds`.
+
+- **`X-Client-Message-Id` is required** on every `/api/**` request (except `OPTIONS` preflight). The **client generates it**: `<prefix>-<yyyyMMddHHmmssSSS in UTC>`, where `<prefix>` is the signed-in user's `username` or `anonymous` before login (register, login). Regex `[A-Za-z0-9_.]{1,50}-[0-9]{17}` **and** the 17 digits must be a real calendar date/time (month 13, day 32, hour 25, 30 Feb ... are rejected; years 0000-9999 are accepted, no clock-skew check). A missing, repeated or malformed header gets **`400` `CLIENT_MESSAGE_ID_INVALID`** (standard error envelope) before authentication, so a request without the id to a protected endpoint is `400`, not `401`; the server never generates an id and never echoes the bad value. For a request whose `Origin` is allowed by the existing CORS config, this `400` also carries `Access-Control-Allow-Origin`, `Vary: Origin` and `Access-Control-Expose-Headers`, so the browser can read the error body; an unknown origin gets no CORS headers. `/actuator/**` and CORS preflight do not need it.
+  ```shell
+  # shell: <prefix>-<UTC time with milliseconds> (macOS date has no %N, GNU date does)
+  ID="anonymous-$(date -u +%Y%m%d%H%M%S)$(printf '%03d' $(( $(date +%s) % 1000 )))"   # portable: millis part is a placeholder
+  ID="anonymous-$(date -u +%Y%m%d%H%M%S%3N)"                                           # GNU/Linux
+  curl -i -X POST http://127.0.0.1:8081/api/v1/auth/register \
+    -H 'Content-Type: application/json' -H "X-Client-Message-Id: $ID" \
+    -d '{"username":"customer01","email":"customer01@example.com","password":"StrongPass123","confirmPassword":"StrongPass123","fullName":"Nguyen Van A","phone":"0912345678"}'
+  ```
+  ```javascript
+  // browser / Node: `${username ?? 'anonymous'}-${yyyyMMddHHmmssSSS in UTC}`
+  const clientMessageId = (username) =>
+    `${username ?? 'anonymous'}-${new Date().toISOString().replace(/\D/g, '').slice(0, 17)}`; // 2026-12-23T07:19:04.105Z -> 20261223071904105
+  ```
+- **Every response** carries the server-generated **`X-Request-Id`** (a UUID, also on 400/401/403/404/405/409/500; a client-sent `X-Request-Id` is ignored) and, when the id was valid, **`X-Client-Message-Id`** echoing it (the `400` for a bad id has no `X-Client-Message-Id`). To trace a user report grep for the id the client sent (match the bracketed field so `customer01-...105` does not also match a longer id):
+  - `grep '\[customer01-20261223071904105\]' app.log` lists every line of that request (access line, business line, warnings).
+  - a rejected request: take `X-Request-Id` from the response and `grep '<uuid>' app.log`; its lines carry the temporary id `invalid-<requestId>` (one warning with the reason and length, never the value, then the access line).
+  - the same `clientMessageId` can appear on several calls (client retries); tell them apart by `requestId`.
+  - **ELK:** index `requestId` and `clientMessageId` as separate keyword fields, and split `clientMessageId` into `clientPrefix` (before the last `-`) and `clientTime` (the 17 digits) to filter by user or time. The prefix is **not** an identity (a client can send anyone's name); trusted per-user filtering needs `userId` from the token (later slice). The username is in every log line and response header, so log access and retention must be controlled like personal data (`ops`).
+- The id is echoed in the response header, put on every log line of the request and recorded in the `USER_REGISTERED` event `metadata` (`{"role":"CUSTOMER","clientMessageId":"anonymous-20261223071904105"}`; never `requestId`). Browsers can read both response headers (CORS exposes them) and may send the request header (CORS allows it).
+- **One access line per request** at `INFO` (method, path without query string, status, milliseconds); `/actuator/health` is logged at `DEBUG` only. Business events: `INFO` (e.g. registration with `userId` only), `WARN` for business/validation errors (error code and field names only), `ERROR` with stack trace for unexpected errors.
+- **Levels:** `com.shopsphere` = `INFO`, everything else `WARN`; `dev` profile uses `DEBUG` for `com.shopsphere`. Override with e.g. `LOGGING_LEVEL_COM_SHOPSPHERE=WARN` (no access lines) or `DEBUG`. The `test` profile prints only `WARN`+ to the console.
+- **Never logged:** passwords, hashes, tokens, query strings, bodies, email, phone, full name. The Hibernate `SqlExceptionHelper` logger is off because it prints the duplicate value.
+- Writing a test that asserts on logs: use `com.shopsphere.support.LogCapture` (Log4j2 appender).

@@ -5,12 +5,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.shopsphere.common.api.ApiResponseFactory;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
@@ -19,16 +25,17 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Kiểm {@link GlobalExceptionHandler} ở mức đơn vị (MockMvc độc lập, không Spring context) theo dạng bao mới. */
 class GlobalExceptionHandlerTest {
 
-    record Body(@NotBlank String name) {
+    record Body(@NotBlank(message = "VALIDATION_ERROR") String name) {
     }
 
     @RestController
     static class ThrowingController {
         @GetMapping("/domain")
         String domain() {
-            throw new ApiException(HttpStatus.CONFLICT, "OUT_OF_STOCK", "Not enough stock");
+            throw new ApiException(ErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
         @GetMapping("/boom")
@@ -49,8 +56,11 @@ class GlobalExceptionHandlerTest {
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
         mvc = MockMvcBuilders.standaloneSetup(new ThrowingController())
-                .setControllerAdvice(new GlobalExceptionHandler())
+                .setControllerAdvice(new GlobalExceptionHandler(new ApiResponseFactory(
+                        Clock.fixed(Instant.parse("2026-12-23T03:04:05Z"), ZoneOffset.UTC))))
                 .setValidator(validator)
+                .setMessageConverters(new MappingJackson2HttpMessageConverter(Jackson2ObjectMapperBuilder.json()
+                        .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS).build()))
                 .build();
     }
 
@@ -58,31 +68,33 @@ class GlobalExceptionHandlerTest {
     void apiExceptionBecomesTypedBody() throws Exception {
         mvc.perform(get("/domain"))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("OUT_OF_STOCK"))
-                .andExpect(jsonPath("$.message").value("Not enough stock"))
-                .andExpect(jsonPath("$.details").isMap());
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.error.code").value("EMAIL_ALREADY_EXISTS"))
+                .andExpect(jsonPath("$.error.details").isMap())
+                .andExpect(jsonPath("$.timestamp").value("2026-12-23T03:04:05Z"))
+                .andExpect(jsonPath("$.data").doesNotExist());
     }
 
     @Test
     void unexpectedExceptionDoesNotLeakInternals() throws Exception {
         mvc.perform(get("/boom"))
                 .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
-                .andExpect(jsonPath("$.message").value("An unexpected error occurred"));
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.error.code").value("INTERNAL_SERVER_ERROR"));
     }
 
     @Test
     void validationFailureListsFieldsInDetails() throws Exception {
         mvc.perform(post("/validated").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
-                .andExpect(jsonPath("$.details.name").exists());
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.details.name").exists());
     }
 
     @Test
     void malformedJsonUsesTypedBody() throws Exception {
         mvc.perform(post("/validated").contentType(MediaType.APPLICATION_JSON).content("{nope"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
     }
 }

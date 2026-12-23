@@ -1,0 +1,97 @@
+package com.shopsphere.common.error;
+
+import java.util.Arrays;
+import java.util.Optional;
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+
+/**
+ * Danh mục mã lỗi của API (ADR 0015). Mã chuỗi là hợp đồng với frontend nên không đổi giữa các lần phát hành;
+ * mỗi mã gắn một trạng thái HTTP và thông điệp tiếng Việt hiển thị được cho người dùng. Không hard-code mã hay
+ * thông điệp ở nơi khác: thêm lỗi mới là thêm một giá trị vào đây.
+ */
+@Getter
+public enum ErrorCode {
+
+    /** Dữ liệu gửi lên không hợp lệ (thiếu, sai định dạng, JSON sai, trường lạ). */
+    VALIDATION_ERROR("VALIDATION_ERROR", HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ"),
+    /** Mật khẩu xác nhận không khớp mật khẩu. */
+    PASSWORD_MISMATCH("PASSWORD_MISMATCH", HttpStatus.BAD_REQUEST, "Mật khẩu xác nhận không khớp"),
+    /** Tên đăng nhập đã được dùng (kể cả bởi tài khoản đã xóa mềm). */
+    USERNAME_ALREADY_EXISTS("USERNAME_ALREADY_EXISTS", HttpStatus.CONFLICT, "Tên đăng nhập đã được sử dụng"),
+    /** Email đã được dùng (kể cả bởi tài khoản đã xóa mềm). */
+    EMAIL_ALREADY_EXISTS("EMAIL_ALREADY_EXISTS", HttpStatus.CONFLICT, "Email đã được sử dụng"),
+    /** Lỗi hệ thống bất ngờ; chi tiết chỉ ghi log, không lộ cho client. */
+    INTERNAL_SERVER_ERROR("INTERNAL_SERVER_ERROR", HttpStatus.INTERNAL_SERVER_ERROR,
+            "Đã xảy ra lỗi hệ thống, vui lòng thử lại sau"),
+    /** Chưa đăng nhập hoặc thông tin xác thực không hợp lệ. */
+    UNAUTHORIZED("UNAUTHORIZED", HttpStatus.UNAUTHORIZED, "Bạn cần đăng nhập để thực hiện thao tác này"),
+    /** Đã đăng nhập nhưng không có quyền. */
+    FORBIDDEN("FORBIDDEN", HttpStatus.FORBIDDEN, "Bạn không có quyền thực hiện thao tác này"),
+    /** Không tìm thấy tài nguyên hoặc đường dẫn. */
+    NOT_FOUND("NOT_FOUND", HttpStatus.NOT_FOUND, "Không tìm thấy tài nguyên yêu cầu"),
+    /** Phương thức HTTP không được hỗ trợ cho đường dẫn này. */
+    METHOD_NOT_ALLOWED("METHOD_NOT_ALLOWED", HttpStatus.METHOD_NOT_ALLOWED,
+            "Phương thức HTTP không được hỗ trợ cho đường dẫn này"),
+    /** Content-Type của request không được hỗ trợ. */
+    UNSUPPORTED_MEDIA_TYPE("UNSUPPORTED_MEDIA_TYPE", HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+            "Định dạng nội dung không được hỗ trợ"),
+    /**
+     * Header {@code X-Client-Message-Id} thiếu, gửi nhiều lần hoặc sai định dạng (ADR 0018, ticket 0030 Phase 3). Chỉ
+     * trả cho {@code /api/**}; thông điệp không bao giờ chứa lại giá trị đã gửi.
+     */
+    CLIENT_MESSAGE_ID_INVALID("CLIENT_MESSAGE_ID_INVALID", HttpStatus.BAD_REQUEST,
+            "Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, "
+                    + "ví dụ anonymous-20261223071904105"),
+
+    // Mã thông điệp theo trường: dùng làm message của constraint (conventions mục 5) và hiện trong error.details,
+    // không bao giờ là error.code của một response (error.code của lỗi validation luôn là VALIDATION_ERROR).
+
+    /** Trường bắt buộc bị thiếu hoặc rỗng. */
+    FIELD_REQUIRED("FIELD_REQUIRED", HttpStatus.BAD_REQUEST, "Trường này là bắt buộc"),
+    /** Tên đăng nhập sai định dạng hoặc độ dài. */
+    USERNAME_INVALID("USERNAME_INVALID", HttpStatus.BAD_REQUEST,
+            "Tên đăng nhập gồm 4 đến 50 ký tự là chữ cái không dấu, chữ số, dấu gạch dưới hoặc dấu chấm, "
+                    + "và phải bắt đầu, kết thúc bằng chữ cái hoặc chữ số"),
+    /** Tên đăng nhập thuộc danh sách tên dành riêng. */
+    USERNAME_RESERVED("USERNAME_RESERVED", HttpStatus.BAD_REQUEST,
+            "Tên đăng nhập này được dành riêng, vui lòng chọn tên khác"),
+    /** Email sai định dạng hoặc quá dài. */
+    EMAIL_INVALID("EMAIL_INVALID", HttpStatus.BAD_REQUEST,
+            "Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)"),
+    /** Mật khẩu ngắn hơn mức tối thiểu. */
+    PASSWORD_TOO_SHORT("PASSWORD_TOO_SHORT", HttpStatus.BAD_REQUEST, "Mật khẩu phải có ít nhất 8 ký tự"),
+    /** Mật khẩu vượt giới hạn 72 byte của BCrypt. */
+    PASSWORD_TOO_LONG("PASSWORD_TOO_LONG", HttpStatus.BAD_REQUEST,
+            "Mật khẩu quá dài (tối đa 72 byte, ký tự có dấu chiếm nhiều byte hơn)"),
+    /** Mật khẩu chứa ký tự NUL (có thể bị cắt ngầm ở một số triển khai BCrypt) hoặc surrogate lẻ (bị đổi thành {@code ?}). */
+    PASSWORD_INVALID("PASSWORD_INVALID", HttpStatus.BAD_REQUEST,
+            "Mật khẩu không được chứa ký tự NUL hoặc ký tự Unicode không hợp lệ (surrogate lẻ)"),
+    /** Họ tên rỗng, vượt 150 ký tự (code point), chứa ký tự điều khiển, surrogate lẻ hoặc ký tự tàng hình/tách dòng. */
+    FULL_NAME_INVALID("FULL_NAME_INVALID", HttpStatus.BAD_REQUEST,
+            "Họ và tên gồm 1 đến 150 ký tự và không được chứa ký tự điều khiển, ký tự tàng hình, "
+                    + "dấu tách dòng hay ký tự Unicode không hợp lệ"),
+    /** Số điện thoại sai định dạng. */
+    PHONE_INVALID("PHONE_INVALID", HttpStatus.BAD_REQUEST,
+            "Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0");
+
+    /** Mã chuỗi ổn định trả về trong {@code error.code} (luôn trùng tên enum). */
+    private final String code;
+
+    /** Trạng thái HTTP đi kèm. */
+    private final HttpStatus httpStatus;
+
+    /** Thông điệp tiếng Việt, không chứa giá trị người dùng đã nhập. */
+    private final String message;
+
+    ErrorCode(String code, HttpStatus httpStatus, String message) {
+        this.code = code;
+        this.httpStatus = httpStatus;
+        this.message = message;
+    }
+
+    /** Tra mã theo chuỗi; dùng để đổi {@code message} của constraint (là tên một mã) thành thông điệp thật. */
+    public static Optional<ErrorCode> fromCode(String code) {
+        return Arrays.stream(values()).filter(c -> c.code.equals(code)).findFirst();
+    }
+}

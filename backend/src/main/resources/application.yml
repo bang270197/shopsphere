@@ -15,6 +15,20 @@ spring:
           time_zone: UTC # thời gian lưu và đọc theo UTC (Design v1.0 mục 2)
     hibernate:
       ddl-auto: validate # schema is owned by Flyway; never update/create
+  autoconfigure:
+    # Ứng dụng xác thực bằng JWT, không có người dùng mặc định: bỏ UserDetailsService tự sinh (và dòng log mật khẩu sinh sẵn).
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  jackson:
+    # JSON chặt (ADR 0015 điểm 4), áp mọi endpoint; mỗi vi phạm ra 400 VALIDATION_ERROR dạng bao.
+    deserialization:
+      fail-on-unknown-properties: true # trường lạ bị từ chối
+      fail-on-trailing-tokens: true # dữ liệu thừa sau JSON bị từ chối
+    mapper:
+      allow-coercion-of-scalars: false # số/boolean không bị ép thành chuỗi
+    parser:
+      strict-duplicate-detection: true # khóa JSON trùng bị từ chối
+    serialization:
+      write-dates-as-timestamps: false # Instant ra ISO-8601 UTC có hậu tố Z
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -35,5 +49,7 @@ app:
   jwt:
     secret: ${JWT_SECRET:}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  security:
+    bcrypt-strength: ${BCRYPT_STRENGTH:10} # cost của BCrypt
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}

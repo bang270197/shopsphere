@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Cấu hình Log4j2 (ADR 0018). Ghi ra console (Docker thu thập); thời gian UTC ISO-8601; mỗi dòng có requestId và
+  clientMessageId lấy từ MDC (CorrelationFilter). Ngoài request (khởi động, luồng không có MDC) hiển thị mặc định
+  requestId = "-" và clientMessageId = "system" bằng %equals{%X{khóa}}{}{mặc định} (thay giá trị rỗng, tính theo từng sự
+  kiện). Không dùng $${ctx:khóa:-mặc định}: tra cứu ctx đọc MDC của LUỒNG HIỆN TẠI chứ không phải của sự kiện, nên sai
+  khi layout chạy khác luồng (appender bất đồng bộ) và không kiểm thử được bằng sự kiện dựng sẵn (đã đo, ticket 0030).
+  Mức log đặt qua logging.level.* trong application*.yml (mặc định ở đây:
+  com.shopsphere=INFO, còn lại WARN). Ngưỡng console có thể nâng bằng logging.console.threshold (profile test dùng
+  WARN để build không ồn; test bắt log bằng appender riêng nên không bị ảnh hưởng).
+-->
+<Configuration status="WARN" shutdownHook="disable">
+    <Properties>
+        <Property name="LOG_PATTERN">%d{yyyy-MM-dd'T'HH:mm:ss.SSS'Z'}{UTC} %-5level [%equals{%X{requestId}}{}{-}] [%equals{%X{clientMessageId}}{}{system}] %logger{36} - %encode{%msg}{CRLF}%n</Property>
+    </Properties>
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <ThresholdFilter level="${spring:logging.console.threshold:-ALL}" onMatch="ACCEPT" onMismatch="DENY"/>
+            <PatternLayout pattern="${LOG_PATTERN}" charset="UTF-8"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <Logger name="com.shopsphere" level="INFO"/>
+        <!-- Hibernate ghi "Detail: Key (...)=(<username/email>)" khi vi phạm unique; tắt hẳn, lỗi vẫn được xử lý và trả 409. -->
+        <Logger name="org.hibernate.engine.jdbc.spi.SqlExceptionHelper" level="OFF"/>
+        <Root level="WARN">
+            <AppenderRef ref="Console"/>
+        </Root>
+    </Loggers>
+</Configuration>

@@ -2,7 +2,7 @@ package com.shopsphere.identity.domain;
 
 /**
  * Loại sự kiện bảo mật (cột {@code user_security_events.event_type}), 22 giá trị: 10 giá trị của thiết kế v1.0,
- * {@code REGISTERED} (ADR 0011) và 11 giá trị bổ sung theo ADR 0013 (nguyên tắc 6: audit mọi thao tác bảo mật quan trọng).
+ * {@code USER_REGISTERED} (ADR 0011, 0015) và 11 giá trị bổ sung theo ADR 0013 (nguyên tắc 6: audit mọi thao tác bảo mật quan trọng).
  * DB không check cột này vì danh sách còn mở rộng; thêm giá trị mới ở đây khi có chức năng tương ứng.
  */
 public enum SecurityEventType {
@@ -27,7 +27,7 @@ public enum SecurityEventType {
     /** Thu hồi vai trò khỏi người dùng. */
     ROLE_REVOKED,
     /** Đăng ký tài khoản mới. */
-    REGISTERED,
+    USER_REGISTERED,
     /** Tạo tài khoản ADMIN đầu tiên bằng cơ chế bootstrap (ADR 0012). */
     ADMIN_BOOTSTRAPPED,
     /** Kích hoạt (mở lại) tài khoản. */

@@ -143,15 +143,21 @@ class IdentityEnumTest {
                 .isEqualTo(UserStatus.values().length);
     }
 
-    /** TC-08 (0026): SecurityEventType có đúng 22 giá trị (10 của v1.0, REGISTERED và 11 giá trị của ADR 0013). */
+    /** TC-08 (0026): SecurityEventType có đúng 22 giá trị (10 của v1.0, USER_REGISTERED và 11 giá trị của ADR 0013). */
     @Test
     void securityEventTypeHasTwentyTwoValues() {
         assertThat(names(SecurityEventType.class)).hasSize(22).containsExactlyInAnyOrder(
                 "LOGIN_SUCCESS", "LOGIN_FAILED", "LOGOUT", "PASSWORD_CHANGED", "PASSWORD_RESET", "ACCOUNT_LOCKED",
-                "ACCOUNT_UNLOCKED", "ACCOUNT_DISABLED", "ROLE_ASSIGNED", "ROLE_REVOKED", "REGISTERED",
+                "ACCOUNT_UNLOCKED", "ACCOUNT_DISABLED", "ROLE_ASSIGNED", "ROLE_REVOKED", "USER_REGISTERED",
                 "ADMIN_BOOTSTRAPPED", "ACCOUNT_ACTIVATED", "ACCOUNT_DELETED", "ROLE_CREATED", "ROLE_UPDATED",
                 "ROLE_DELETED", "ROLE_PERMISSION_GRANTED", "ROLE_PERMISSION_REVOKED", "ACCESS_DENIED",
                 "TOKEN_REFRESHED", "TOKEN_REUSE_DETECTED");
+    }
+
+    /** TC-20 (0027): giá trị cũ REGISTERED đã đổi tên thành USER_REGISTERED, không còn tồn tại. */
+    @Test
+    void registeredWasRenamedToUserRegistered() {
+        assertThat(names(SecurityEventType.class)).contains("USER_REGISTERED").doesNotContain("REGISTERED");
     }
 
     /** TC-08 (0026): mọi giá trị SecurityEventType lưu được và cột chứa đúng tên enum (STRING, DB không check). */

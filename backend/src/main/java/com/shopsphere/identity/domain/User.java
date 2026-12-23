@@ -37,12 +37,12 @@ import lombok.ToString;
 @ToString(onlyExplicitlyIncluded = true, callSuper = true)
 public class User extends SoftDeletableAuditableEntity {
 
-    /** Tên đăng nhập; duy nhất không phân biệt hoa/thường trong các tài khoản chưa xóa. */
-    @Column(nullable = false)
+    /** Tên đăng nhập (tối đa 50); duy nhất không phân biệt hoa/thường và không bao giờ tái dùng, kể cả sau xóa mềm (ADR 0015). */
+    @Column(nullable = false, length = 50)
     @ToString.Include
     private String username;
 
-    /** Email; duy nhất không phân biệt hoa/thường trong các tài khoản chưa xóa. */
+    /** Email; duy nhất không phân biệt hoa/thường và không bao giờ tái dùng, kể cả sau xóa mềm (ADR 0015). */
     @Column(nullable = false)
     @ToString.Include
     private String email;

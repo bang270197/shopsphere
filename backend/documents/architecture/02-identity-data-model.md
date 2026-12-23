@@ -1,14 +1,16 @@
 # Mô hình dữ liệu — module `identity`
 
-Nguồn sự thật: migration `src/main/resources/db/migration/V2__identity_rbac.sql` và `V3__identity_refresh_tokens.sql` (tickets [0024](../../../management/backlog/0024-identity-rbac-foundation.md), [0025](../../../management/backlog/0025-identity-entity-finalization.md) và [0026](../../../management/backlog/0026-identity-security-principles-entities.md), ADR [0009](../../../management/decisions/0009-adopt-identity-access-design-v1.md), [0011](../../../management/decisions/0011-customer-profile-columns-stay-in-users.md) và [0013](../../../management/decisions/0013-identity-security-principles.md)), theo thiết kế gốc [`ShopSphere_Identity_Access_Database_Design_v1.0.md`](../../../management/decisions/ShopSphere_Identity_Access_Database_Design_v1.0.md). Mọi bảng nằm trong schema `identity`. Mọi migration sau này đổi bảng của `identity` **phải cập nhật tài liệu này trong cùng thay đổi**.
+Nguồn sự thật: migration `src/main/resources/db/migration/V2__identity_rbac.sql`, `V3__identity_refresh_tokens.sql` và `V4__identity_user_unique_never_reused.sql` (tickets [0024](../../../management/backlog/0024-identity-rbac-foundation.md), [0025](../../../management/backlog/0025-identity-entity-finalization.md) và [0026](../../../management/backlog/0026-identity-security-principles-entities.md) và [0027](../../../management/backlog/0027-api-foundation-envelope-errorcode.md), ADR [0009](../../../management/decisions/0009-adopt-identity-access-design-v1.md), [0015](../../../management/decisions/0015-register-api-contract-and-api-conventions.md), [0011](../../../management/decisions/0011-customer-profile-columns-stay-in-users.md) và [0013](../../../management/decisions/0013-identity-security-principles.md)), theo thiết kế gốc [`ShopSphere_Identity_Access_Database_Design_v1.0.md`](../../../management/decisions/ShopSphere_Identity_Access_Database_Design_v1.0.md). Mọi bảng nằm trong schema `identity`. Mọi migration sau này đổi bảng của `identity` **phải cập nhật tài liệu này trong cùng thay đổi**.
 
-**Khác thiết kế gốc v1.0 (mục 5.1 `users`):** theo ADR 0011, bốn cột hồ sơ khách `full_name`, `phone`, `gender`, `birth_date` **ở lại trong `users`** (v1.0 đã bỏ chúng sang một schema `customer` chưa tồn tại); `username` do người dùng nhập; thêm sự kiện `REGISTERED`. Mọi phần khác theo v1.0.
+**Khác thiết kế gốc v1.0 (mục 5.1 `users`):** theo ADR 0011, bốn cột hồ sơ khách `full_name`, `phone`, `gender`, `birth_date` **ở lại trong `users`** (v1.0 đã bỏ chúng sang một schema `customer` chưa tồn tại); `username` do người dùng nhập; thêm sự kiện `USER_REGISTERED`. Mọi phần khác theo v1.0.
+
+**Khác thiết kế gốc v1.0 (ADR 0015, ticket 0027):** v1.0 mục 8.2 và 11.2 cho **tái dùng** username/email sau xóa mềm (unique có điều kiện). Owner quyết định ngược lại: `users.username` và `users.email` **không bao giờ được tái dùng**, kể cả tài khoản đã xóa mềm, nên `ux_users_username_lower` và `ux_users_email_lower` **không còn điều kiện `WHERE deleted_at IS NULL`** (migration `V4`, tạo lại cùng tên); `username` giảm từ `varchar(100)` còn `varchar(50)`; `SecurityEventType.REGISTERED` đổi tên thành `USER_REGISTERED`. Ứng dụng không hard-delete `User` (ArchUnit canh). Chỉ hai cột này đổi: `roles.code`, `permissions.code`, `user_roles`, `role_permissions` vẫn unique có điều kiện.
 
 **Khác thiết kế gốc v1.0 (ADR 0013, ticket 0026):** v1.0 mục 1.2 không có bảng `refresh_tokens` ("khi thực sự cần"); Owner chọn chiến lược access token 15 phút + refresh token xoay vòng nên **thêm bảng `refresh_tokens`** (migration `V3`, mục 3.7), **mở rộng `SecurityEventType` từ 10 lên 22 loại** (mục 5), **thêm `@SQLRestriction` cho 5 entity xóa mềm** (mục 2) và **cờ quyền chỉ-ADMIN** `PermissionCode.isAdminOnly()` (mục 7). Số khóa ngoại nội bộ từ 4 lên 5 (v1.0 mục 7 cho phép FK nội bộ schema).
 
 Mô hình RBAC: **quyền gắn vào vai trò, người dùng chỉ được gán vai trò**. Quyền hiệu lực của một người = hợp quyền của mọi vai trò họ đang có, tính trên các bản ghi chưa xóa mềm (mục 6).
 
-*Cập nhật lần cuối: 2026-12-22 (ticket 0026: bảng `refresh_tokens` (V3), `@SQLRestriction`, 22 loại sự kiện, quyền chỉ-ADMIN, chiến lược JWT).*
+*Cập nhật lần cuối: 2026-12-23 (ticket 0028: không đổi schema, thêm 2 truy vấn native kiểm trùng gồm cả bản ghi đã xóa mềm và luồng đăng ký ghi 3 bản ghi trong một transaction; trước đó ticket 0027: `V4` — unique `username`/`email` không điều kiện và không tái dùng, `username` `varchar(50)`, `USER_REGISTERED`; trước đó 2026-12-22 ticket 0026: bảng `refresh_tokens` (V3), `@SQLRestriction`, 22 loại sự kiện, quyền chỉ-ADMIN, chiến lược JWT).*
 
 ## 1. Sơ đồ quan hệ (ER)
 
@@ -25,8 +27,8 @@ erDiagram
 
     users {
         uuid id PK
-        varchar username "unique lower(), chưa xóa"
-        varchar email "unique lower(), chưa xóa"
+        varchar username "50, unique lower(), không tái dùng"
+        varchar email "unique lower(), không tái dùng"
         varchar password_hash
         varchar full_name "NOT NULL"
         varchar phone "NOT NULL, 0 + 9 chữ số, không unique"
@@ -109,7 +111,7 @@ erDiagram
 - **Khóa chính:** cả 7 bảng đều `uuid PRIMARY KEY DEFAULT gen_random_uuid()`. Hai bảng nối (`user_roles`, `role_permissions`) có id UUID riêng, không dùng khóa kép.
 - **Thời gian:** mọi cột `*_at`, `locked_until` là `timestamptz`; ứng dụng đọc/ghi theo UTC (`spring.jpa.properties.hibernate.jdbc.time_zone=UTC`).
 - **Xóa mềm:** `users`, `roles`, `permissions`, `user_roles`, `role_permissions` có `deleted_at`; `NULL` là hiện hành. `user_security_events` chỉ ghi thêm; `refresh_tokens` **không** xóa mềm (thu hồi bằng `revoked_at`). Entity xóa mềm gắn `@SQLRestriction("deleted_at IS NULL")` (ADR 0013): xem mục 2.1.
-- **Duy nhất có điều kiện:** các unique index đều `WHERE deleted_at IS NULL`, nên sau khi xóa mềm có thể dùng lại giá trị (chính sách tái sử dụng chưa được Owner xác nhận về nghiệp vụ, ADR 0009 điểm 2).
+- **Duy nhất có điều kiện:** unique của `roles.code`, `permissions.code`, `user_roles` và `role_permissions` có `WHERE deleted_at IS NULL`, nên sau xóa mềm dùng lại được giá trị. **Ngoại lệ (ADR 0015, `V4`):** `ux_users_username_lower` và `ux_users_email_lower` **không có điều kiện** nên username/email của tài khoản đã xóa mềm vẫn bị giữ, không ai đăng ký lại được.
 - **Khóa ngoại:** đúng 5 FK nội bộ (bảng dưới). `assigned_by`, `actor_user_id`, `user_security_events.user_id` là tham chiếu logic, cố ý không FK.
 
 | Bảng nguồn | Cột | Bảng đích |
@@ -136,10 +138,10 @@ erDiagram
 | Cột | Kiểu | Null | Mặc định | Ý nghĩa |
 |---|---|---|---|---|
 | `id` | uuid | không | `gen_random_uuid()` | Khóa chính |
-| `username` | varchar(100) | không | | Tên đăng nhập |
+| `username` | varchar(50) | không | | Tên đăng nhập (đổi từ 100 xuống 50 bởi `V4`) |
 | `email` | varchar(255) | không | | Email |
 | `password_hash` | varchar(255) | không | | Mật khẩu đã băm (BCrypt ở lát sau), không bao giờ plaintext |
-| `full_name` | varchar(150) | không | | Họ và tên đầy đủ |
+| `full_name` | varchar(150) | không | | Họ và tên đầy đủ. API đăng ký kiểm 1–150 code point, không rỗng sau khi cắt khoảng trắng Unicode (gồm NBSP), không có ký tự điều khiển (Postgres không nhận NUL trong `text`), surrogate lẻ (UTF-8 đổi thành `?`), U+2028/U+2029 hay ký tự định dạng tàng hình (trừ ZWJ/ZWNJ nối hai ký tự nhìn thấy) |
 | `phone` | varchar(10) | không | | Số điện thoại: 10 chữ số, bắt đầu bằng 0; **không unique** |
 | `gender` | varchar(10) | có | | Giới tính (enum `Gender`) |
 | `birth_date` | date | có | | Ngày sinh |
@@ -153,8 +155,8 @@ erDiagram
 | `deleted_at` | timestamptz | có | | Mốc xóa mềm |
 
 **Khóa / chỉ mục / ràng buộc:**
-- `ux_users_username_lower` unique `(lower(username)) WHERE deleted_at IS NULL`
-- `ux_users_email_lower` unique `(lower(email)) WHERE deleted_at IS NULL`
+- `ux_users_username_lower` unique `(lower(username))` — **không** điều kiện, không tái dùng sau xóa mềm (`V4`, ADR 0015)
+- `ux_users_email_lower` unique `(lower(email))` — **không** điều kiện, không tái dùng sau xóa mềm (`V4`, ADR 0015)
 - `ix_users_status` `(status)`
 - `ck_users_phone`: `phone ~ '^0[0-9]{9}$'`
 - `ck_users_gender`: `gender IN ('MALE','FEMALE','OTHER')` (null vẫn hợp lệ)
@@ -300,7 +302,7 @@ Khi thêm quyền mới, migration của module đó phải thêm dòng `permiss
 
 ## 5. Loại sự kiện bảo mật (`event_type`) — 22 giá trị
 
-10 giá trị của Design v1.0, `REGISTERED` (ADR 0011) và 11 giá trị bổ sung theo ADR 0013 (nguyên tắc 6). DB không check `event_type` nên mở rộng không đổi schema.
+10 giá trị của Design v1.0, `USER_REGISTERED` (ADR 0011, đổi tên từ `REGISTERED` bởi ADR 0015) và 11 giá trị bổ sung theo ADR 0013 (nguyên tắc 6). DB không check `event_type` nên mở rộng không đổi schema.
 
 | Giá trị | Ý nghĩa |
 |---|---|
@@ -314,7 +316,7 @@ Khi thêm quyền mới, migration của module đó phải thêm dòng `permiss
 | `ACCOUNT_DISABLED` | Vô hiệu hóa tài khoản |
 | `ROLE_ASSIGNED` | Gán vai trò cho người dùng |
 | `ROLE_REVOKED` | Thu hồi vai trò khỏi người dùng |
-| `REGISTERED` | Đăng ký tài khoản mới (ADR 0011) |
+| `USER_REGISTERED` | Đăng ký tài khoản mới (ADR 0011; tên cũ `REGISTERED`, đổi bởi ADR 0015) |
 | `ADMIN_BOOTSTRAPPED` | Tạo ADMIN đầu tiên bằng bootstrap (ADR 0012) |
 | `ACCOUNT_ACTIVATED` | Kích hoạt (mở lại) tài khoản |
 | `ACCOUNT_DELETED` | Xóa mềm tài khoản |
@@ -332,13 +334,13 @@ Quy tắc: không ghi mật khẩu, access/refresh token, `phone`, `email` hay t
 ## 6. Quy tắc nghiệp vụ gắn với dữ liệu
 
 - **Quyền hiệu lực** = chuỗi `users → user_roles → roles → role_permissions → permissions`, lọc `deleted_at IS NULL` ở cả 5 bảng (người dùng, hai bảng nối, vai trò, quyền). `PermissionRepository.findEffectiveCodesByUserId` làm đúng việc này; không có quyền thì trả tập rỗng. Role/Permission đang gán bị xóa mềm thì không được tính (ADR 0009 điểm 5). Hiện chưa lọc theo `users.status`: kiểm `status`/`locked_until` thuộc lát đăng nhập.
-- **Tìm tài khoản** theo email/username không phân biệt hoa/thường, chỉ bản ghi chưa xóa.
+- **Tìm tài khoản** theo email/username không phân biệt hoa/thường, chỉ bản ghi chưa xóa (dùng cho đăng nhập). **Kiểm trùng khi đăng ký** phải xét cả bản ghi đã xóa mềm (truy vấn native cố ý bỏ qua `@SQLRestriction`, ADR 0015 mục 16) vì username/email không bao giờ được tái dùng.
 - **Bảo vệ ADMIN** (không xóa/đổi mã vai trò `ADMIN`, ADMIN cuối cùng, chỉ ADMIN gán/thu hồi vai trò, không tự đăng ký ra ADMIN) thực thi ở service ở các lát sau, không chỉ dựa vào cột `is_system`/`is_assignable`.
 - **Bootstrap ADMIN đầu tiên** chưa làm: sau `V2` chưa có tài khoản nào.
 - **Gán/thu hồi vai trò** phải ghi `ROLE_ASSIGNED`/`ROLE_REVOKED` (lát quản trị).
 - **Ngưỡng đăng nhập sai / thời gian khóa** do lát đăng nhập quyết (truyền vào `User.recordLoginFailure`); quy tắc khóa nằm trong entity (mục 10).
-- **Chuẩn hóa dữ liệu vào** (ADR 0011): email lưu chữ thường và đã cắt khoảng trắng, username chỉ cắt khoảng trắng — làm ở service đăng ký, không ở entity.
-- Xóa cứng `users` không động tới `user_security_events` (không FK).
+- **Chuẩn hóa dữ liệu vào** (ADR 0015 mục 8, thay quy tắc 'email chữ thường' của ADR 0011): username và email chỉ cắt khoảng trắng đầu/cuối, giữ nguyên hoa/thường để hiển thị; so sánh bằng `LOWER()`. Làm ở service đăng ký, không ở entity.
+- Xóa cứng `users` không động tới `user_security_events` (không FK). Ứng dụng **không** hard-delete `User`: ArchUnit (`UserHardDeleteRuleTest`) cấm gọi `UserRepository.delete*`; username/email đã dùng không bao giờ được trả lại.
 
 ## 7. Enum Java khớp với DB
 
@@ -390,7 +392,7 @@ classDiagram
 `deleted_at` nằm ở hai lớp vì Java chỉ cho kế thừa một lớp cha. Test `BaseEntityTest.everyEntityMapsExactlyTheColumnsOfItsTable` chứng minh mỗi entity ánh xạ đúng và đủ cột của bảng. Entity không định nghĩa `equals/hashCode` tự động (ADR 0008); `User.toString()` chỉ in id, username, email, status (không in `passwordHash`, `phone`, `fullName`).
 
 ## 9. Cách tạo lại DB dev
-`V2` đã được viết lại tại chỗ (ADR 0009). DB dev nào đã chạy `V2` cũ (trước khi Owner commit) sẽ báo lỗi checksum của Flyway: xóa DB dev rồi chạy lại. Từ lúc Owner commit, `V2` là bất biến; DB đã chạy `V2` hiện tại chỉ cần chạy tiếp `V3` (không cần xóa). Thay đổi sau đó đi bằng migration `V4+` và cập nhật tài liệu này.
+`V2` đã được viết lại tại chỗ (ADR 0009). DB dev nào đã chạy `V2` cũ (trước khi Owner commit) sẽ báo lỗi checksum của Flyway: xóa DB dev rồi chạy lại. Từ lúc Owner commit, `V2` và `V3` là bất biến; DB đã chạy chúng chỉ cần chạy tiếp `V4` (không cần xóa). `V4` an toàn vì bảng `users` còn rỗng; nếu DB đã có dữ liệu thì kiểm trùng `lower(username)`, `lower(email)` và `username` dài hơn 50 trước (câu SELECT nằm trong comment của file `V4`). Thay đổi sau đó đi bằng migration `V4+` và cập nhật tài liệu này.
 
 ## 10. Hành vi của entity
 
@@ -451,5 +453,7 @@ Entity không có setter; thời điểm hiện tại do người gọi truyền
 - Phần entity/schema của chiến lược này (bảng, repository thu hồi, cờ) nằm ở ticket 0026; ký/đọc JWT, băm, xoay vòng, thu hồi hàng loạt khi đổi quyền là việc của các lát service/API sau.
 
 ## 11. Ghi chú thay đổi
+- **2026-12-23 (ticket 0027, ADR 0015):** thêm `V4__identity_user_unique_never_reused.sql` (xóa và tạo lại `ux_users_username_lower`, `ux_users_email_lower` cùng tên nhưng không điều kiện `WHERE`; `username` `varchar(50)`; không sửa `V2`/`V3`); `SecurityEventType.REGISTERED` đổi thành `USER_REGISTERED` (vẫn 22 giá trị); `User.username` có `length = 50`; thêm quy tắc ArchUnit cấm hard-delete `User`. Các test/tài liệu từng khẳng định 'tái dùng được sau xóa mềm' (tickets 0024, 0025) bị thay.
 - **2026-12-22 (ticket 0026):** thêm `V3__identity_refresh_tokens.sql` (bảng `refresh_tokens`, FK thứ 5; không sửa `V2`), entity/repository `RefreshToken`, `@SQLRestriction("deleted_at IS NULL")` trên 5 entity xóa mềm, `SecurityEventType` 22 giá trị, `PermissionCode.isAdminOnly()`, `Role.isSystemAdmin()`. Lệch Design v1.0 có chủ ý, xem ADR 0013.
 - **2026-12-22 (ticket 0025):** thêm `full_name`, `phone`, `gender`, `birth_date` và hai check constraint vào `users` (sửa `V2` tại chỗ, ADR 0011; DB dev đã chạy `V2` cũ phải xóa); thêm `Gender`, `SecurityEventType.REGISTERED`; thay `@Setter status` bằng method nghiệp vụ; thêm hành vi cho `Role`, `UserRole`, `RolePermission`.
+- **2026-12-23 (ticket 0028):** không đổi schema. `UserRepository` thêm `existsUsernameIncludingDeleted` / `existsEmailIncludingDeleted` (native, `lower()`, cố ý bỏ qua xóa mềm vì `@SQLRestriction`). Đăng ký (`POST /api/v1/auth/register`) ghi trong **một transaction** `users` (ACTIVE, `password_changed_at` = lúc tạo), `user_roles` (`CUSTOMER`, `assigned_by` NULL) và `user_security_events` (`USER_REGISTERED`, `SUCCESS`, `actor_user_id` NULL, `metadata={"role":"CUSTOMER"}`); vi phạm `ux_users_username_lower`/`ux_users_email_lower` lúc đồng thời được dịch thành 409 theo tên chỉ mục. Xem `management/docs/backlog-0028-identity-register-api/api-design-java-api.md`.

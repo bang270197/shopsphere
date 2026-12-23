@@ -33,6 +33,11 @@ class IdentitySchemaTest {
             "users", "roles", "user_roles", "permissions", "role_permissions", "user_security_events",
             "refresh_tokens");
 
+    /** Checksum Flyway của V1, V2, V3 tại thời điểm đã commit và push (đo từ Postgres thật). */
+    private static final int V1_CHECKSUM = -2001703358;
+    private static final int V2_CHECKSUM = 1225207720;
+    private static final int V3_CHECKSUM = 1765517362;
+
     @Container
     @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
@@ -97,9 +102,9 @@ class IdentitySchemaTest {
                 String.class, roleCode);
     }
 
-    /** TC-01 (0026): đúng 7 bảng (6 bảng cũ và refresh_tokens); Flyway đã áp V1, V2, V3 thành công. */
+    /** TC-01 (0026, 0027): đúng 7 bảng (6 bảng cũ và refresh_tokens); Flyway đã áp V1, V2, V3, V4 thành công. */
     @Test
-    void createsExactlySevenTablesAndFlywayAppliedV1ToV3() {
+    void createsExactlySevenTablesAndFlywayAppliedV1ToV4() {
         List<String> tables = jdbc.queryForList(
                 "select table_name from information_schema.tables "
                         + "where table_schema = 'identity' and table_type = 'BASE TABLE' "
@@ -108,7 +113,7 @@ class IdentitySchemaTest {
         assertThat(tables).containsExactlyInAnyOrderElementsOf(SEVEN_TABLES);
         List<String> versions = jdbc.queryForList(
                 "select version from flyway_schema_history where success order by installed_rank", String.class);
-        assertThat(versions).containsExactly("1", "2", "3");
+        assertThat(versions).containsExactly("1", "2", "3", "4");
     }
 
     /** TC-02: cột id của cả 7 bảng đều là uuid. */
@@ -242,17 +247,60 @@ class IdentitySchemaTest {
                 .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ux_users_username_lower");
     }
 
-    /** TC-08: sau khi xóa mềm, email và username được dùng lại. */
+    /** TC-03 (0027): username/email của tài khoản đã xóa mềm KHÔNG được dùng lại (không phân biệt hoa/thường). */
     @Test
-    void allowsReusingEmailAndUsernameAfterSoftDelete() {
-        UUID old = insertUser("alice", "a@x.com");
+    void rejectsReusingEmailAndUsernameAfterSoftDelete() {
+        UUID old = insertUser("Customer01", "a@x.com");
         jdbc.update("update identity.users set deleted_at = now() where id = ?", old);
 
-        UUID fresh = insertUser("alice", "a@x.com");
+        assertThatThrownBy(() -> insertUser("customer01", "b@x.com"))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ux_users_username_lower");
+        assertThatThrownBy(() -> insertUser("other", "A@X.COM"))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ux_users_email_lower");
+        assertThat(jdbc.queryForObject("select count(*) from identity.users", Integer.class)).isEqualTo(1);
+    }
 
-        assertThat(fresh).isNotEqualTo(old);
-        assertThat(jdbc.queryForObject("select count(*) from identity.users where lower(email) = 'a@x.com'",
-                Integer.class)).isEqualTo(2);
+    /** TC-02 (0027): hai chỉ mục users là unique trên lower(...) và KHÔNG có điều kiện WHERE; các partial unique khác giữ nguyên. */
+    @Test
+    void userUniqueIndexesAreUnconditionalAndOthersStayPartial() {
+        assertThat(indexDefinition("ux_users_username_lower"))
+                .contains("CREATE UNIQUE INDEX").contains("lower((username)::text)").doesNotContain("WHERE");
+        assertThat(indexDefinition("ux_users_email_lower"))
+                .contains("CREATE UNIQUE INDEX").contains("lower((email)::text)").doesNotContain("WHERE");
+        for (String partial : List.of("ux_roles_code", "ux_permissions_code", "ux_user_roles_active",
+                "ux_role_permissions_active")) {
+            assertThat(indexDefinition(partial)).as(partial).contains("WHERE (deleted_at IS NULL)");
+        }
+    }
+
+    /** Lấy định nghĩa (CREATE INDEX ...) của một chỉ mục trong schema identity. */
+    private String indexDefinition(String indexName) {
+        return jdbc.queryForObject("select indexdef from pg_indexes where schemaname = 'identity' and indexname = ?",
+                String.class, indexName);
+    }
+
+    /** TC-04 (0027): username là varchar(50) (51 ký tự bị từ chối), email vẫn varchar(255). */
+    @Test
+    void usernameIsVarchar50AndEmailStaysVarchar255() {
+        assertThat(jdbc.queryForObject("select character_maximum_length from information_schema.columns "
+                + "where table_schema = 'identity' and table_name = 'users' and column_name = 'username'",
+                Integer.class)).isEqualTo(50);
+        assertThat(jdbc.queryForObject("select character_maximum_length from information_schema.columns "
+                + "where table_schema = 'identity' and table_name = 'users' and column_name = 'email'",
+                Integer.class)).isEqualTo(255);
+
+        insertUser("a".repeat(50), "ok@x.com");
+        assertThatThrownBy(() -> insertUser("a".repeat(51), "long@x.com"))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    /** TC-01 (0027): checksum của V1, V2, V3 đã commit không đổi (V4 là migration mới, không sửa file cũ). */
+    @Test
+    void committedMigrationsKeepTheirChecksums() {
+        List<Integer> checksums = jdbc.queryForList(
+                "select checksum from flyway_schema_history where version in ('1','2','3') order by installed_rank",
+                Integer.class);
+        assertThat(checksums).containsExactly(V1_CHECKSUM, V2_CHECKSUM, V3_CHECKSUM);
     }
 
     /** TC-09: gán trùng vai trò đang hiệu lực bị từ chối. */

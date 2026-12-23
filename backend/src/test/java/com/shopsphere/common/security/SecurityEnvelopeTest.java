@@ -1,0 +1,90 @@
+package com.shopsphere.common.security;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static com.shopsphere.support.TestClientMessageId.get;
+import static com.shopsphere.support.TestClientMessageId.post;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.shopsphere.common.api.ApiResponseFactory;
+import com.shopsphere.common.config.ClockConfig;
+import com.shopsphere.common.config.AppProperties;
+import com.shopsphere.common.error.ErrorCode;
+import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import com.shopsphere.identity.service.AuthRegistrationService;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+/**
+ * Kiểm cấu hình bảo mật thật ({@link SecurityConfig}, vẫn {@code denyAll}) trả 401/403 đúng dạng bao.
+ * Ánh xạ TC (ticket 0027): TC-12 (mức MockMvc), TC-13, TC-15.
+ */
+@WebMvcTest
+@EnableConfigurationProperties(AppProperties.class)
+@ActiveProfiles("test")
+@Import({SecurityConfig.class, ApiResponseFactory.class, ClockConfig.class})
+class SecurityEnvelopeTest {
+
+    /** Controller đăng ký (ticket 0028) được quét vào slice MVC; service của nó được thay bằng mock vì test này chỉ kiểm bảo mật. */
+    @MockitoBean
+    AuthRegistrationService registrationService;
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    ObjectMapper json;
+
+    /** Đọc body UTF-8 thành cây JSON. */
+    private JsonNode body(MvcResult result) throws Exception {
+        return json.readTree(result.getResponse().getContentAsString(StandardCharsets.UTF_8));
+    }
+
+    /** TC-12: chưa đăng nhập là 401 UNAUTHORIZED dạng bao, Content-Type JSON, timestamp ISO UTC có Z. */
+    @Test
+    void anonymousGets401Envelope() throws Exception {
+        MvcResult result = mvc.perform(get("/api/v1/anything")).andReturn();
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(401);
+        assertThat(result.getResponse().getContentType()).startsWith(MediaType.APPLICATION_JSON_VALUE);
+        JsonNode body = body(result);
+        assertThat(body.get("success").asBoolean()).isFalse();
+        assertThat(body.has("data")).isFalse();
+        assertThat(body.get("error").get("code").asText()).isEqualTo("UNAUTHORIZED");
+        assertThat(body.get("error").get("message").asText()).isEqualTo(ErrorCode.UNAUTHORIZED.getMessage());
+        assertThat(body.get("error").get("details").isObject()).isTrue();
+        assertThat(body.get("timestamp").asText()).endsWith("Z").matches("\\d{4}-\\d{2}-\\d{2}T.*Z");
+    }
+
+    /** TC-12: bảo mật chạy trước khi đọc body, nên JSON sai tới đường dẫn bị chặn cũng là 401 (không phải 400). */
+    @Test
+    void malformedJsonToDeniedPathIs401() throws Exception {
+        MvcResult result = mvc.perform(post("/api/v1/anything").contentType(MediaType.APPLICATION_JSON)
+                .content("{nope")).andReturn();
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(401);
+        assertThat(body(result).get("error").get("code").asText()).isEqualTo("UNAUTHORIZED");
+    }
+
+    /** TC-13: đã đăng nhập nhưng vẫn denyAll là 403 FORBIDDEN dạng bao. */
+    @Test
+    @WithMockUser
+    void authenticatedButDeniedGets403Envelope() throws Exception {
+        MvcResult result = mvc.perform(get("/api/v1/anything")).andReturn();
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(403);
+        JsonNode body = body(result);
+        assertThat(body.get("success").asBoolean()).isFalse();
+        assertThat(body.get("error").get("code").asText()).isEqualTo("FORBIDDEN");
+        assertThat(body.get("error").get("message").asText()).isEqualTo(ErrorCode.FORBIDDEN.getMessage());
+    }
+}

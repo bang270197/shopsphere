@@ -17,7 +17,7 @@ class ModuleBoundaryTest {
     private static final List<String> MODULES =
             List.of("identity", "catalog", "cart", "order", "inventory", "payment");
     private static final List<String> INTERNAL_PACKAGES =
-            List.of("controller", "service", "repository", "domain", "dto");
+            List.of("controller", "service", "repository", "domain", "dto", "mapper");
 
     private final JavaClasses classes = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
