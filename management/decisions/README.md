@@ -53,5 +53,6 @@ What becomes easier. What becomes harder. What we'll need to watch.
 | [0016](0016-base-controller.md) | Controller kế thừa `BaseController` (tiêm `ApiResponseFactory` bằng setter ở lớp cha) | 2026-12-23 |
 | [0017](0017-api-versioning-per-controller.md) | Phiên bản API theo từng controller bằng `@ApiVersion` (mặc định v1) | 2026-12-23 |
 | [0018](0018-logging-log4j2-and-request-correlation.md) | Log4j2 với `@Log4j2`; mã tương quan `requestId` và `X-Client-Message-Id` | 2026-12-23 |
+| [0019](0019-login-api-contract.md) | Hợp đồng API đăng nhập, khóa 5 lần/15 phút, cookie refresh token, JWT có `roles` và `perms` | 2026-12-24 |
 
 Tài liệu tham chiếu (không đánh số): [ShopSphere_Identity_Access_Database_Design_v1.0.md](ShopSphere_Identity_Access_Database_Design_v1.0.md) (thiết kế dữ liệu identity) · [ShopSphere_Bootstrap_ADMIN_Design_v1.0.md](ShopSphere_Bootstrap_ADMIN_Design_v1.0.md) (cách tạo ADMIN đầu tiên, xem ADR 0012) · [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md) (phong cách code của dự án tham khảo; bản áp dụng ở `backend/documents/coding-conventions.md`, xem ADR 0010).

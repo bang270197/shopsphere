@@ -60,3 +60,9 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - Break-glass khi mất hết ADMIN, `must_change_password` cho ADMIN bootstrap (đã có ở danh sách trên).
 - `package-info.java` vẫn viết bằng tiếng Anh (ADR 0006 yêu cầu tiếng Việt).
 - Xóa `decisions/Register.md` (Owner xóa).
+
+- **Rate limiting cho login và đăng ký (ticket riêng, Owner chốt 2026-12-24 làm sau ticket 0031):** theo IP và theo identifier, độc lập với khóa tài khoản, `429 TOO_MANY_REQUESTS` + `Retry-After` (mã lỗi đã khai báo ở ticket 0031); bộ nhớ trong trước, Redis khi có nhiều máy chủ. Thiếu nó thì kẻ tấn công vẫn có thể cố tình khóa tài khoản người khác.
+- **Danh sách proxy tin cậy cho `X-Forwarded-For`** khi có Nginx (`ops`); trước đó IP ghi nhận là `getRemoteAddr()` (ADR 0019 điểm 16).
+- **Chuẩn hóa Unicode cho username/email so sánh không phân biệt hoa/thường (F-3, ticket 0031):** `lower()` của Postgres làm `ALİCE` (U+0130) và `Kate` (K Kelvin U+212A) đăng nhập được thành `alice`/`kate`; username đăng ký chỉ nhận ASCII nên không bị đụng khi đăng ký, nhưng khi đăng nhập identifier không bị giới hạn ASCII. Vẫn cần đúng mật khẩu và dùng chung bộ đếm khóa nên rủi ro thấp. Cách xử lý có thể: chỉ chấp nhận identifier ASCII hoặc chuẩn hóa Unicode trước khi tìm.
+- **Log truy cập cuối request không có `userId` (F-5)** và **DB sập mất ~30 giây mới ra 503 (F-7):** chấp nhận ở ticket 0031; xem lại khi làm lát 4 (xác thực request) và khi cấu hình timeout kết nối.
+- **Đánh số lại rate limiting từ TC-55** khi mở ticket riêng cho nó.
