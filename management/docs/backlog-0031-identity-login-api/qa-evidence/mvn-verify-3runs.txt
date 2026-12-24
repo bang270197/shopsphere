@@ -1,0 +1,71 @@
+== run 1
+[INFO] Tests run: 870, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  55.359 s
+[INFO] Finished at: 2026-12-24T09:31:27+07:00
+== run 2
+[INFO] Tests run: 870, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  59.141 s
+[INFO] Finished at: 2026-12-24T09:32:27+07:00
+== run 3
+[INFO] Tests run: 870, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  59.160 s
+[INFO] Finished at: 2026-12-24T09:33:27+07:00
+== số test theo lớp (giống nhau 3 lần)
+139 com.shopsphere.identity.RegisterApiIntegrationTest
+95 com.shopsphere.common.api.CorrelationHeadersHttpTest
+88 com.shopsphere.common.logging.CorrelationFilterTest
+71 com.shopsphere.common.api.AcceptHeaderRealHttpTest
+53 com.shopsphere.identity.dto.validation.FullNameValidatorTest
+49 com.shopsphere.identity.LoginApiIntegrationTest
+32 com.shopsphere.identity.IdentitySchemaTest
+29 com.shopsphere.identity.dto.validation.UsernameValidatorTest
+22 com.shopsphere.identity.dto.validation.EmailValidatorTest
+19 com.shopsphere.identity.dto.RegisterRequestTest
+16 com.shopsphere.identity.domain.UserBehaviorTest
+15 com.shopsphere.identity.service.LoginWriterTest
+14 com.shopsphere.identity.dto.LoginRequestTest
+14 com.shopsphere.common.api.ApiEnvelopeTest
+13 com.shopsphere.identity.repository.IdentityRepositoryTest
+12 com.shopsphere.identity.dto.validation.PhoneValidatorTest
+12 com.shopsphere.identity.IdentityEnumTest
+11 com.shopsphere.identity.domain.UserLoginPolicyTest
+10 com.shopsphere.identity.service.RegistrationWriterTest
+10 com.shopsphere.identity.dto.validation.PasswordValidatorTest
+9 com.shopsphere.identity.service.AuthLoginServiceTest
+8 com.shopsphere.identity.service.AuthRegistrationServiceTest
+7 com.shopsphere.identity.service.JwtTokenServiceTest
+7 com.shopsphere.identity.domain.RefreshTokenBehaviorTest
+7 com.shopsphere.common.persistence.BaseEntityTest
+7 com.shopsphere.common.error.ErrorCodeTest
+6 com.shopsphere.identity.repository.SoftDeleteRestrictionTest
+6 com.shopsphere.identity.repository.LoginRepositoryTest
+6 com.shopsphere.common.config.JwtSecretGuardTest
+6 com.shopsphere.common.api.ApiVersionRoutingTest
+6 com.shopsphere.ApplicationIntegrationTest
+5 com.shopsphere.identity.service.RefreshTokenServiceTest
+5 com.shopsphere.identity.repository.RefreshTokenRepositoryTest
+5 com.shopsphere.common.security.PasswordEncoderTest
+5 com.shopsphere.common.config.ProductionSecretsGuardTest
+4 com.shopsphere.identity.repository.UserDuplicateCheckRepositoryTest
+4 com.shopsphere.identity.domain.RoleBehaviorTest
+4 com.shopsphere.common.error.LoginErrorCodeTest
+4 com.shopsphere.common.error.GlobalExceptionHandlerTest
+4 com.shopsphere.common.api.BaseControllerTest
+4 com.shopsphere.architecture.ControllerRulesTest
+3 com.shopsphere.identity.domain.AssignmentBehaviorTest
+3 com.shopsphere.common.security.SecurityEnvelopeTest
+3 com.shopsphere.common.config.AppPropertiesBindingTest
+3 com.shopsphere.architecture.LoggingRulesTest
+3 com.shopsphere.ModuleBoundaryTest
+2 com.shopsphere.identity.domain.AdminGuardFlagsTest
+2 com.shopsphere.identity.JwtSecretStartupTest
+2 com.shopsphere.common.api.InstantSerializationTest
+2 com.shopsphere.architecture.UserHardDeleteRuleTest
+1 com.shopsphere.identity.UserToStringTest
+1 com.shopsphere.identity.LoginCookieSecureIntegrationTest
+1 com.shopsphere.common.mapping.MapStructSetupTest
+1 com.shopsphere.common.config.ProdRejectsDevPlaceholderTest
+Flaky/rerun: ../verify/run3.log:0 ../verify/run1.log:0 ../verify/run2.log:0 

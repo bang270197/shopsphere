@@ -1,0 +1,5 @@
+  THIẾU ('identity/service/ColumnText.java', 12, 'private ColumnText() {')
+  THIẾU ('common/config/AppPropertiesBindingTest.java', 19, 'class AppPropertiesBindingTest {')
+  THIẾU ('identity/LoginCookieSecureIntegrationTest.java', 30, 'class LoginCookieSecureIntegrationTest {')
+  THIẾU ('support/RealHttp.java', 37, 'private RealHttp() {')
+  THIẾU ('support/TestClientMessageId.java', 28, 'private TestClientMessageId() {')

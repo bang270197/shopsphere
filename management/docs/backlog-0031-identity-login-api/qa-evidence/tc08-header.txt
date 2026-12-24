@@ -1,0 +1,31 @@
+### TC-08 thiếu header
+HTTP/1.1 400 
+X-Request-Id: 390fd113-233f-4ceb-85d1-5c01026a5813
+Content-Type: application/json;charset=UTF-8
+Content-Length: 273
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-24T02:31:59.527Z"}### TC-08 header='bad'
+HTTP/1.1 400 
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-24T02:31:59.535Z"}### TC-08 header='anonymous-2026122402313'
+HTTP/1.1 400 
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-24T02:31:59.543Z"}### TC-08 header='anonymous-20261324023139574'
+HTTP/1.1 400 
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-24T02:31:59.550Z"}### TC-08 header='anonymous-20261224023139574x'
+HTTP/1.1 400 
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-24T02:31:59.558Z"}### TC-08 header=' '
+HTTP/1.1 400 
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-24T02:31:59.566Z"}### TC-08 header='srv-abc'
+HTTP/1.1 400 
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-24T02:31:59.574Z"}### TC-08 hai header
+HTTP/1.1 400 
+
+{"success":false,"error":{"code":"CLIENT_MESSAGE_ID_INVALID","message":"Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105","details":{}},"timestamp":"2026-12-24T02:31:59.582Z"}### TC-08 header hợp lệ -> echo + 200
+HTTP/1.1 200 
+X-Request-Id: 2a4e56a0-b608-426f-9352-28c5ef3560d5
+X-Client-Message-Id: alice-20261224023139574

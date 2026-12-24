@@ -1,0 +1,27 @@
+### TC-36 LOGIN_SUCCESS của dave
+LOGIN_SUCCESS|SUCCESS|127.0.0.1|curl/8.7.1||{"clientMessageId": "anonymous-20261224023224518"}
+### LOGIN_FAILED mẫu (frank)
+LOGIN_FAILED|FAILURE|127.0.0.1|curl/8.7.1||{"reason": "BAD_PASSWORD", "failedAttempts": 1, "clientMessageId": "anonymous-20261224023311949"}
+### Mọi sự kiện login có clientMessageId? thiếu: 85
+0
+### Quét bảng sự kiện tìm mật khẩu/token/hash/email/identifier:
+0
+### khóa mọi key metadata:
+clientMessageId failedAttempts lockMinutes reason role 
+### TC-49 X-Forwarded-For giả
+200
+127.0.0.1
+127.0.0.1
+### TC-47 User-Agent 5000 ký tự
+200
+500
+500
+### TC-47 thiếu User-Agent (header rỗng)
+200
+<NULL>
+### TC-47 UA 5000 + sai MK (LOGIN_FAILED) trên user leon
+401
+500
+### TC-47 UA đa byte (Unicode 600 ký tự)
+200
+500

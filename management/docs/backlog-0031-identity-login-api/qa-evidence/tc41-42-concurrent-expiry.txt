@@ -1,0 +1,27 @@
+### TC-41a 12 request ĐÚNG MK đồng thời đúng lúc hết khóa (judy)
+  12 200
+ACTIVE|0|null | ACCOUNT_UNLOCKED|1 LOGIN_SUCCESS|12 USER_REGISTERED|1  | rt=12
+### TC-41b 3 request SAI MK đồng thời lúc hết khóa (kate)
+   3 401
+ACTIVE|3|null | ACCOUNT_UNLOCKED|1 LOGIN_FAILED|3 USER_REGISTERED|1 
+### TC-41c 12 request trộn (6 đúng, 6 sai) lúc hết khóa (leon)
+   6 200
+   6 401
+ACTIVE|0|null | ACCOUNT_UNLOCKED|1 LOGIN_FAILED|6 LOGIN_SUCCESS|6 USER_REGISTERED|1  | rt=6
+### TC-41d email + username trộn, 10 song song (mallory)
+  10 200
+ACTIVE|0|null | ACCOUNT_UNLOCKED|1 LOGIN_SUCCESS|10 USER_REGISTERED|1  | rt=10
+### lặp 10 vòng 41a để tìm chập chờn (nina)
+vòng 1: 1 unlocked, 8 success, 8 rt, state ACTIVE|0
+vòng 2: 1 unlocked, 8 success, 8 rt, state ACTIVE|0
+vòng 3: 1 unlocked, 8 success, 8 rt, state ACTIVE|0
+vòng 4: 1 unlocked, 8 success, 8 rt, state ACTIVE|0
+vòng 5: 1 unlocked, 8 success, 8 rt, state ACTIVE|0
+vòng 6: 1 unlocked, 8 success, 8 rt, state ACTIVE|0
+vòng 7: 1 unlocked, 8 success, 8 rt, state ACTIVE|0
+vòng 8: 1 unlocked, 8 success, 8 rt, state ACTIVE|0
+vòng 9: 1 unlocked, 8 success, 8 rt, state ACTIVE|0
+vòng 10: 1 unlocked, 8 success, 8 rt, state ACTIVE|0
+### TC-42 đăng nhập thành công đồng thời (oscar: ACTIVE) 10 request
+  10 200
+success=10 rt=10 family distinct=10

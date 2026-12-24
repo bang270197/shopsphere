@@ -1,0 +1,8 @@
+# M31: bản sao AuthController bỏ ThreadContext.remove(userId); Tomcat 1 luồng; login alice thành công rồi 3 request khác trên cùng luồng
+# các dòng log của request SAU mang userId của alice (rò rỉ MDC giữa request) -- 870 test vẫn xanh
+2026-12-24T03:08:27.765Z INFO  [<uuid>] [anonymous-20261224030827634] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 122 ms userId=<uuid>
+2026-12-24T03:08:27.853Z WARN  [<uuid>] [anonymous-20261224030827776] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: INVALID_CREDENTIALS (HTTP 401) userId=<uuid>
+2026-12-24T03:08:27.855Z INFO  [<uuid>] [anonymous-20261224030827776] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 401 in 71 ms userId=<uuid>
+2026-12-24T03:08:27.876Z INFO  [<uuid>] [anonymous-20261224030827865] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/anything -> 401 in 3 ms userId=<uuid>
+2026-12-24T03:08:27.957Z WARN  [<uuid>] [anonymous-20261224030827887] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: INVALID_CREDENTIALS (HTTP 401) userId=<uuid>
+2026-12-24T03:08:27.958Z INFO  [<uuid>] [anonymous-20261224030827887] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 401 in 63 ms userId=<uuid>

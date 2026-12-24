@@ -1,0 +1,11 @@
+### TC-48 dừng Postgres (docker pause) rồi đăng nhập
+-- judy
+HTTP/1.1 503 
+Content-Type: application/json
+{"success":false,"error":{"code":"SERVICE_UNAVAILABLE","message":"Hệ thống tạm thời chưa sẵn sàng, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-24T02:35:32.565Z"}
+-- ghostuser
+HTTP/1.1 503 
+Content-Type: application/json
+{"success":false,"error":{"code":"SERVICE_UNAVAILABLE","message":"Hệ thống tạm thời chưa sẵn sàng, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-24T02:36:02.607Z"}
+-- sau khi DB trở lại
+200

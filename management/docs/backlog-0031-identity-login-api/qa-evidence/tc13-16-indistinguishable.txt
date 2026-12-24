@@ -1,0 +1,41 @@
+### TC-13/14/15/16 so sánh từng byte (đã bỏ X-Request-Id, X-Client-Message-Id, Date, timestamp)
+HTTP/1.1 401 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+
+{"success":false,"error":{"code":"INVALID_CREDENTIALS","message":"Tên đăng nhập, email hoặc mật khẩu không đúng","details":{}},"timestamp":"T"}
+--- sha256 từng phản hồi:
+b54f37177adcb4bb r/disabled_correct.txt
+b54f37177adcb4bb r/disabled_email.txt
+b54f37177adcb4bb r/disabled_wrong.txt
+b54f37177adcb4bb r/softdel_correct.txt
+b54f37177adcb4bb r/softdel_email.txt
+b54f37177adcb4bb r/softdel_wrong.txt
+b54f37177adcb4bb r/unknown_email.txt
+b54f37177adcb4bb r/unknown_user.txt
+b54f37177adcb4bb r/wrong.txt
+--- khác biệt so với wrong.txt:
+IDENTICAL r/disabled_correct.txt
+IDENTICAL r/disabled_email.txt
+IDENTICAL r/disabled_wrong.txt
+IDENTICAL r/softdel_correct.txt
+IDENTICAL r/softdel_email.txt
+IDENTICAL r/softdel_wrong.txt
+IDENTICAL r/unknown_email.txt
+IDENTICAL r/unknown_user.txt
+IDENTICAL r/wrong.txt
+--- Set-Cookie trong các phản hồi: 0
+--- trạng thái sau: grace ACTIVE|1|null; ivan DISABLED|0|null USER_REGISTERED:SUCCESS LOGIN_FAILED:FAILURE LOGIN_FAILED:FAILURE LOGIN_FAILED:FAILURE ; heidi events: 1
+--- refresh_tokens của grace/heidi/ivan: 0
+--- events user lạ: toàn bảng có 43 dòng; theo reason:
+LOGIN_FAILED|BAD_PASSWORD|3
+LOGIN_FAILED|DISABLED|3

@@ -1,0 +1,8 @@
+HTTP 200: n=161 median=73 ms min=59 max=137
+HTTP 400: n=45 median=1 ms min=0 max=16
+HTTP 401: n=341 median=161 ms min=54 max=270
+HTTP 403: n=5 median=0 ms min=0 max=1
+HTTP 415: n=2 median=1.5 ms min=1 max=2
+HTTP 423: n=6 median=62.0 ms min=58 max=72
+HTTP 503: n=2 median=30039.5 ms min=30013 max=30066
+(400 = bị chặn trước BCrypt: vài ms; 200/401/423 có BCrypt cost 10: ~60 ms)

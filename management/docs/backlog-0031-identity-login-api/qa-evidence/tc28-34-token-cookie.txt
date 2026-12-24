@@ -1,0 +1,24 @@
+rt rows dave before: 0
+### TC-28 JWT
+header {"typ": "JWT", "alg": "HS256"}
+claims {"sub": "0d91388e-a0a2-4c7f-bd99-0fef34a3c6c0", "aud": "shopsphere-api", "roles": ["CUSTOMER"], "iss": "shopsphere", "perms": ["order:create", "order:read_own", "product:read"], "exp": 1798080444, "iat": 1798079544, "jti": "321996cf-7aa9-4245-87a8-dea92065b87d"}
+exp-iat 900
+signature_valid True
+### TC-28 sub == userId: 0d91388e-a0a2-4c7f-bd99-0fef34a3c6c0
+### TC-28 chữ ký sai khóa -> 
+signature_valid False
+### TC-28 alg header: {"typ":"JWT","alg":"HS256"}
+### TC-30 Set-Cookie (giá trị ẩn):
+Set-Cookie: refresh_token=<REDACTED>; Path=/api/v1/auth; Max-Age=604800; Expires=Thu, 31 Dec 2026 02:32:24 GMT; HttpOnly; SameSite=Lax
+cookie length: 43 chars
+### TC-31 JSON keys:
+[["accessToken","expiresIn","tokenType","user"],["email","id","roles","status","username"]] "success" "data" "data.accessToken" "data.tokenType" "data.expiresIn" "data.user" "data.user.id" "data.user.username" "data.user.email" "data.user.status" "data.user.roles" "data.user.roles.0" "timestamp" 
+JSON chứa cookie value? 0  chứa refresh|hash|lockedUntil|deleted|failed? 0
+### TC-32 refresh_tokens:
+1|64|t|6.9999999983101852|t|127.0.0.1|curl/8.7.1
+hash == sha256(cookie)? yes ; hash==cookie? no
+family_id: 8ab884e0-19fb-4f95-b1a1-e6278006ffdb
+last_login_at: t
+### TC-34 đăng nhập lần 2
+cookie khác: yes; jti khác: yes
+2|2|2

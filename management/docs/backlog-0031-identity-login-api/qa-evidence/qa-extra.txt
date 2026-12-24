@@ -1,0 +1,48 @@
+### QA-01 SQL injection / ký tự đặc biệt / LIKE
+alice' OR '1'='1                         -> 401
+alice'--                                 -> 401
+' OR 1=1 --                              -> 401
+al%                                      -> 401
+a_ice                                    -> 401
+alice%                                   -> 401
+%                                        -> 401
+_____                                    -> 401
+alice\                                   -> 401
+ali ce                                   -> 401
+alice;DROP TABLE identity.users;--       -> 401
+users còn nguyên: 15
+### QA-02 Unicode: İ (U+0130), K Kelvin (U+212A), chữ rộng ｆ
+ALİCE -> 200
+Kate -> 200
+ｋate -> 401
+alice$'\342\200\213' -> 401
+alıce -> 401
+### QA-03 JSON khóa trùng
+400
+### QA-04 body 2MB
+400
+### QA-05 identifier 2MB
+400
+### QA-06 mật khẩu có khoảng trắng đầu/cuối: đăng ký ' Spacey Pass1 ' rồi login
+reg: 201
+đúng (nguyên văn): 200; đã cắt: 401; trạng thái: ACTIVE|1|null
+### QA-07 mật khẩu có Unicode NFC vs NFD (không chuẩn hóa)
+reg: 201
+NFC: 400
+NFC đúng: 200; NFD: 401
+### QA-08 HEAD/TRACE/OPTIONS không origin
+HEAD -> 401
+TRACE -> 400
+OPTIONS -> 401
+### QA-09 Cookie từ client gửi kèm login không ảnh hưởng
+200
+### QA-10 401 'khóa+sai MK' so với 401 thường (byte)
+IDENTICAL
+### QA-11 Set-Cookie không có trong 423: 0
+### QA-12 Content-Type có charset
+200
+### QA-13 password toàn khoảng trắng 8 ký tự '        '
+401
+### QA-14 identifier là email của user khác nhưng mật khẩu của user này
+200
+### QA-15 tên user hoa/thường trong DB: username lưu 'alice' (không đổi); login 'ALICE' tạo sự kiện cho đúng user: 12

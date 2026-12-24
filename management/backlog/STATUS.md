@@ -17,6 +17,7 @@
 
 | ID | Title | Waiting on | Detail |
 |----|-------|-----------|--------|
+| [0031](0031-identity-login-api.md) | Identity — API đăng nhập `POST /api/v1/auth/login` (JWT, cookie refresh token, khóa 5 lần/15 phút), ADR 0019 | Owner đọc code + `api-design-java-api.md`; quyết F-3 (`lower()` Unicode) và việc rate limiting; rồi commit | Built; clean verify 871 test xanh (PM độc lập); qa PASS 52/52 + 16/16, mutation 70/74 bị bắt (2 lỗ test đã bịt); chưa có rate limiting |
 | [0030](0030-logging-and-request-correlation.md) | Log4j2 (`@Log4j2`) và mã tương quan request `X-Client-Message-Id` bắt buộc (ADR 0018) | Owner đọc code; quyết có sửa ngay QA-10 (P3) không; rồi commit | Built; clean verify 738 test xanh ×3; qa PASS 44/44 + hồi quy 0029 12/12 + 0028 Phase 3 3/3; 1 lỗi P3 (log status), xem Outcome |
 | [0029](0029-base-controller.md) | Refactor — `BaseController` (ADR 0016) và `@ApiVersion` (ADR 0017) | Owner đọc code; xem ghi chú lỗi chập chờn của `AcceptHeaderRealHttpTest` (xử lý ở 0030); rồi commit | Built; clean verify 550 test xanh ở lần chạy thứ hai và thứ ba (lần đầu của PM có 1 lỗi chập chờn chưa rõ nguyên nhân); qa PASS (hồi quy trong lượt 0030) |
 | [0028](0028-identity-register-api.md) | Identity — API đăng ký `POST /api/v1/auth/register` (CUSTOMER), ADR 0015 | Owner đọc code + `api-design-java-api.md`; xóa `Register.md`; rồi commit | Built; clean verify 536 test xanh; qa PASS Phase 1 52/52 và Phase 2 8/8; Phase 3 (TC-61..63) qa PASS 3/3 |

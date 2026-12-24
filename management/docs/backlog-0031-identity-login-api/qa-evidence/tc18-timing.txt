@@ -1,0 +1,5 @@
+### TC-18 thời gian (s), 12 request mỗi loại, BCrypt strength 10
+user không tồn tại: min=0.057 median=0.058 max=0.065
+soft-deleted:        min=0.057 median=0.059 max=0.060
+DISABLED:            min=0.060 median=0.061 max=0.062
+user tồn tại, sai MK: min=0.061 median=0.062 max=0.067

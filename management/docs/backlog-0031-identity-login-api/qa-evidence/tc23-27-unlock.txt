@@ -1,0 +1,34 @@
+### TC-23 frank: hết khóa (psql đẩy locked_until về quá khứ), đúng mật khẩu
+trước: LOCKED|5|2026-12-24 02:33:28.972077+00
+200 cookie=1 rt=1
+sau: ACTIVE|0|null
+thứ tự sự kiện (created_at,id) 3 cuối: LOGIN_SUCCESS ACCOUNT_UNLOCKED LOGIN_FAILED 
+events: ACCOUNT_LOCKED|1 ACCOUNT_UNLOCKED|1 LOGIN_FAILED|11 LOGIN_SUCCESS|1 USER_REGISTERED|1 
+metadata UNLOCKED: {"reason": "LOCK_EXPIRED", "clientMessageId": "anonymous-20261224023330040"}
+sau thành công thêm lần nữa: 200; events: ACCOUNT_LOCKED|1 ACCOUNT_UNLOCKED|1 LOGIN_FAILED|11 LOGIN_SUCCESS|2 USER_REGISTERED|1 
+
+### TC-24 grace: khóa rồi hết hạn, sai mật khẩu
+khóa: LOCKED|5|2026-12-24 02:48:30.991806+00
+401 INVALID_CREDENTIALS sau: ACTIVE|1|null
+events: ACCOUNT_LOCKED|1 ACCOUNT_UNLOCKED|1 LOGIN_FAILED|7 USER_REGISTERED|1 
+thứ tự: LOGIN_FAILED ACCOUNT_UNLOCKED ACCOUNT_LOCKED 
+lần sai tiếp theo: 401 ACTIVE|2|null
+
+### TC-25 mallory: 4 sai rồi đúng
+trước: ACTIVE|4|null
+đúng: 200; sau: ACTIVE|0|null
+rồi sai 1 lần: 401 ACTIVE|1|null
+
+### TC-26 biên: locked_until = now() (đã qua khi request tới) / now()+3s
+now(): 200 ACTIVE|0|null
++30s còn khóa: 423 LOCKED|5|2026-12-24 02:34:02.473688+00
+(không thể ép đồng hồ ứng dụng về đúng locked_until qua HTTP; ranh giới <= dựa vào test đơn vị boundaryAtLockedUntilIsInclusive + mutation)
+
+### TC-27 DISABLED không tự mở: ivan, đã DISABLED với locked_until quá khứ và bộ đếm 5
+đúng MK: 401 DISABLED|5|2026-12-24 01:33:32.643467+00; sai MK: 401 DISABLED|5|2026-12-24 01:33:32.643467+00
+events ACCOUNT_UNLOCKED của ivan: 0
+
+### khóa tay (LOCKED, không locked_until) oscar
+đúng MK: 401 INVALID_CREDENTIALS; sai MK: 401; LOCKED|0|null
+reasons: LOCKED LOCKED BAD_PASSWORD 
+UNLOCKED: 0

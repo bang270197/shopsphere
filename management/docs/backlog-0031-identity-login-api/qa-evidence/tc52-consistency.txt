@@ -1,0 +1,33 @@
+### TC-52 đăng ký rồi đăng nhập ngay
+register: 201
+login username: 200 {"username":"fresh01","status":"ACTIVE","roles":["CUSTOMER"]}
+login email: 200
+events: LOGIN_SUCCESS|2 USER_REGISTERED|1  rt=2
+### QA-16 username chứa @ không đăng ký được (tránh trùng identifier user↔email): 400
+### TC-33 tổng hợp: mỗi user, số refresh_tokens == số LOGIN_SUCCESS còn lại?
+alice|12|12
+bobby|0|0
+carol|1|1
+dave|2|2
+erin|0|0
+frank|2|2
+fresh01|2|2
+grace|0|0
+heidi|0|0
+ivan|0|0
+judy|21|21
+kate|1|1
+leon|6|6
+mallory|10|10
+nina|8|8
+oscar|10|10
+spacer|1|1
+unic|1|1
+lệch: 0
+### user lạ không có sự kiện: sự kiện có user_id null hoặc không thuộc users: 0
+### số sự kiện theo loại toàn bảng:
+ACCOUNT_LOCKED|SUCCESS|7
+ACCOUNT_UNLOCKED|SUCCESS|7
+LOGIN_FAILED|FAILURE|111
+LOGIN_SUCCESS|SUCCESS|77
+USER_REGISTERED|SUCCESS|18

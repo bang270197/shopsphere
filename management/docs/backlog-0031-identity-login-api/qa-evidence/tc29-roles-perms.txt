@@ -1,0 +1,28 @@
+### TC-29 CUSTOMER chuẩn
+{"roles": ["CUSTOMER"], "perms": ["order:create", "order:read_own", "product:read"]}
+### xóa mềm role_permission CUSTOMER:order:create
+UPDATE 1
+{"roles": ["CUSTOMER"], "perms": ["order:read_own", "product:read"]}
+UPDATE 1
+### xóa mềm permission product:read
+UPDATE 1
+{"roles": ["CUSTOMER"], "perms": ["order:create", "order:read_own"]}
+UPDATE 1
+### thêm STAFF cho kate rồi xóa mềm role STAFF
+kate CUSTOMER+STAFF:
+{"roles": ["CUSTOMER", "STAFF"], "perms": ["order:create", "order:read", "order:read_own", "order:update", "product:read"]}
+UPDATE 1
+STAFF role xóa mềm:
+{"roles": ["CUSTOMER"], "perms": ["order:create", "order:read_own", "product:read"]}
+UPDATE 1
+xóa mềm user_roles CUSTOMER của kate
+UPDATE 1
+{"roles": ["STAFF"], "perms": ["order:read", "order:update", "product:read"]}
+UPDATE 2
+DELETE 1
+hoàn nguyên:
+{"roles": ["CUSTOMER"], "perms": ["order:create", "order:read_own", "product:read"]}
+### kate nhiều role: ADMIN thêm
+["ADMIN","CUSTOMER"]
+{"roles": ["ADMIN", "CUSTOMER"], "perms": ["inventory:manage", "order:create", "order:manage", "order:read", "order:read_own", "order:update", "permission:manage", "product:manage", "product:read", "role:manage", "user:read", "user:update"]}
+DELETE 1

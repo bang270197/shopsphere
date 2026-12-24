@@ -1,0 +1,18 @@
+files ['app1.log', 'app2.log', 'p1.log', 'p2.log', 'p3.log', 'p4.log', 'p5.log', 'p6.log', 'p7.log', 'p8.log', 'd1.log', 'd2.log', 'd3.log'] lines 1822 không theo mẫu 251
+request có dòng log: 606
+request thiếu clientMessageId: 0 | request có >1 cid: 0
+userId MDC đúng chỗ (login 200 ở AuthController): 164 | sai chỗ: 0
+đếm mẫu cấm: {'ngoài request': 22, 'raw:secret': 8, 'raw:token 43': 16}
+  ! khong-theo-mau |   .   ____          _            __ _ _
+  ! khong-theo-mau |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+  ! khong-theo-mau | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+  ! khong-theo-mau |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  ! khong-theo-mau |   '  |____| .__|_| |_|_| |_\__, | / / / /
+  ! khong-theo-mau |  =========|_|==============|___/=/_/_/_/
+  ! khong-theo-mau |  :: Spring Boot ::               (v3.5.16)
+  ! khong-theo-mau |   .   ____          _            __ _ _
+  ! khong-theo-mau |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+  ! khong-theo-mau | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+  ! khong-theo-mau |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  ! khong-theo-mau |   '  |____| .__|_| |_|_| |_\__, | / / / /
+ghi chú: 8 dòng 'secret' = tên biến JWT_SECRET trong thông báo từ chối khởi động (không có giá trị); 16 dòng 'token 43' = tên lớp EnvironmentPostProcessorApplicationListener trong stack trace. Không có rò rỉ.

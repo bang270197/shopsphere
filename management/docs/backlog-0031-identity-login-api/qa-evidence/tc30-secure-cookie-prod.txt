@@ -1,0 +1,8 @@
+### TC-30 Secure theo cấu hình (prod, REFRESH_COOKIE_SECURE=true, cổng 8082)
+HTTP/1.1 200 
+Set-Cookie: refresh_token=<REDACTED>; Path=/api/v1/auth; Max-Age=604800; Expires=Thu, 31 Dec 2026 02:38:37 GMT; Secure; HttpOnly; SameSite=Lax
+### JWT prod ký bằng secret của prod (khác dev): chữ ký hợp lệ với secret prod? 
+exp-iat 900
+signature_valid True
+### token prod KHÔNG hợp lệ với secret dev:
+signature_valid False

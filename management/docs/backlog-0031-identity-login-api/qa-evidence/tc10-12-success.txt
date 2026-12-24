@@ -1,0 +1,30 @@
+### TC-10 alice username đúng
+HTTP/1.1 200 
+X-Request-Id: dd2220fa-87bd-4ba6-99ac-490fcea5d2a3
+X-Client-Message-Id: anonymous-20261224023205970
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Set-Cookie: refresh_token=<REDACTED>; Path=/api/v1/auth; Max-Age=604800; Expires=Thu, 31 Dec 2026 02:32:06 GMT; HttpOnly; SameSite=Lax
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 24 Dec 2026 02:32:06 GMT
+
+{"success":true,"data":{"accessToken":"<JWT>","tokenType":"Bearer","expiresIn":900,"user":{"id":"cd6cb0ca-269c-419f-83a1-9838c5bec3b0","username":"alice","email":"alice@example.com","status":"ACTIVE","roles":["CUSTOMER"]}},"timestamp":"2026-12-24T02:32:06.050Z"}
+### TC-11 email
+HTTP/1.1 200 
+### TC-12 biến thể
+ALICE -> 200
+Alice -> 200
+\ \ alice\ \  -> 200
+$'\t'alice$'\n' -> 200
+ALICE@EXAMPLE.COM -> 200
+\ \ Alice@Example.com\  -> 200
+　alice　 -> 200
+ alice  -> 200

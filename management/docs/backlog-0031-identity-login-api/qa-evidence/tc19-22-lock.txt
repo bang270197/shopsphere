@@ -1,0 +1,29 @@
+### TC-19/20 frank sai 1..5
+lần 1: 401 INVALID_CREDENTIALS | ACTIVE|1|null | 0 cookie
+lần 2: 401 INVALID_CREDENTIALS | ACTIVE|2|null | 0 cookie
+lần 3: 401 INVALID_CREDENTIALS | ACTIVE|3|null | 0 cookie
+lần 4: 401 INVALID_CREDENTIALS | ACTIVE|4|null | 0 cookie
+lần 5: 401 INVALID_CREDENTIALS | LOCKED|5|2026-12-24 02:48:12.607912+00 | 0 cookie
+events: ACCOUNT_LOCKED|1 LOGIN_FAILED|5 USER_REGISTERED|1 
+locked_until - now (phút): 15.00
+metadata ACCOUNT_LOCKED: {"lockMinutes": 15, "failedAttempts": 5, "clientMessageId": "anonymous-20261224023312541"}
+metadata LOGIN_FAILED #5: {"reason": "BAD_PASSWORD", "failedAttempts": 5, "clientMessageId": "anonymous-20261224023312541"}
+
+### TC-21 đang khóa, đúng mật khẩu
+HTTP/1.1 423 
+Content-Type: application/json
+
+{"success":false,"error":{"code":"ACCOUNT_TEMPORARILY_LOCKED","message":"Tài khoản của bạn đang bị khóa tạm thời, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-24T02:33:13.063Z"}
+state: LOCKED|5|2026-12-24 02:48:12.607912+00 cookies=0 rt=0
+events: ACCOUNT_LOCKED|1 LOGIN_FAILED|6 USER_REGISTERED|1 
+
+### TC-22 đang khóa, sai mật khẩu x3
+401 INVALID_CREDENTIALS LOCKED|5|2026-12-24 02:48:12.607912+00
+401 INVALID_CREDENTIALS LOCKED|5|2026-12-24 02:48:12.607912+00
+401 INVALID_CREDENTIALS LOCKED|5|2026-12-24 02:48:12.607912+00
+locked_until trước=2026-12-24 02:48:12.607912+00
+events: ACCOUNT_LOCKED|1 LOGIN_FAILED|9 USER_REGISTERED|1 
+reasons: BAD_PASSWORD BAD_PASSWORD BAD_PASSWORD BAD_PASSWORD BAD_PASSWORD LOCKED BAD_PASSWORD BAD_PASSWORD BAD_PASSWORD 
+### đang khóa: email + đúng mật khẩu -> 
+423
+### so sánh 401 khi khóa + sai MK với 401 thường:

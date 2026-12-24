@@ -1,0 +1,45 @@
+### TC-05 72 byte ASCII (biên, kỳ vọng 401 chứ không 400)
+401
+### TC-05 73 byte ASCII
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu quá dài (tối đa 72 byte, ký tự có dấu chiếm nhiều byte hơn)"}},"timestamp":"2026-12-24T02:31:51.287Z"}
+### TC-05 36 ký tự á = 72 byte -> 401
+401
+### TC-05 72 ký tự á = 144 byte
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu quá dài (tối đa 72 byte, ký tự có dấu chiếm nhiều byte hơn)"}},"timestamp":"2026-12-24T02:31:51.448Z"}
+### TC-05 36á+a = 73 byte
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu quá dài (tối đa 72 byte, ký tự có dấu chiếm nhiều byte hơn)"}},"timestamp":"2026-12-24T02:31:51.466Z"}
+### TC-05 emoji 19x4 byte = 76
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu quá dài (tối đa 72 byte, ký tự có dấu chiếm nhiều byte hơn)"}},"timestamp":"2026-12-24T02:31:51.498Z"}
+### TC-06 NUL
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu không được chứa ký tự NUL hoặc ký tự Unicode không hợp lệ (surrogate lẻ)"}},"timestamp":"2026-12-24T02:31:51.518Z"}
+### TC-06 surrogate lẻ
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu không được chứa ký tự NUL hoặc ký tự Unicode không hợp lệ (surrogate lẻ)"}},"timestamp":"2026-12-24T02:31:51.536Z"}
+### TC-07 JSON sai cú pháp
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-24T02:31:51.555Z"}
+### TC-07 trường lạ role
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-24T02:31:51.574Z"}
+### TC-07 password là số
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-24T02:31:51.594Z"}
+### TC-07 identifier là số
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-24T02:31:51.615Z"}
+### TC-07 body rỗng
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-24T02:31:51.633Z"}
+### TC-07 mảng
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-24T02:31:51.651Z"}
+### TC-07 password object
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{}},"timestamp":"2026-12-24T02:31:51.669Z"}
+### TC-07 Content-Type text/plain
+HTTP/1.1 415 
+
+{"success":false,"error":{"code":"UNSUPPORTED_MEDIA_TYPE","message":"Định dạng nội dung không được hỗ trợ","details":{}},"timestamp":"2026-12-24T02:31:51.686Z"}
+### TC-17 mật khẩu 7 ký tự
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu phải có ít nhất 8 ký tự"}},"timestamp":"2026-12-24T02:31:51.704Z"}
+### TC-17 mật khẩu 7 ký tự, nhiều lần (6 lần)
+400
+400
+400
+400
+400
+400
+### mật khẩu rỗng
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu phải có ít nhất 8 ký tự"}},"timestamp":"2026-12-24T02:31:51.834Z"}

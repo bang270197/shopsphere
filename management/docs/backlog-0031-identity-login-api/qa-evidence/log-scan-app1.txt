@@ -1,0 +1,12 @@
+files ['app1.log'] lines 1450 không theo mẫu 7
+request có dòng log: 563
+request thiếu clientMessageId: 0 | request có >1 cid: 0
+userId MDC đúng chỗ (login 200 ở AuthController): 151 | sai chỗ: 0
+đếm mẫu cấm: {'ngoài request': 6}
+  ! khong-theo-mau |   .   ____          _            __ _ _
+  ! khong-theo-mau |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+  ! khong-theo-mau | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+  ! khong-theo-mau |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  ! khong-theo-mau |   '  |____| .__|_| |_|_| |_\__, | / / / /
+  ! khong-theo-mau |  =========|_|==============|___/=/_/_/_/
+  ! khong-theo-mau |  :: Spring Boot ::               (v3.5.16)

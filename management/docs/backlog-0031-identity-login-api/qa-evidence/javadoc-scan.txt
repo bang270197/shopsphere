@@ -1,0 +1,11 @@
+khai báo cấp 1 được kiểm: 266 | thiếu Javadoc: 5 | Javadoc không có tiếng Việt (không dấu): 5
+  THIẾU ('identity/service/ColumnText.java', 12, 'private ColumnText() {')
+  THIẾU ('common/config/AppPropertiesBindingTest.java', 19, 'class AppPropertiesBindingTest {')
+  THIẾU ('identity/LoginCookieSecureIntegrationTest.java', 30, 'class LoginCookieSecureIntegrationTest {')
+  THIẾU ('support/RealHttp.java', 37, 'private RealHttp() {')
+  THIẾU ('support/TestClientMessageId.java', 28, 'private TestClientMessageId() {')
+  KHÔNG-VI ('common/config/JwtSecretGuard.java', 22, 'public void postProcessEnvironment(ConfigurableEnvironment environment')
+  KHÔNG-VI ('identity/dto/validation/IdentifierValidator.java', 18, 'public boolean isValid(String value, ConstraintValidatorContext contex')
+  KHÔNG-VI ('identity/LoginApiIntegrationTest.java', 164, 'private static String body(String identifier, String password) throws ')
+  KHÔNG-VI ('support/MutableClock.java', 36, 'public ZoneId getZone() {')
+  KHÔNG-VI ('support/MutableClock.java', 48, 'public Instant instant() {')

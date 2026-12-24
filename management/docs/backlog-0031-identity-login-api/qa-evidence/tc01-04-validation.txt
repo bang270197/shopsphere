@@ -1,0 +1,54 @@
+### TC-01 thiếu identifier
+HTTP/1.1 400 
+X-Request-Id: 555b61a3-a7a2-4659-bc1e-d35f6ee0a046
+X-Client-Message-Id: anonymous-20261224023139574
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 24 Dec 2026 02:31:39 GMT
+Connection: close
+
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"identifier":"Trường này là bắt buộc"}},"timestamp":"2026-12-24T02:31:39.586Z"}
+### TC-02 thiếu password
+HTTP/1.1 400 
+X-Request-Id: ecd023f3-e0fa-49c1-bd28-c4bafdcfa6d5
+X-Client-Message-Id: anonymous-20261224023139596
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 24 Dec 2026 02:31:39 GMT
+Connection: close
+
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Trường này là bắt buộc"}},"timestamp":"2026-12-24T02:31:39.605Z"}
+### TC-03 identifier rỗng
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"identifier":"Tên đăng nhập hoặc email không được để trống và tối đa 255 ký tự"}},"timestamp":"2026-12-24T02:31:39.627Z"}
+### TC-03 chỉ khoảng trắng
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"identifier":"Tên đăng nhập hoặc email không được để trống và tối đa 255 ký tự"}},"timestamp":"2026-12-24T02:31:39.645Z"}
+### TC-03 khoảng trắng Unicode (U+3000 U+00A0 U+2003 U+2028)
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"identifier":"Tên đăng nhập hoặc email không được để trống và tối đa 255 ký tự"}},"timestamp":"2026-12-24T02:31:39.663Z"}
+### TC-03 null
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"identifier":"Trường này là bắt buộc"}},"timestamp":"2026-12-24T02:31:39.680Z"}
+### TC-04 identifier 256
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"identifier":"Tên đăng nhập hoặc email không được để trống và tối đa 255 ký tự"}},"timestamp":"2026-12-24T02:31:39.700Z"}
+### TC-04 identifier 255 (biên) -> kỳ vọng 401
+401
+### TC-04 identifier NUL
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"identifier":"Tên đăng nhập hoặc email không được để trống và tối đa 255 ký tự"}},"timestamp":"2026-12-24T02:31:39.805Z"}
+### TC-04 identifier surrogate lẻ
+HTTP/1.1 400 

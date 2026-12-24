@@ -1,0 +1,6 @@
+token gốc: chữ ký hợp lệ = True
+sửa payload roles=ADMIN giữ chữ ký cũ: hợp lệ = False
+sửa 2 ký tự cuối chữ ký: hợp lệ = False
+alg=none không chữ ký: hợp lệ = False
+ghi chú: slice này chưa có endpoint xác minh access token (lát 4); xác minh bằng HMAC phía QA với secret dev.
+Bearer token hợp lệ tới endpoint khác -> 401  (chưa có xác thực bearer — lát 4)
