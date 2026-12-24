@@ -24,6 +24,12 @@ public final class CorrelationKeys {
     /** Khóa MDC của {@code clientMessageId}; khớp {@code %X{clientMessageId}} trong {@code log4j2-spring.xml}. */
     public static final String MDC_CLIENT_MESSAGE_ID = "clientMessageId";
 
+    /**
+     * Khóa MDC của {@code userId} (id người dùng đã xác thực, ADR 0019 điểm 10). Khác hai khóa trên, nó do controller
+     * đặt <b>sau</b> khi xác thực thành công và dọn trong {@code finally}; khớp {@code %X{userId}} trong {@code log4j2-spring.xml}.
+     */
+    public static final String MDC_USER_ID = "userId";
+
     /** Thuộc tính request chứa {@code clientMessageId} hiệu lực (chỉ được đặt khi mã hợp lệ; request {@code /api/**} tới được controller thì luôn có) để controller đọc. */
     public static final String CLIENT_MESSAGE_ID_ATTRIBUTE = CorrelationKeys.class.getName() + ".clientMessageId";
 

@@ -5,13 +5,15 @@
   requestId = "-" và clientMessageId = "system" bằng %equals{%X{khóa}}{}{mặc định} (thay giá trị rỗng, tính theo từng sự
   kiện). Không dùng $${ctx:khóa:-mặc định}: tra cứu ctx đọc MDC của LUỒNG HIỆN TẠI chứ không phải của sự kiện, nên sai
   khi layout chạy khác luồng (appender bất đồng bộ) và không kiểm thử được bằng sự kiện dựng sẵn (đã đo, ticket 0030).
+  userId (id người dùng đã xác thực, đặt ở controller đăng nhập sau khi thành công) chỉ hiện ở cuối dòng khi có,
+  dạng " userId=<uuid>" (%notEmpty).
   Mức log đặt qua logging.level.* trong application*.yml (mặc định ở đây:
   com.shopsphere=INFO, còn lại WARN). Ngưỡng console có thể nâng bằng logging.console.threshold (profile test dùng
   WARN để build không ồn; test bắt log bằng appender riêng nên không bị ảnh hưởng).
 -->
 <Configuration status="WARN" shutdownHook="disable">
     <Properties>
-        <Property name="LOG_PATTERN">%d{yyyy-MM-dd'T'HH:mm:ss.SSS'Z'}{UTC} %-5level [%equals{%X{requestId}}{}{-}] [%equals{%X{clientMessageId}}{}{system}] %logger{36} - %encode{%msg}{CRLF}%n</Property>
+        <Property name="LOG_PATTERN">%d{yyyy-MM-dd'T'HH:mm:ss.SSS'Z'}{UTC} %-5level [%equals{%X{requestId}}{}{-}] [%equals{%X{clientMessageId}}{}{system}] %logger{36} - %encode{%msg}{CRLF}%notEmpty{ userId=%X{userId}}%n</Property>
     </Properties>
     <Appenders>
         <Console name="Console" target="SYSTEM_OUT">

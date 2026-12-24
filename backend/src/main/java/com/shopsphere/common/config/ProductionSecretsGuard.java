@@ -8,7 +8,8 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.Profiles;
 
 /**
- * Refuses to start the {@code prod} profile while a secret is missing or still the local-only placeholder.
+ * Refuses to start the {@code prod} profile while a secret is missing or still the local-only placeholder
+ * (or any value that starts with it, such as the longer dev signing key default).
  * Runs as an environment post-processor so it fails before any connection is opened.
  */
 public class ProductionSecretsGuard implements EnvironmentPostProcessor, Ordered {
@@ -27,7 +28,7 @@ public class ProductionSecretsGuard implements EnvironmentPostProcessor, Ordered
         }
         GUARDED.forEach((property, envVar) -> {
             String value = environment.getProperty(property);
-            if (value == null || value.isBlank() || PLACEHOLDER.equals(value)) {
+            if (value == null || value.isBlank() || value.startsWith(PLACEHOLDER)) {
                 throw new IllegalStateException("Refusing to start in 'prod': " + envVar
                         + " is missing or still the placeholder " + PLACEHOLDER);
             }

@@ -26,6 +26,22 @@ public enum ErrorCode {
             "Đã xảy ra lỗi hệ thống, vui lòng thử lại sau"),
     /** Chưa đăng nhập hoặc thông tin xác thực không hợp lệ. */
     UNAUTHORIZED("UNAUTHORIZED", HttpStatus.UNAUTHORIZED, "Bạn cần đăng nhập để thực hiện thao tác này"),
+    /**
+     * Đăng nhập thất bại: không tìm thấy tài khoản, sai mật khẩu, tài khoản xóa mềm hoặc {@code DISABLED}. Một thông
+     * điệp chung duy nhất để không lộ tài khoản có tồn tại hay không (ADR 0019 điểm 3). Phải đứng sau
+     * {@code UNAUTHORIZED}: lỗi 401 của framework quy về mã 401 đầu tiên.
+     */
+    INVALID_CREDENTIALS("INVALID_CREDENTIALS", HttpStatus.UNAUTHORIZED,
+            "Tên đăng nhập, email hoặc mật khẩu không đúng"),
+    /** Tài khoản đang bị khóa tạm, chỉ báo sau khi đã xác minh đúng mật khẩu (ADR 0019 điểm 2); không kèm thời điểm mở khóa. */
+    ACCOUNT_TEMPORARILY_LOCKED("ACCOUNT_TEMPORARILY_LOCKED", HttpStatus.LOCKED,
+            "Tài khoản của bạn đang bị khóa tạm thời, vui lòng thử lại sau"),
+    /** Vượt giới hạn tần suất; khai báo sẵn cho ticket rate limiting, chưa có nơi nào dùng (ADR 0019 điểm 15). */
+    TOO_MANY_REQUESTS("TOO_MANY_REQUESTS", HttpStatus.TOO_MANY_REQUESTS,
+            "Bạn thao tác quá nhiều lần, vui lòng thử lại sau"),
+    /** Phụ thuộc hạ tầng (ví dụ cơ sở dữ liệu) tạm thời không dùng được; client có thể thử lại sau. */
+    SERVICE_UNAVAILABLE("SERVICE_UNAVAILABLE", HttpStatus.SERVICE_UNAVAILABLE,
+            "Hệ thống tạm thời chưa sẵn sàng, vui lòng thử lại sau"),
     /** Đã đăng nhập nhưng không có quyền. */
     FORBIDDEN("FORBIDDEN", HttpStatus.FORBIDDEN, "Bạn không có quyền thực hiện thao tác này"),
     /** Không tìm thấy tài nguyên hoặc đường dẫn. */
@@ -59,6 +75,9 @@ public enum ErrorCode {
     /** Email sai định dạng hoặc quá dài. */
     EMAIL_INVALID("EMAIL_INVALID", HttpStatus.BAD_REQUEST,
             "Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)"),
+    /** Identifier đăng nhập rỗng, chỉ có khoảng trắng, quá 255 ký tự hoặc chứa ký tự NUL/surrogate lẻ. */
+    IDENTIFIER_INVALID("IDENTIFIER_INVALID", HttpStatus.BAD_REQUEST,
+            "Tên đăng nhập hoặc email không được để trống và tối đa 255 ký tự"),
     /** Mật khẩu ngắn hơn mức tối thiểu. */
     PASSWORD_TOO_SHORT("PASSWORD_TOO_SHORT", HttpStatus.BAD_REQUEST, "Mật khẩu phải có ít nhất 8 ký tự"),
     /** Mật khẩu vượt giới hạn 72 byte của BCrypt. */

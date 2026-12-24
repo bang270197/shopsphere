@@ -48,8 +48,14 @@ management:
 app:
   jwt:
     secret: ${JWT_SECRET:}
-    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+    issuer: shopsphere
+    audience: shopsphere-api
+    access-minutes: ${JWT_EXPIRATION_MINUTES:15} # thời hạn access token (phút), ADR 0019 điểm 8
   security:
     bcrypt-strength: ${BCRYPT_STRENGTH:10} # cost của BCrypt
+    max-failed-attempts: 5 # số lần sai liên tiếp thì khóa (ADR 0019 điểm 2)
+    lock-duration-minutes: 15 # thời gian khóa (phút)
+    refresh-token-days: ${REFRESH_TOKEN_EXPIRATION_DAYS:7} # thời hạn refresh token và cookie (ngày)
+    refresh-cookie-secure: ${REFRESH_COOKIE_SECURE:false} # bật Secure cho cookie khi chạy HTTPS
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}

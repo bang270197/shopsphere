@@ -34,6 +34,7 @@ public final class RealHttp {
         }
     }
 
+    /** Lớp tiện ích chỉ có hàm tĩnh, không tạo đối tượng. */
     private RealHttp() {
     }
 

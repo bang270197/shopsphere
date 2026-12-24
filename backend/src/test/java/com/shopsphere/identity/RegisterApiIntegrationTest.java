@@ -473,11 +473,11 @@ class RegisterApiIntegrationTest {
     }
 
     /**
-     * TC-57: chỉ đúng POST /api/v1/auth/register được mở; đường dẫn khác dưới /auth vẫn 401. Hành vi ghi nhận cho
+     * TC-57: chỉ đúng POST /api/v1/auth/register được mở; đường dẫn khác dưới /auth vẫn 401 ({@code /auth/login} đã được mở ở ticket 0031 nên bỏ khỏi danh sách). Hành vi ghi nhận cho
      * {@code /api/v1/auth/register/} (có dấu / cuối): 401, vì {@code requestMatchers} không khớp đường dẫn có / cuối.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"/api/v1/auth/login", "/api/v1/auth/anything", "/api/v1/auth", "/api/v1/auth/register2",
+    @ValueSource(strings = {"/api/v1/auth/anything", "/api/v1/auth", "/api/v1/auth/register2",
             "/api/v1/auth/register/x", "/api/v1/auth/register/"})
     void onlyRegisterUnderAuthIsOpen(String path) throws Exception {
         assertError(mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON)

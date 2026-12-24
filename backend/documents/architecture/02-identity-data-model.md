@@ -10,7 +10,7 @@ Nguồn sự thật: migration `src/main/resources/db/migration/V2__identity_rba
 
 Mô hình RBAC: **quyền gắn vào vai trò, người dùng chỉ được gán vai trò**. Quyền hiệu lực của một người = hợp quyền của mọi vai trò họ đang có, tính trên các bản ghi chưa xóa mềm (mục 6).
 
-*Cập nhật lần cuối: 2026-12-23 (ticket 0028: không đổi schema, thêm 2 truy vấn native kiểm trùng gồm cả bản ghi đã xóa mềm và luồng đăng ký ghi 3 bản ghi trong một transaction; trước đó ticket 0027: `V4` — unique `username`/`email` không điều kiện và không tái dùng, `username` `varchar(50)`, `USER_REGISTERED`; trước đó 2026-12-22 ticket 0026: bảng `refresh_tokens` (V3), `@SQLRestriction`, 22 loại sự kiện, quyền chỉ-ADMIN, chiến lược JWT).*
+*Cập nhật lần cuối: 2026-12-24 (ticket 0031: ghi chú dùng `refresh_tokens`/sự kiện đăng nhập, truy vấn đăng nhập, không đổi schema; trước đó 2026-12-23 ticket 0028: không đổi schema, thêm 2 truy vấn native kiểm trùng gồm cả bản ghi đã xóa mềm và luồng đăng ký ghi 3 bản ghi trong một transaction; trước đó ticket 0027: `V4` — unique `username`/`email` không điều kiện và không tái dùng, `username` `varchar(50)`, `USER_REGISTERED`; trước đó 2026-12-22 ticket 0026: bảng `refresh_tokens` (V3), `@SQLRestriction`, 22 loại sự kiện, quyền chỉ-ADMIN, chiến lược JWT).*
 
 ## 1. Sơ đồ quan hệ (ER)
 
@@ -264,6 +264,7 @@ erDiagram
 | `created_at` | timestamptz | không | `now()` | Mốc phát hành |
 
 **Chỉ mục / ràng buộc:** `ux_refresh_tokens_token_hash` unique `(token_hash)` (toàn bảng, không điều kiện); `ck_refresh_tokens_expiry`: `expires_at > created_at`; `ix_refresh_tokens_user_id`; `ix_refresh_tokens_family_id`; FK `user_id → users(id)`.
+**Phát hành lúc đăng nhập (ticket 0031):** mỗi lần `POST /auth/login` thành công thêm đúng 1 dòng với `family_id` mới, `expires_at` theo `REFRESH_TOKEN_EXPIRATION_DAYS` (7); đăng nhập thất bại không thêm dòng. Giá trị thô chỉ đi qua cookie `HttpOnly`, không lưu ở đâu.
 **Ví dụ:** chuỗi `F1` có token cũ (`revoked_at` có giá trị, `replaced_by` = id token mới) và token mới (`revoked_at` null). Dùng lại token cũ ⇒ `revokeFamily(F1, now)` thu hồi mọi token chưa thu hồi của `F1`.
 
 ```mermaid
@@ -453,6 +454,7 @@ Entity không có setter; thời điểm hiện tại do người gọi truyền
 - Phần entity/schema của chiến lược này (bảng, repository thu hồi, cờ) nằm ở ticket 0026; ký/đọc JWT, băm, xoay vòng, thu hồi hàng loạt khi đổi quyền là việc của các lát service/API sau.
 
 ## 11. Ghi chú thay đổi
+- **2026-12-24 (ticket 0031, ADR 0019):** không đổi schema (V1–V4 nguyên vẹn). `POST /auth/login` dùng bảng sẵn có: `users` (`failed_login_attempts`, `locked_until`, `status`, `last_login_at`; khóa 5 lần sai = `status LOCKED`, `failed_login_attempts = 5`, `locked_until = now + 15 phút`, mở khóa lazy đưa về `ACTIVE`/0/NULL), `refresh_tokens` (mỗi lần đăng nhập thành công **một** dòng mới: `family_id` mới, `token_hash` = SHA-256 hex của chuỗi 256 bit sinh bằng `SecureRandom`, `expires_at = now + 7 ngày`, `ip_address` từ `getRemoteAddr()` cắt 45, `user_agent` cắt 500) và `user_security_events` (`LOGIN_SUCCESS`, `LOGIN_FAILED`, `ACCOUNT_LOCKED`, `ACCOUNT_UNLOCKED`; `metadata` có `reason` = `BAD_PASSWORD`/`DISABLED`/`LOCKED`, `failedAttempts`, `lockMinutes`, `clientMessageId`; identifier không tồn tại **không** được ghi). Repository mới: `UserRepository.findByIdentifier` (`LOWER(username)` hoặc `LOWER(email)`, xóa mềm do `@SQLRestriction`), `findByIdForUpdate` (`PESSIMISTIC_WRITE`), `RoleRepository.findEffectiveCodesByUserId`. `User` thêm `recordFailedAttempt`, `unlockIfExpired`, `isLockedOut`; `recordLoginFailure` (ticket 0027, reset bộ đếm khi khóa, không đổi `status`) giữ nguyên nhưng API đăng nhập không dùng.
 - **2026-12-23 (ticket 0027, ADR 0015):** thêm `V4__identity_user_unique_never_reused.sql` (xóa và tạo lại `ux_users_username_lower`, `ux_users_email_lower` cùng tên nhưng không điều kiện `WHERE`; `username` `varchar(50)`; không sửa `V2`/`V3`); `SecurityEventType.REGISTERED` đổi thành `USER_REGISTERED` (vẫn 22 giá trị); `User.username` có `length = 50`; thêm quy tắc ArchUnit cấm hard-delete `User`. Các test/tài liệu từng khẳng định 'tái dùng được sau xóa mềm' (tickets 0024, 0025) bị thay.
 - **2026-12-22 (ticket 0026):** thêm `V3__identity_refresh_tokens.sql` (bảng `refresh_tokens`, FK thứ 5; không sửa `V2`), entity/repository `RefreshToken`, `@SQLRestriction("deleted_at IS NULL")` trên 5 entity xóa mềm, `SecurityEventType` 22 giá trị, `PermissionCode.isAdminOnly()`, `Role.isSystemAdmin()`. Lệch Design v1.0 có chủ ý, xem ADR 0013.
 - **2026-12-22 (ticket 0025):** thêm `full_name`, `phone`, `gender`, `birth_date` và hai check constraint vào `users` (sửa `V2` tại chỗ, ADR 0011; DB dev đã chạy `V2` cũ phải xóa); thêm `Gender`, `SecurityEventType.REGISTERED`; thay `@Setter status` bằng method nghiệp vụ; thêm hành vi cho `Role`, `UserRole`, `RolePermission`.

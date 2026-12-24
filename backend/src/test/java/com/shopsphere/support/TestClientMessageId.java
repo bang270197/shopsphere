@@ -25,6 +25,7 @@ public final class TestClientMessageId {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS")
             .withZone(ZoneOffset.UTC);
 
+    /** Lớp tiện ích chỉ có hàm tĩnh, không tạo đối tượng. */
     private TestClientMessageId() {
     }
 

@@ -141,6 +141,51 @@ public class User extends SoftDeletableAuditableEntity {
         return false;
     }
 
+    /**
+     * Ghi nhận một lần đăng nhập sai theo chính sách của API đăng nhập (ADR 0019 điểm 2): tăng bộ đếm; khi chạm
+     * {@code maxAttempts} thì chuyển {@code LOCKED}, đặt {@code lockedUntil = now + lockFor} và <b>giữ</b> bộ đếm ở mức
+     * ngưỡng (bộ đếm chỉ về 0 khi mở khóa). Khác {@link #recordLoginFailure}, giữ nguyên để tương thích. Người gọi chỉ
+     * gọi khi tài khoản đang {@code ACTIVE} và không trong thời gian khóa.
+     *
+     * @return {@code true} nếu lần sai này vừa khiến tài khoản bị khóa
+     * @throws IllegalArgumentException nếu {@code maxAttempts <= 0} hoặc {@code lockFor} không dương (trạng thái không đổi)
+     */
+    public boolean recordFailedAttempt(@NonNull Instant now, int maxAttempts, @NonNull Duration lockFor) {
+        if (maxAttempts <= 0) {
+            throw new IllegalArgumentException("maxAttempts phải lớn hơn 0");
+        }
+        if (lockFor.isZero() || lockFor.isNegative()) {
+            throw new IllegalArgumentException("lockFor phải là khoảng thời gian dương");
+        }
+        failedLoginAttempts++;
+        if (failedLoginAttempts >= maxAttempts) {
+            status = UserStatus.LOCKED;
+            lockedUntil = now.plus(lockFor);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Mở khóa lười (lazy) khi đã quá hạn khóa: có {@code lockedUntil <= now} và không phải {@code DISABLED} thì về
+     * {@code ACTIVE}, bộ đếm 0, xóa mốc khóa. Đúng tại mốc coi là hết khóa. Khóa tay của ADMIN (không có
+     * {@code lockedUntil}) và {@code DISABLED} không bao giờ tự mở.
+     *
+     * @return {@code true} nếu vừa mở khóa (mỗi lần khóa chỉ trả {@code true} một lần)
+     */
+    public boolean unlockIfExpired(@NonNull Instant now) {
+        if (status == UserStatus.DISABLED || lockedUntil == null || lockedUntil.isAfter(now)) {
+            return false;
+        }
+        activate();
+        return true;
+    }
+
+    /** Đang bị khóa không cho đăng nhập: {@code status = LOCKED} (kể cả khóa tay) hoặc còn trong thời gian khóa tạm. */
+    public boolean isLockedOut(@NonNull Instant now) {
+        return status == UserStatus.LOCKED || isTemporarilyLocked(now);
+    }
+
     /** Đổi bản băm mật khẩu (không được rỗng hay chỉ có khoảng trắng) và ghi mốc đổi. */
     public void changePassword(@NonNull String newPasswordHash, @NonNull Instant now) {
         if (newPasswordHash.isBlank()) {

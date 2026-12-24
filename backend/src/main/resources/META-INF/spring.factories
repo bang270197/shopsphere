@@ -1,1 +1,2 @@
-org.springframework.boot.env.EnvironmentPostProcessor=com.shopsphere.common.config.ProductionSecretsGuard
+org.springframework.boot.env.EnvironmentPostProcessor=com.shopsphere.common.config.ProductionSecretsGuard,\
+com.shopsphere.common.config.JwtSecretGuard

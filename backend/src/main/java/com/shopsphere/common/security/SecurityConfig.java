@@ -22,12 +22,12 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-/** Bảo mật nền: stateless, mở health, từ chối mọi thứ còn lại cho tới khi có ticket xác thực; 401/403 dạng bao. */
+/** Bảo mật nền: stateless, mở health, đăng ký và đăng nhập, từ chối mọi thứ còn lại cho tới khi có ticket xác thực; 401/403 dạng bao. */
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    /** Chuỗi lọc chính: không session, CSRF tắt (API token), chỉ health và đăng ký mở. */
+    /** Chuỗi lọc chính: không session, CSRF tắt (API token), chỉ health, đăng ký và đăng nhập mở. */
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper mapper, ApiResponseFactory responses) throws Exception {
         http
@@ -41,6 +41,8 @@ public class SecurityConfig {
                         // bằng một dòng riêng (ví dụ POST "/api/v2/auth/register"); KHÔNG dùng ký tự thay thế cho số phiên bản
                         // ("/api/v*/..."), để đường dẫn của phiên bản mới không bị mở âm thầm. Phiên bản chưa mở rơi vào denyAll.
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
+                        // Đăng nhập công khai (ticket 0031): đúng một đường dẫn, đúng phương thức POST.
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .anyRequest().denyAll())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(entryPoint(mapper, responses))
@@ -53,6 +55,9 @@ public class SecurityConfig {
     CorsConfigurationSource corsConfigurationSource(AppProperties props) {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(props.cors().allowedOrigins());
+        // Cookie refresh token cần gửi kèm request cross-origin (client dùng credentials: include): bắt buộc origin cụ thể,
+        // không bao giờ "*" (ADR 0019 điểm 6); CorrelationFilter đọc cùng cấu hình này cho phản hồi 400 của nó.
+        config.setAllowCredentials(true);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         // Client gửi được X-Client-Message-Id và đọc được hai header tương quan của phản hồi (ADR 0018).
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", CorrelationKeys.CLIENT_MESSAGE_ID_HEADER));

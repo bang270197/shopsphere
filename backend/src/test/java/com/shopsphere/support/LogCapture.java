@@ -20,8 +20,12 @@ import org.apache.logging.log4j.core.config.Property;
  */
 public final class LogCapture implements AutoCloseable {
 
-    /** Một sự kiện log đã chụp: mức, tên logger, thông điệp đã định dạng, MDC và exception (có thể null). */
-    public record Entry(Level level, String logger, String message, Map<String, String> context, Throwable thrown) {
+    /**
+     * Một sự kiện log đã chụp: mức, tên logger, thông điệp đã định dạng, MDC, exception (có thể null) và tên luồng ghi
+     * (để test chứng minh nhiều request cùng chạy trên một luồng).
+     */
+    public record Entry(Level level, String logger, String message, Map<String, String> context, Throwable thrown,
+            String thread) {
 
         /** Dòng văn bản gồm mức, logger, thông điệp và MDC, dùng để quét nội dung cấm. */
         public String text() {
@@ -50,7 +54,8 @@ public final class LogCapture implements AutoCloseable {
             public void append(LogEvent event) {
                 LogEvent copy = event.toImmutable();
                 entries.add(new Entry(copy.getLevel(), copy.getLoggerName(),
-                        copy.getMessage().getFormattedMessage(), copy.getContextData().toMap(), copy.getThrown()));
+                        copy.getMessage().getFormattedMessage(), copy.getContextData().toMap(), copy.getThrown(),
+                        copy.getThreadName()));
             }
         };
         appender.start();

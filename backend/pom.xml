@@ -75,6 +75,17 @@
             </exclusions>
         </dependency>
         <dependency>
+            <!-- JWT: Nimbus JOSE (HS256) qua NimbusJwtEncoder; chỉ lấy thư viện mã hóa, không bật resource server (ADR 0019 điểm 8) -->
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-oauth2-jose</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
             <!-- Log4j2 là backend log duy nhất (ADR 0018); spring-boot-starter-logging (Logback) bị loại khỏi mọi starter -->
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-log4j2</artifactId>

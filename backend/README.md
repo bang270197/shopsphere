@@ -19,20 +19,32 @@ Runs unit tests, the module-boundary test (ArchUnit) and the Testcontainers inte
 3. `./mvnw spring-boot:run`
 4. `curl http://localhost:8081/actuator/health` returns `{"status":"UP"}`.
 
-Environment variables: `SPRING_PROFILES_ACTIVE` (default `dev`), `SERVER_PORT`, `SPRING_DATASOURCE_URL|USERNAME|PASSWORD` (fall back to `POSTGRES_HOST|PORT|DB|USER|PASSWORD`), `JWT_SECRET`, `JWT_EXPIRATION_MINUTES`, `CORS_ALLOWED_ORIGINS`.
+Environment variables: `SPRING_PROFILES_ACTIVE` (default `dev`), `SERVER_PORT`, `SPRING_DATASOURCE_URL|USERNAME|PASSWORD` (fall back to `POSTGRES_HOST|PORT|DB|USER|PASSWORD`), `JWT_SECRET` (>= 32 bytes), `JWT_EXPIRATION_MINUTES` (access token, default 15), `REFRESH_TOKEN_EXPIRATION_DAYS` (default 7), `REFRESH_COOKIE_SECURE` (default false; set true behind HTTPS), `CORS_ALLOWED_ORIGINS`.
 
 ## Profiles
-- `dev` (default): placeholder secrets tolerated.
+- `dev` (default): placeholder secrets tolerated (a built-in local-only signing key is used when `JWT_SECRET` is unset).
 - `test`: used by tests; datasource comes from Testcontainers.
-- `prod`: **refuses to start** if `JWT_SECRET` or `SPRING_DATASOURCE_PASSWORD` is missing or equals `CHANGE_ME_LOCAL_ONLY`.
+- `prod`: **refuses to start** if `JWT_SECRET` or `SPRING_DATASOURCE_PASSWORD` is missing or starts with `CHANGE_ME_LOCAL_ONLY`. Every profile except `test` also refuses to start when `JWT_SECRET` is shorter than 32 bytes.
 
 ## Conventions worth knowing
 - Controllers declare paths **without** a prefix; every `@RestController` is served under `/api/v1` automatically (`ApiPrefixConfig`, ADR 0015). `/actuator/**` is unchanged and not wrapped.
 - Every response under `/api/v1` is wrapped in `ApiResponse`: success `{ "success": true, "data": ..., "timestamp": ... }`. The API only returns JSON and ignores the request `Accept` header; `Instant` values are ISO-8601 UTC with `Z`, truncated to milliseconds.
-- Everything except `/actuator/health` is denied until a feature ticket adds authentication.
+- Everything except `/actuator/health`, `POST /api/v1/auth/register` and `POST /api/v1/auth/login` is denied until a feature ticket opens it.
 - Errors always use `{ "success": false, "error": { "code", "message", "details" }, "timestamp": ... }` with the HTTP status of the `ErrorCode`; services throw `ApiException(ErrorCode)`.
 - Cross-module use goes only through a module's `api` package (enforced by `ModuleBoundaryTest`).
 - Flyway: `src/main/resources/db/migration`. The order module's schema is named `orders` (`order` is a reserved SQL word); the Java package stays `com.shopsphere.order`.
+
+## Login (ticket 0031, ADR 0019)
+`POST /api/v1/auth/login` with `{ "identifier": "<username or email>", "password": "..." }` (password 8 to 72 UTF-8 bytes). Success `200` returns `data.accessToken` (JWT, 15 min, claims `sub iss aud iat exp jti roles perms`), `tokenType`, `expiresIn` (900) and `data.user`; the **refresh token is only in the `Set-Cookie` header** (`refresh_token`, `HttpOnly; Path=/api/v1/auth; SameSite=Lax; Max-Age=604800`, plus `Secure` when `REFRESH_COOKIE_SECURE=true`). Five wrong passwords lock the account for 15 minutes (`423` only when the correct password is sent while locked; otherwise `401 INVALID_CREDENTIALS`).
+```shell
+ID="anonymous-$(date -u +%Y%m%d%H%M%S%3N)"   # GNU; on macOS replace %3N with 000
+curl -i -X POST http://127.0.0.1:8081/api/v1/auth/login \
+  -H 'Content-Type: application/json' -H "X-Client-Message-Id: $ID" \
+  -d '{"identifier":"customer01","password":"StrongPass123"}'
+# read the cookie: look at the Set-Cookie line (-i), or save it with  -c cookies.txt  and  cat cookies.txt
+# decode the JWT payload:  echo "$ACCESS_TOKEN" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null
+```
+Browsers must call it with `credentials: "include"`; the refresh token is never readable from JavaScript. No rate limiting yet (separate ticket).
 
 ## Logging and request correlation (ADR 0018)
 Logs go to the **console** through Log4j2 (code uses Lombok `@Log4j2`; there is no Logback). One line looks like:
@@ -40,7 +52,7 @@ Logs go to the **console** through Log4j2 (code uses Lombok `@Log4j2`; there is 
 ```
 2026-12-23T07:21:20.532Z INFO  [3f2a9c1e-7b1d-4e0a-9a52-0c1d6f7e8a90] [anonymous-20261223072120105] c.s.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 142 ms
 ```
-Fields: UTC time, level, `[requestId]`, `[clientMessageId]`, logger, message. **Every line inside a request has both ids**: `clientMessageId` is the value the client sent, or `invalid-<requestId>` on the one request the server rejected for a missing/bad id. Outside a request (startup, shutdown, threads without MDC, `/actuator`, CORS preflight without an id) the line shows `[-] [system]`, e.g. `... INFO  [-] [system] com.shopsphere.ShopSphereApplication - Started ShopSphereApplication in 2.177 seconds`.
+Fields: UTC time, level, `[requestId]`, `[clientMessageId]`, logger, message, and ` userId=<uuid>` at the end of the line once a login has succeeded in that request. **Every line inside a request has both ids**: `clientMessageId` is the value the client sent, or `invalid-<requestId>` on the one request the server rejected for a missing/bad id. Outside a request (startup, shutdown, threads without MDC, `/actuator`, CORS preflight without an id) the line shows `[-] [system]`, e.g. `... INFO  [-] [system] com.shopsphere.ShopSphereApplication - Started ShopSphereApplication in 2.177 seconds`.
 
 - **`X-Client-Message-Id` is required** on every `/api/**` request (except `OPTIONS` preflight). The **client generates it**: `<prefix>-<yyyyMMddHHmmssSSS in UTC>`, where `<prefix>` is the signed-in user's `username` or `anonymous` before login (register, login). Regex `[A-Za-z0-9_.]{1,50}-[0-9]{17}` **and** the 17 digits must be a real calendar date/time (month 13, day 32, hour 25, 30 Feb ... are rejected; years 0000-9999 are accepted, no clock-skew check). A missing, repeated or malformed header gets **`400` `CLIENT_MESSAGE_ID_INVALID`** (standard error envelope) before authentication, so a request without the id to a protected endpoint is `400`, not `401`; the server never generates an id and never echoes the bad value. For a request whose `Origin` is allowed by the existing CORS config, this `400` also carries `Access-Control-Allow-Origin`, `Vary: Origin` and `Access-Control-Expose-Headers`, so the browser can read the error body; an unknown origin gets no CORS headers. `/actuator/**` and CORS preflight do not need it.
   ```shell

@@ -1,9 +1,11 @@
 package com.shopsphere.identity.repository;
 
 import com.shopsphere.identity.domain.User;
+import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -45,4 +47,22 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query(value = "select exists (select 1 from identity.users where lower(email) = lower(:email))",
             nativeQuery = true)
     boolean existsEmailIncludingDeleted(@Param("email") String email);
+
+    /**
+     * Tìm tài khoản chưa xóa theo identifier đăng nhập: username <b>hoặc</b> email, so sánh bằng (không {@code LIKE}, nên
+     * {@code %} và {@code _} không phải ký tự đại diện) và không phân biệt hoa/thường, khớp hai unique index
+     * {@code LOWER(...)}. Username không chứa {@code @} còn email luôn có nên một identifier không thể khớp hai người.
+     * Xóa mềm do {@code @SQLRestriction} trên {@link User} tự lọc. Truy vấn đọc thường, không khóa.
+     */
+    @Query("select u from User u where lower(u.username) = lower(:identifier) or lower(u.email) = lower(:identifier)")
+    Optional<User> findByIdentifier(@Param("identifier") String identifier);
+
+    /**
+     * Tìm tài khoản chưa xóa theo id và <b>khóa dòng</b> ({@code SELECT ... FOR UPDATE}) tới hết transaction: các
+     * request đăng nhập đồng thời của cùng một tài khoản được xếp hàng nên bộ đếm sai và quyết định khóa không bị mất
+     * lượt (ADR 0019 điểm 11). Phải gọi trong transaction.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from User u where u.id = :id")
+    Optional<User> findByIdForUpdate(@Param("id") UUID id);
 }

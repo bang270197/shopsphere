@@ -77,6 +77,17 @@ Luật cho `backend/`: agent `java-api` đọc trước khi viết code và **d�
 5. **Soft delete nhất quán:** xem mục 7; bản ghi đã xóa không bao giờ ra khỏi truy vấn thông thường.
 6. **Audit mọi thao tác bảo mật quan trọng:** ghi `user_security_events` cùng transaction với hành động; riêng `LOGIN_FAILED` và `ACCESS_DENIED` ghi bằng transaction độc lập (`REQUIRES_NEW`); ghi cả thất bại; không ghi mật khẩu, hash, token, secret.
 
+## 10A. Đăng nhập, JWT và cookie (ticket 0031, ADR 0019)
+
+- **Thứ tự và transaction:** tìm user → BCrypt (ngoài transaction, `PasswordEncoder` chạy cả khi không tìm thấy user, với bản băm giả) → `LoginWriter` (một `@Transactional` ngắn). Service điều phối **không** `@Transactional`. Kết quả quyết định trả bằng **giá trị** (`LoginOutcome`), không ném exception qua ranh giới transaction, để bộ đếm và sự kiện thất bại vẫn commit khi trả 401/423.
+- **Khóa dòng:** mọi cập nhật bộ đếm đăng nhập sai/khóa/mở khóa đi qua `UserRepository.findByIdForUpdate` (`@Lock(PESSIMISTIC_WRITE)`) trong transaction; không đọc rồi ghi đè ngoài khóa. Test đồng thời qua HTTP thật là bắt buộc khi đổi logic này.
+- **Thời gian:** luôn lấy từ `Clock` được tiêm (test dùng `MutableClock`, không `sleep`); đúng tại `locked_until` coi là hết khóa.
+- **JWT:** chỉ `JwtTokenService` phát token (HS256, claims `sub iss aud iat exp jti roles perms`); issuer, audience, thời hạn, secret lấy từ `app.jwt.*`, không hard-code. `JWT_SECRET` >= 32 byte, bắt buộc ở mọi profile trừ `test` (`JwtSecretGuard`). Không đưa dữ liệu cá nhân vào token. `roles`/`perms` nạp từ DB lúc đăng nhập.
+- **Refresh token và cookie:** chuỗi ngẫu nhiên >= 256 bit từ `SecureRandom`, chỉ lưu SHA-256 (hex 64); **không bao giờ** nằm trong JSON, log hay `toString()`. Cookie `refresh_token`: `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Max-Age` theo cấu hình, `Secure` theo `REFRESH_COOKIE_SECURE` (bật khi có HTTPS), không `Domain`; dựng bằng `ResponseCookie`. CORS dùng `allowCredentials` với danh sách origin cụ thể, không bao giờ `*`.
+- **Chống dò tài khoản:** user không tồn tại, sai mật khẩu, xóa mềm, `DISABLED` cùng một phản hồi `INVALID_CREDENTIALS`; `ACCOUNT_TEMPORARILY_LOCKED` chỉ sau khi đúng mật khẩu; không trả `lockedUntil`; identifier không tồn tại không được ghi vào log hay bảng (kể cả băm).
+- **`userId` MDC:** chỉ controller đặt (`CorrelationKeys.MDC_USER_ID`) sau khi xác thực thành công và luôn dọn trong `finally`.
+- **IP:** `getRemoteAddr()`; bỏ qua `X-Forwarded-For` cho tới khi có danh sách proxy tin cậy.
+
 ## 11. Hợp đồng
 
 REST response shapes (DTO), mã lỗi, mã trạng thái, quyền và schema DB là **hợp đồng**: đổi chúng là quyết định của PM/Owner, không phải sửa cục bộ.
