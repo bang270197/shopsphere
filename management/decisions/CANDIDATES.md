@@ -74,3 +74,10 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - **Frontend đăng xuất:** gọi `POST /auth/logout` với `credentials: include`, xóa access token và trạng thái đăng nhập, về trang đăng nhập.
 - **Kiểm tra `Origin`** cho request từ trình duyệt; `Secure`/`SameSite` theo kiến trúc triển khai thật.
 - **Logout một thiết bị và danh sách thiết bị** (ngoài phạm vi design v1.0).
+
+## Ghi lại từ ticket 0033 (`/auth/me`, ADR 0021; Owner chốt 2026-12-25: làm sau)
+- **Frontend:** API client gửi Bearer và `X-Client-Message-Id`, hiển thị user và vai trò, xử lý 401 (refresh hoặc về đăng nhập) và 403 `ACCOUNT_NOT_ACTIVE` (xóa trạng thái, báo tài khoản không hoạt động).
+- **Rate limiting 429 cho `/me`:** gộp vào ticket rate limiting chung.
+- **Nhất quán vai trò:** JWT giữ vai trò cũ tối đa 15 phút sau khi ADMIN đổi; cần chiến lược riêng cho API nhạy cảm (cùng chủ đề thu hồi access token ngay).- **QA-01 (thấp): ánh xạ 503 chưa đủ** trong `AuthLoginService`, `AuthLogoutService`, `AuthCurrentUserService`: sau khi DB khởi động lại, kết nối cũ trong pool gây `JpaSystemException` (SQLState 57P01) → request đầu ra 500 thay vì 503. Nên một ticket mở rộng ánh xạ chung (SQLState 57P01, 08xxx).
+- **Log 403 `ACCOUNT_NOT_ACTIVE` không có `userId`** vì controller dọn MDC trước khi `GlobalExceptionHandler` ghi log (chỉ ảnh hưởng truy vết).
+- **Phương thức sai trên `/auth/me`** ra 401 (`denyAll`) thay vì 405; chấp nhận được.

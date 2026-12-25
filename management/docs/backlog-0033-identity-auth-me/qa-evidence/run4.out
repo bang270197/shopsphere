@@ -1,0 +1,8 @@
+warm 200 {"success":true,"data":{"id":"c38c1d15-2102-449d-b682-1813b5f65f43","username":"qa_user01","email":"qa_user01@example.test","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-25T07:34:53.018Z","lastLoginAt":"2026-12-25T07:34:54.044Z"},"timestamp":"2026-12-25T07:36:52.136Z"} 
+warm2 200 {"success":true,"data":{"id":"c38c1d15-2102-449d-b682-1813b5f65f43","username":"qa_user01","email":"qa_user01@example.test","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-25T07:34:53.018Z","lastLoginAt":"2026-12-25T07:34:54.044Z"},"timestamp":"2026-12-25T07:36:52.154Z"} 
+DB down #1 500 {"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-25T07:36:52.312Z"} elapsed 0.0s
+DB down #2 503 {"success":false,"error":{"code":"SERVICE_UNAVAILABLE","message":"Hệ thống tạm thời chưa sẵn sàng, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-25T07:37:22.328Z"} elapsed 30.0s
+DB down #3 503 {"success":false,"error":{"code":"SERVICE_UNAVAILABLE","message":"Hệ thống tạm thời chưa sẵn sàng, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-25T07:37:52.343Z"} elapsed 30.0s
+DB down #4 503 {"success":false,"error":{"code":"SERVICE_UNAVAILABLE","message":"Hệ thống tạm thời chưa sẵn sàng, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-25T07:38:22.357Z"} elapsed 30.0s
+DB down logout 503 {"success":false,"error":{"code":"SERVICE_UNAVAILABLE","message":"Hệ thống tạm thời chưa sẵn sàng, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-25T07:38:52.374Z"} elapsed 30.0s
+recovered after 2 s

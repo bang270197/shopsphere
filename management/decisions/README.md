@@ -55,5 +55,6 @@ What becomes easier. What becomes harder. What we'll need to watch.
 | [0018](0018-logging-log4j2-and-request-correlation.md) | Log4j2 với `@Log4j2`; mã tương quan `requestId` và `X-Client-Message-Id` | 2026-12-23 |
 | [0019](0019-login-api-contract.md) | Hợp đồng API đăng nhập, khóa 5 lần/15 phút, cookie refresh token, JWT có `roles` và `perms` | 2026-12-24 |
 | [0020](0020-logout-api-contract.md) | Hợp đồng API đăng xuất (mọi thiết bị) dùng `refresh_tokens`, bộ xác thực Bearer tối thiểu, mã lỗi token, rate limiting để sau | 2026-12-25 |
+| [0021](0021-auth-me-api-contract.md) | Hợp đồng API `GET /auth/me`: user xóa mềm 403, khóa tạm vẫn 200, thông điệp tiếng Việt, mở rộng bộ xác thực Bearer | 2026-12-25 |
 
 Tài liệu tham chiếu (không đánh số): [ShopSphere_Identity_Access_Database_Design_v1.0.md](ShopSphere_Identity_Access_Database_Design_v1.0.md) (thiết kế dữ liệu identity) · [ShopSphere_Bootstrap_ADMIN_Design_v1.0.md](ShopSphere_Bootstrap_ADMIN_Design_v1.0.md) (cách tạo ADMIN đầu tiên, xem ADR 0012) · [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md) (phong cách code của dự án tham khảo; bản áp dụng ở `backend/documents/coding-conventions.md`, xem ADR 0010).

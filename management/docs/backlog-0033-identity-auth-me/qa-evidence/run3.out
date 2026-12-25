@@ -1,0 +1,10 @@
+500 test (renamed column) 500 {"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-25T07:35:31.134Z"}
+restored 200 {"success":true,"data":{"id":"c38c1d15-2102-449d-b682-1813b5f65f43","username":"qa_user01","email":"qa_user01@example.test","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-25T07:34:53.018Z","lastLoginAt":"2026-12-25T07:34:54.044Z"},"timestamp":"2026-12-25T07:35:31.182Z"}
+500 test (users column) 500 {"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-25T07:35:31.226Z"}
+--- stop DB
+503 test (DB stopped) 500 {"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-25T07:35:31.415Z"}
+elapsed 0.0
+DB stopped, bad token still 401 401 {"success":false,"error":{"code":"INVALID_ACCESS_TOKEN","message":"Access token không hợp lệ","details":{}},"timestamp":"2026-12-25T07:35:31.416Z"}
+DB stopped, expired 401 {"success":false,"error":{"code":"ACCESS_TOKEN_EXPIRED","message":"Access token đã hết hạn, vui lòng đăng nhập lại","details":{}},"timestamp":"2026-12-25T07:35:31.417Z"}
+DB stopped, login 503 {"success":false,"error":{"code":"SERVICE_UNAVAILABLE","message":"Hệ thống tạm thời chưa sẵn sàng, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-25T07:36:01.428Z"}
+recovered after 2 s

@@ -1,0 +1,16 @@
+register 201 ok {"success":true,"data":{"id":"1b772b61-dfab-44e9-b7fe-e5763da4854b","username":"qa_reg01","email":"qa_reg01@example.test","fullName":"Demo qa_reg01","status":"A
+register dup 409 USERNAME_ALREADY_EXISTS {"success":false,"error":{"code":"USERNAME_ALREADY_EXISTS","message":"Tên đăng nhập đã được sử dụng","details":{}},"timestamp":"2026-12-25T07:35:05.718Z"}
+register weak 400 VALIDATION_ERROR {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"password":"Mật khẩu phải có ít nhất 8 ký tự"}},"timestamp":"202
+login wrong pw 401 INVALID_CREDENTIALS {"success":false,"error":{"code":"INVALID_CREDENTIALS","message":"Tên đăng nhập, email hoặc mật khẩu không đúng","details":{}},"timestamp":"2026-12-25T07:35:05.
+login unknown 401 INVALID_CREDENTIALS {"success":false,"error":{"code":"INVALID_CREDENTIALS","message":"Tên đăng nhập, email hoặc mật khẩu không đúng","details":{}},"timestamp":"2026-12-25T07:35:05.
+login ok 200 ok {"success":true,"data":{"accessToken":"<JWT-REDACTED>
+me 200 ok {"success":true,"data":{"id":"1b772b61-dfab-44e9-b7fe-e5763da4854b","username":"qa_reg01","email":"qa_reg01@example.test","status":"ACTIVE","roles":["CUSTOMER"]
+logout no auth 401 MISSING_ACCESS_TOKEN {"success":false,"error":{"code":"MISSING_ACCESS_TOKEN","message":"Bạn cần gửi access token trong header Authorization để thực hiện thao tác này","details":{}},
+logout 200 ok {"success":true,"data":{"message":"Đăng xuất thành công","revokedSessions":1},"timestamp":"2026-12-25T07:35:05.935Z"}
+refresh tokens active: 0
+me after logout (access token still valid by ADR) 200 ok {"success":true,"data":{"id":"1b772b61-dfab-44e9-b7fe-e5763da4854b","username":"qa_reg01","email":"qa_reg01@example.test","status":"ACTIVE","roles":["CUSTOMER"]
+logout locked user 200 ok {"success":true,"data":{"message":"Đăng xuất thành công","revokedSessions":0},"timestamp":"2026-12-25T07:35:06.022Z"}
+me locked 403 ACCOUNT_NOT_ACTIVE {"success":false,"error":{"code":"ACCOUNT_NOT_ACTIVE","message":"Tài khoản của bạn không còn hoạt động, vui lòng liên hệ quản trị viên","details":{}},"timestamp
+login locked 401 INVALID_CREDENTIALS {"success":false,"error":{"code":"INVALID_CREDENTIALS","message":"Tên đăng nhập, email hoặc mật khẩu không đúng","details":{}},"timestamp":"2026-12-25T07:35:06.
+POST /api/v1/auth/refresh 401 UNAUTHORIZED {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-25T07:35:06.129Z"}
+POST /api/v1/users/me 401 UNAUTHORIZED {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"timestamp":"2026-12-25T07:35:06.130Z"}

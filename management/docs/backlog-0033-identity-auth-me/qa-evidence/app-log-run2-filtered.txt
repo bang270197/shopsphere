@@ -1,0 +1,51 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-25T07:36:30.272Z INFO  [-] [system] com.shopsphere.ShopSphereApplication - Starting ShopSphereApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 18317 (/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/356de89d-1673-40c1-b4e3-ef64a3f32882/scratchpad/run/target/shopsphere-backend-0.0.1-SNAPSHOT.jar started by nguyenngocbang in /private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/356de89d-1673-40c1-b4e3-ef64a3f32882/scratchpad)
+2026-12-25T07:36:30.276Z DEBUG [-] [system] com.shopsphere.ShopSphereApplication - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-25T07:36:30.276Z INFO  [-] [system] com.shopsphere.ShopSphereApplication - No active profile set, falling back to 1 default profile: "dev"
+2026-12-25T07:36:31.025Z DEBUG [-] [system] com.shopsphere.common.logging.CorrelationFilter - Filter 'correlationFilter' configured for use
+2026-12-25T07:36:32.534Z INFO  [-] [system] com.shopsphere.ShopSphereApplication - Started ShopSphereApplication in 2.444 seconds (process running for 2.743)
+2026-12-25T07:36:52.135Z INFO  [3a0de462-3c14-4165-b7e6-14541e3a943e] [qa-20261225073652015] com.shopsphere.identity.controller.AuthController - Lấy thông tin người dùng hiện tại thành công userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:36:52.148Z INFO  [3a0de462-3c14-4165-b7e6-14541e3a943e] [qa-20261225073652015] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/auth/me -> 200 in 104 ms
+2026-12-25T07:36:52.154Z INFO  [f010ef5f-ee1b-4df6-bb63-822d961e027f] [qa-20261225073652149] com.shopsphere.identity.controller.AuthController - Lấy thông tin người dùng hiện tại thành công userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:36:52.155Z INFO  [f010ef5f-ee1b-4df6-bb63-822d961e027f] [qa-20261225073652149] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/auth/me -> 200 in 5 ms
+2026-12-25T07:36:52.302Z WARN  [f452ca26-6621-479f-96bf-ecec784ec5be] [qa-20261225073652297] com.zaxxer.hikari.pool.ProxyConnection - HikariPool-1 - Connection org.postgresql.jdbc.PgConnection@54f5eaa6 marked as broken because of SQLSTATE(57P01), ErrorCode(0) userId=c38c1d15-2102-449d-b682-1813b5f65f43
+org.postgresql.util.PSQLException: FATAL: terminating connection due to administrator command
+2026-12-25T07:36:52.308Z ERROR [f452ca26-6621-479f-96bf-ecec784ec5be] [qa-20261225073652297] org.springframework.transaction.interceptor.TransactionInterceptor - Application exception overridden by rollback exception userId=c38c1d15-2102-449d-b682-1813b5f65f43
+org.springframework.orm.jpa.JpaSystemException: JDBC exception executing SQL [select * from identity.users where id = ?] [FATAL: terminating connection due to administrator command] [n/a]
+2026-12-25T07:36:52.310Z ERROR [f452ca26-6621-479f-96bf-ecec784ec5be] [qa-20261225073652297] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+org.springframework.orm.jpa.JpaSystemException: Unable to rollback against JDBC Connection
+2026-12-25T07:36:52.315Z INFO  [f452ca26-6621-479f-96bf-ecec784ec5be] [qa-20261225073652297] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/auth/me -> 500 in 16 ms
+2026-12-25T07:36:52.317Z WARN  [dbc5d739-9349-44de-857b-aad24cfb6f29] [qa-20261225073652315] com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@2daa5df1 (This connection has been closed.). Possibly consider using a shorter maxLifetime value. userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:36:52.318Z WARN  [dbc5d739-9349-44de-857b-aad24cfb6f29] [qa-20261225073652315] com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@2995dc9c (This connection has been closed.). Possibly consider using a shorter maxLifetime value. userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:36:52.318Z WARN  [dbc5d739-9349-44de-857b-aad24cfb6f29] [qa-20261225073652315] com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@6c9757ca (This connection has been closed.). Possibly consider using a shorter maxLifetime value. userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:36:52.318Z WARN  [dbc5d739-9349-44de-857b-aad24cfb6f29] [qa-20261225073652315] com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@228b5f63 (This connection has been closed.). Possibly consider using a shorter maxLifetime value. userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:36:52.318Z WARN  [dbc5d739-9349-44de-857b-aad24cfb6f29] [qa-20261225073652315] com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@5db1db16 (This connection has been closed.). Possibly consider using a shorter maxLifetime value. userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:36:52.318Z WARN  [dbc5d739-9349-44de-857b-aad24cfb6f29] [qa-20261225073652315] com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@5a478d00 (This connection has been closed.). Possibly consider using a shorter maxLifetime value. userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:36:52.318Z WARN  [dbc5d739-9349-44de-857b-aad24cfb6f29] [qa-20261225073652315] com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@cb8a885 (This connection has been closed.). Possibly consider using a shorter maxLifetime value. userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:36:52.319Z WARN  [dbc5d739-9349-44de-857b-aad24cfb6f29] [qa-20261225073652315] com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@74308e36 (This connection has been closed.). Possibly consider using a shorter maxLifetime value. userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:36:52.319Z WARN  [dbc5d739-9349-44de-857b-aad24cfb6f29] [qa-20261225073652315] com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@270a82cd (This connection has been closed.). Possibly consider using a shorter maxLifetime value. userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:37:22.325Z ERROR [dbc5d739-9349-44de-857b-aad24cfb6f29] [qa-20261225073652315] com.shopsphere.identity.service.AuthCurrentUserService - Không đọc được thông tin người dùng vì cơ sở dữ liệu tạm thời không khả dụng: CannotCreateTransactionException userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:37:22.328Z WARN  [dbc5d739-9349-44de-857b-aad24cfb6f29] [qa-20261225073652315] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: SERVICE_UNAVAILABLE (HTTP 503)
+2026-12-25T07:37:22.330Z INFO  [dbc5d739-9349-44de-857b-aad24cfb6f29] [qa-20261225073652315] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/auth/me -> 503 in 30014 ms
+2026-12-25T07:37:52.340Z ERROR [ab0ece33-2ca4-4dfc-9de3-eea85a0aaf81] [qa-20261225073722330] com.shopsphere.identity.service.AuthCurrentUserService - Không đọc được thông tin người dùng vì cơ sở dữ liệu tạm thời không khả dụng: CannotCreateTransactionException userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:37:52.343Z WARN  [ab0ece33-2ca4-4dfc-9de3-eea85a0aaf81] [qa-20261225073722330] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: SERVICE_UNAVAILABLE (HTTP 503)
+2026-12-25T07:37:52.346Z INFO  [ab0ece33-2ca4-4dfc-9de3-eea85a0aaf81] [qa-20261225073722330] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/auth/me -> 503 in 30014 ms
+2026-12-25T07:37:52.520Z WARN  [-] [system] com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Pool is empty, failed to create/setup connection (c245cd2d-0aef-43bd-83ad-8ba69c531f35)
+org.postgresql.util.PSQLException: Connection to localhost:15533 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+2026-12-25T07:38:22.355Z ERROR [c4cd829c-f1a5-4a7c-b030-e997bf4cdb78] [qa-20261225073752346] com.shopsphere.identity.service.AuthCurrentUserService - Không đọc được thông tin người dùng vì cơ sở dữ liệu tạm thời không khả dụng: CannotCreateTransactionException userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:38:22.357Z WARN  [c4cd829c-f1a5-4a7c-b030-e997bf4cdb78] [qa-20261225073752346] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: SERVICE_UNAVAILABLE (HTTP 503)
+2026-12-25T07:38:22.360Z INFO  [c4cd829c-f1a5-4a7c-b030-e997bf4cdb78] [qa-20261225073752346] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/auth/me -> 503 in 30012 ms
+2026-12-25T07:38:52.373Z ERROR [16fe9236-90de-4027-bc76-7c1213bf532d] [qa-20261225073822361] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất không thực hiện được vì cơ sở dữ liệu tạm thời không khả dụng: CannotCreateTransactionException userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:38:52.374Z WARN  [16fe9236-90de-4027-bc76-7c1213bf532d] [qa-20261225073822361] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: SERVICE_UNAVAILABLE (HTTP 503)
+2026-12-25T07:38:52.378Z INFO  [16fe9236-90de-4027-bc76-7c1213bf532d] [qa-20261225073822361] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 503 in 30014 ms
+2026-12-25T07:38:54.550Z INFO  [be671234-8220-47da-9772-0d7100881117] [qa-20261225073854527] com.shopsphere.identity.controller.AuthController - Lấy thông tin người dùng hiện tại thành công userId=c38c1d15-2102-449d-b682-1813b5f65f43
+2026-12-25T07:38:54.552Z INFO  [be671234-8220-47da-9772-0d7100881117] [qa-20261225073854527] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/auth/me -> 200 in 21 ms

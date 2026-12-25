@@ -1,0 +1,95 @@
+lastlogin2: NULL
+PASS ME-17 never-logged-in lastLoginAt null: 200 {"success":true,"data":{"id":"c5683f13-a82e-48e9-a594-b81ad95368c6","username":"qa_user02","email":"qa_user02@example.test","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-25T07:34:53.273Z","lastLoginAt":null},"timestamp":"2026-12-25T07:34:53.363Z"}
+PASS ME-01 200 {"success":true,"data":{"id":"c38c1d15-2102-449d-b682-1813b5f65f43","username":"qa_user01","email":"qa_user01@example.test","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-25T07:34:53.018Z","lastLoginAt":"2026-12-25T07:34:53.205Z"},"timestamp":"2026-12-25T07:34:53.369Z"} CC=no-store
+{"success":true,"data":{"id":"c38c1d15-2102-449d-b682-1813b5f65f43","username":"qa_user01","email":"qa_user01@example.test","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-25T07:34:53.018Z","lastLoginAt":"2026-12-25T07:34:53.205Z"},"timestamp":"2026-12-25T07:34:53.369Z"}
+{'x-request-id': '4a201189-f843-4190-9d32-177597f65f2d', 'x-client-message-id': 'qa-20261225073453365', 'vary': 'Access-Control-Request-Headers', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-xss-protection': '0', 'x-frame-options': 'DENY', 'content-type': 'application/json', 'transfer-encoding': 'chunked', 'date': 'Fri, 25 Dec 2026 07:34:53 GMT'}
+PASS ME-18 api=2026-12-25T07:34:53.205Z db=2026-12-25T07:34:53.205Z
+createdAt api/db 2026-12-25T07:34:53.018Z 2026-12-25T07:34:53.018Z
+PASS ME-19 sensitive scan hits=[]; also token string <JWT-REDACTED> in body? False
+PASS ME-02 no Authorization: 401 MISSING_ACCESS_TOKEN msg='Bạn cần gửi access token trong header Authorization để thực hiện thao tác này'
+PASS ME-02 Basic scheme: 401 MISSING_ACCESS_TOKEN msg='Bạn cần gửi access token trong header Authorization để thực hiện thao tác này'
+PASS ME-02 Bearer no token: 401 MISSING_ACCESS_TOKEN msg='Bạn cần gửi access token trong header Authorization để thực hiện thao tác này'
+PASS ME-02 Bearer + space only: 401 MISSING_ACCESS_TOKEN msg='Bạn cần gửi access token trong header Authorization để thực hiện thao tác này'
+lowercase bearer -> 200 {"success":true,"data":{"id":"c38c1d15-2102-449d-b682-1813b5f65f43","username":"qa_user01","email":"qa_user01@example.test","status":"ACTIVE","roles":
+PASS ME-03 wrong secret: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-03 tampered payload: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-03 alg none: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-03 alg none empty sig variant: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-03 garbage: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-03 garbage2: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-03 HS512 w/ right key: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-03 truncated sig: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-03 empty sig: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-04 expired 1000s ago: 401 ACCESS_TOKEN_EXPIRED msg='Access token đã hết hạn, vui lòng đăng nhập lại'
+PASS ME-04 expired 2s ago (no skew): 401 ACCESS_TOKEN_EXPIRED msg='Access token đã hết hạn, vui lòng đăng nhập lại'
+nbf future -> 401 INVALID_ACCESS_TOKEN
+PASS ME-05 wrong iss: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-05 wrong aud: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-05 missing aud: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-05 missing iss: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+aud array containing right -> 200
+PASS ME-06 missing sub: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-06 sub non-uuid: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-06 sub uuid w/o hyphens: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-06 sub numeric: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-06 sub with space: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-06 sub sqli string: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-06 missing sub+exp: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-04/06 missing exp: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-07 refresh token in Bearer: 401 UNSUPPORTED_TOKEN_TYPE msg='Loại token không được hỗ trợ, cần gửi access token'
+PASS ME-07 JWT w/o roles claim: 401 UNSUPPORTED_TOKEN_TYPE msg='Loại token không được hỗ trợ, cần gửi access token'
+PASS ME-07 JWT w/o perms claim: 401 UNSUPPORTED_TOKEN_TYPE msg='Loại token không được hỗ trợ, cần gửi access token'
+PASS ME-08 unknown user: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-08 nil uuid: 401 INVALID_ACCESS_TOKEN msg='Access token không hợp lệ'
+PASS ME-09 LOCKED: 403 ACCOUNT_NOT_ACTIVE msg='Tài khoản của bạn không còn hoạt động, vui lòng liên hệ quản trị viên'
+PASS ME-10 DISABLED: 403 ACCOUNT_NOT_ACTIVE msg='Tài khoản của bạn không còn hoạt động, vui lòng liên hệ quản trị viên'
+PASS ME-11 soft-deleted status=ACTIVE: 403 ACCOUNT_NOT_ACTIVE msg='Tài khoản của bạn không còn hoạt động, vui lòng liên hệ quản trị viên'
+PASS ME-11 soft-deleted status=LOCKED: 403 ACCOUNT_NOT_ACTIVE msg='Tài khoản của bạn không còn hoạt động, vui lòng liên hệ quản trị viên'
+PASS ME-11 soft-deleted status=DISABLED: 403 ACCOUNT_NOT_ACTIVE msg='Tài khoản của bạn không còn hoạt động, vui lòng liên hệ quản trị viên'
+PASS ME-11b restored -> 200
+PASS ME-12 temp lock -> 200 {"success":true,"data":{"id":"c38c1d15-2102-449d-b682-1813b5f65f43","username":"qa_user01","email":"qa_user01@example.test","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-25T07:34:53.018Z","lastLoginAt":"2026-12-25T07:34:53.557Z"},"timestamp":"2026-12-25T07:34:53.884Z"}
+login while temp-locked -> 423
+PASS ME-13 before=['CUSTOMER'] after=['CUSTOMER', 'STAFF'] jwtclaim=['CUSTOMER']
+PASS ME-16 sorted by code: ['ADMIN', 'CUSTOMER', 'STAFF']
+PASS ME-14a revoked STAFF -> ['ADMIN', 'CUSTOMER']
+PASS ME-14b soft-deleted role ADMIN -> ['CUSTOMER']
+restored ADMIN -> ['ADMIN', 'CUSTOMER']
+PASS ME-15 no roles -> []
+PASS ME-20 query/header userId ignored: 200 id=c38c1d15-2102-449d-b682-1813b5f65f43
+PASS ME-20b GET with body userId: 200
+PASS ME-22 missing CMID: 400 CLIENT_MESSAGE_ID_INVALID msg='Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105'
+PASS ME-22 bad CMID: 400 CLIENT_MESSAGE_ID_INVALID msg='Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105'
+PASS ME-22 bad CMID date: 400 CLIENT_MESSAGE_ID_INVALID msg='Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105'
+PASS ME-22 missing CMID AND missing auth -> 400 first: 400 CLIENT_MESSAGE_ID_INVALID msg='Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, ví dụ anonymous-20261223071904105'
+PASS ME-23 distinct envelope shapes={(True, ('error', 'success', 'timestamp'), ('code', 'details', 'message'), 'application/json', True)}
+POST 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"t
+PASS ME-24 POST /auth/me -> 401 UNAUTHORIZED
+PUT 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"t
+PASS ME-24 PUT /auth/me -> 401 UNAUTHORIZED
+DELETE 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"t
+PASS ME-24 DELETE /auth/me -> 401 UNAUTHORIZED
+PATCH 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"t
+PASS ME-24 PATCH /auth/me -> 401 UNAUTHORIZED
+OPTIONS 401 {"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện thao tác này","details":{}},"t
+PASS ME-24 OPTIONS /auth/me -> 401 UNAUTHORIZED
+HEAD 401 
+PASS ME-24 HEAD /auth/me -> 401 None
+GET /api/v1/users 401 UNAUTHORIZED
+PASS ME-25c GET /api/v1/users -> 401
+GET /api/v1/products 401 UNAUTHORIZED
+PASS ME-25c GET /api/v1/products -> 401
+GET /api/v1/auth/refresh 401 UNAUTHORIZED
+PASS ME-25c GET /api/v1/auth/refresh -> 401
+GET /api/v1/admin 401 UNAUTHORIZED
+PASS ME-25c GET /api/v1/admin -> 401
+GET /api/v1/auth/me/ 401 UNAUTHORIZED
+PASS ME-25c GET /api/v1/auth/me/ -> 401
+GET /api/v1/auth/me/x 401 UNAUTHORIZED
+PASS ME-25c GET /api/v1/auth/me/x -> 401
+GET /api/v1/auth/ME 401 UNAUTHORIZED
+PASS ME-25c GET /api/v1/auth/ME -> 401
+GET /api/v1/auth/me.json 401 UNAUTHORIZED
+PASS ME-25c GET /api/v1/auth/me.json -> 401
+GET /api/v1/auth//me 401 UNAUTHORIZED
+PASS ME-25c GET /api/v1/auth//me -> 401
+{'ME-17': True, 'ME-01': True, 'ME-18': True, 'ME-19': True, 'ME-02': True, 'ME-03': True, 'ME-04': True, 'ME-05': True, 'ME-06': True, 'ME-04/06': True, 'ME-07': True, 'ME-08': True, 'ME-09': True, 'ME-10': True, 'ME-11': True, 'ME-11b': True, 'ME-12': True, 'ME-13': True, 'ME-16': True, 'ME-14a': True, 'ME-14b': True, 'ME-15': True, 'ME-20': True, 'ME-20b': True, 'ME-22': True, 'ME-23': True, 'ME-24': True, 'ME-25c': True}
