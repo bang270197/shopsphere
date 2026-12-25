@@ -65,4 +65,13 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.id = :id")
     Optional<User> findByIdForUpdate(@Param("id") UUID id);
+
+    /**
+     * Tìm tài khoản theo id <b>kể cả đã xóa mềm</b> (ticket 0033, ADR 0021 điểm 1): {@code GET /auth/me} phải phân biệt
+     * "không có bản ghi" (401) với "có bản ghi nhưng đã xóa mềm hoặc không {@code ACTIVE}" (403). Cố ý viết native vì
+     * {@code @SQLRestriction("deleted_at IS NULL")} trên {@link User} làm mọi truy vấn JPQL không thấy tài khoản đã xóa.
+     * Người gọi tự kiểm {@code deletedAt} và {@code status}. Truy vấn đọc thường, không khóa.
+     */
+    @Query(value = "select * from identity.users where id = :id", nativeQuery = true)
+    Optional<User> findByIdIncludingDeleted(@Param("id") UUID id);
 }

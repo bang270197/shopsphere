@@ -55,6 +55,12 @@ public enum ErrorCode {
             "Hệ thống tạm thời chưa sẵn sàng, vui lòng thử lại sau"),
     /** Đã đăng nhập nhưng không có quyền. */
     FORBIDDEN("FORBIDDEN", HttpStatus.FORBIDDEN, "Bạn không có quyền thực hiện thao tác này"),
+    /**
+     * Tài khoản đã xác thực token nhưng không còn hoạt động: bị khóa tay ({@code LOCKED}), vô hiệu hóa ({@code DISABLED})
+     * hoặc đã xóa mềm (ADR 0021 điểm 1, 4). Phải đứng sau {@code FORBIDDEN}: lỗi 403 của framework quy về mã 403 đầu tiên.
+     */
+    ACCOUNT_NOT_ACTIVE("ACCOUNT_NOT_ACTIVE", HttpStatus.FORBIDDEN,
+            "Tài khoản của bạn không còn hoạt động, vui lòng liên hệ quản trị viên"),
     /** Không tìm thấy tài nguyên hoặc đường dẫn. */
     NOT_FOUND("NOT_FOUND", HttpStatus.NOT_FOUND, "Không tìm thấy tài nguyên yêu cầu"),
     /** Phương thức HTTP không được hỗ trợ cho đường dẫn này. */

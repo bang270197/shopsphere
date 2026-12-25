@@ -18,8 +18,8 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Bộ xác thực Bearer tối thiểu (ticket 0032, ADR 0020 điểm 2): <b>chỉ</b> áp cho request khớp {@code matcher} (hiện chỉ
- * {@code POST /api/v1/auth/logout}); mọi request khác đi qua nguyên vẹn nên login/register vẫn công khai kể cả khi mang
+ * Bộ xác thực Bearer tối thiểu (ticket 0032, ADR 0020 điểm 2): <b>chỉ</b> áp cho request khớp {@code matcher} (hiện là
+ * {@code POST /api/v1/auth/logout} và {@code GET /api/v1/auth/me}, ticket 0033); mọi request khác đi qua nguyên vẹn nên login/register vẫn công khai kể cả khi mang
  * header {@code Authorization} rác. Token hợp lệ → đặt {@code Authentication} mang {@code userId} (UUID, claim {@code sub})
  * vào {@code SecurityContext}, không có quyền nào (phân quyền là việc của lát 4). Token thiếu hoặc sai → gọi thẳng
  * {@link AuthenticationEntryPoint} với {@link AccessTokenException} để trả 401 dạng bao đúng mã. Không tra DB. Không phải

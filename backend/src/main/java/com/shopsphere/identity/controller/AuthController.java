@@ -5,12 +5,14 @@ import com.shopsphere.common.api.BaseController;
 import com.shopsphere.common.config.AppProperties;
 import com.shopsphere.common.logging.CorrelationKeys;
 import com.shopsphere.identity.dto.ClientContext;
+import com.shopsphere.identity.dto.CurrentUserResponse;
 import com.shopsphere.identity.dto.LoginRequest;
 import com.shopsphere.identity.dto.LoginResponse;
 import com.shopsphere.identity.dto.LoginResult;
 import com.shopsphere.identity.dto.LogoutResponse;
 import com.shopsphere.identity.dto.RegisterRequest;
 import com.shopsphere.identity.dto.RegisterResponse;
+import com.shopsphere.identity.service.AuthCurrentUserService;
 import com.shopsphere.identity.service.AuthLoginService;
 import com.shopsphere.identity.service.AuthLogoutService;
 import com.shopsphere.identity.service.AuthRegistrationService;
@@ -27,6 +29,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -57,6 +60,7 @@ public class AuthController extends BaseController {
     AuthRegistrationService registrationService;
     AuthLoginService loginService;
     AuthLogoutService logoutService;
+    AuthCurrentUserService currentUserService;
     AppProperties props;
 
     /**
@@ -106,6 +110,28 @@ public class AuthController extends BaseController {
             LogoutResponse data = logoutService.logout(userId, clientOf(http));
             return ResponseEntity.ok()
                     .header(HttpHeaders.SET_COOKIE, clearedRefreshCookie().toString())
+                    .header(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue())
+                    .body(success(data).getBody());
+        } finally {
+            ThreadContext.remove(CorrelationKeys.MDC_USER_ID);
+        }
+    }
+
+    /**
+     * Thông tin người dùng hiện tại (ticket 0033, ADR 0021). Cần access token Bearer (đã được
+     * {@code BearerAuthenticationFilter} kiểm); {@code userId} lấy từ {@code sub}, không bao giờ từ query, header hay
+     * body. Vai trò đọc từ DB, không từ JWT. Thành công: {@code 200} kèm {@code Cache-Control: no-store}. Tài khoản
+     * không tồn tại → 401, đã xóa mềm hoặc không {@code ACTIVE} → 403 do service quyết định. {@code userId} được đặt vào
+     * MDC trước khi gọi service và luôn dọn trong {@code finally}.
+     */
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<CurrentUserResponse>> me(
+            @AuthenticationPrincipal(errorOnInvalidType = true) UUID userId) {
+        try {
+            ThreadContext.put(CorrelationKeys.MDC_USER_ID, userId.toString());
+            CurrentUserResponse data = currentUserService.getCurrentUser(userId);
+            log.info("Lấy thông tin người dùng hiện tại thành công");
+            return ResponseEntity.ok()
                     .header(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue())
                     .body(success(data).getBody());
         } finally {

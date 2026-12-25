@@ -29,7 +29,7 @@ Environment variables: `SPRING_PROFILES_ACTIVE` (default `dev`), `SERVER_PORT`, 
 ## Conventions worth knowing
 - Controllers declare paths **without** a prefix; every `@RestController` is served under `/api/v1` automatically (`ApiPrefixConfig`, ADR 0015). `/actuator/**` is unchanged and not wrapped.
 - Every response under `/api/v1` is wrapped in `ApiResponse`: success `{ "success": true, "data": ..., "timestamp": ... }`. The API only returns JSON and ignores the request `Accept` header; `Instant` values are ISO-8601 UTC with `Z`, truncated to milliseconds.
-- Everything except `/actuator/health`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login` and `POST /api/v1/auth/logout` (Bearer access token required) is denied until a feature ticket opens it.
+- Everything except `/actuator/health`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout` and `GET /api/v1/auth/me` (the last two need a Bearer access token) is denied until a feature ticket opens it.
 - Errors always use `{ "success": false, "error": { "code", "message", "details" }, "timestamp": ... }` with the HTTP status of the `ErrorCode`; services throw `ApiException(ErrorCode)`.
 - Cross-module use goes only through a module's `api` package (enforced by `ModuleBoundaryTest`).
 - Flyway: `src/main/resources/db/migration`. The order module's schema is named `orders` (`order` is a reserved SQL word); the Java package stays `com.shopsphere.order`.
@@ -53,6 +53,15 @@ ID="customer01-$(date -u +%Y%m%d%H%M%S)000"   # macOS: seconds + 000 for the mil
 curl -i -X POST http://127.0.0.1:8081/api/v1/auth/logout \
   -H "Authorization: Bearer $ACCESS_TOKEN" -H "X-Client-Message-Id: $ID"
 # 200 {"success":true,"data":{"message":"Đăng xuất thành công","revokedSessions":3},...} + Set-Cookie: refresh_token=; Max-Age=0; ...
+```
+
+## Current user (ticket 0033, ADR 0021)
+`GET /api/v1/auth/me` returns the profile and **current** roles of the user in the token's `sub` (no body; any `userId` in query/header/body is ignored). Success `200`: `data` = `id, username, email, status, roles[], createdAt, lastLoginAt|null` with `Cache-Control: no-store`. Roles are read from the database (sorted by code), not from the JWT, so a role change shows immediately. `401`: `MISSING_ACCESS_TOKEN`, `INVALID_ACCESS_TOKEN` (also when the user record does not exist), `ACCESS_TOKEN_EXPIRED`, `UNSUPPORTED_TOKEN_TYPE`. `403 ACCOUNT_NOT_ACTIVE`: the user is LOCKED, DISABLED or soft-deleted (a temporary lockout after wrong passwords still gets 200). `503` when the database is temporarily unavailable.
+```shell
+ID="customer01-$(date -u +%Y%m%d%H%M%S)000"   # macOS: seconds + 000 for the milliseconds
+curl -i http://127.0.0.1:8081/api/v1/auth/me \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "X-Client-Message-Id: $ID"
+# 200 {"success":true,"data":{"id":"...","username":"customer01","email":"...","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"...","lastLoginAt":"..."},...}
 ```
 
 ## Logging and request correlation (ADR 0018)

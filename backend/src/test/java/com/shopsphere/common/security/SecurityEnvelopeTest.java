@@ -18,6 +18,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import com.shopsphere.identity.service.AuthLoginService;
+import com.shopsphere.identity.service.AuthCurrentUserService;
 import com.shopsphere.identity.service.AuthLogoutService;
 import com.shopsphere.identity.service.AuthRegistrationService;
 import org.springframework.http.MediaType;
@@ -47,6 +48,10 @@ class SecurityEnvelopeTest {
     /** Và service đăng xuất (ticket 0032). */
     @MockitoBean
     AuthLogoutService logoutService;
+
+    /** Và service người dùng hiện tại (ticket 0033). */
+    @MockitoBean
+    AuthCurrentUserService currentUserService;
 
     @Autowired
     MockMvc mvc;

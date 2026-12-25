@@ -21,20 +21,24 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Bảo mật nền: stateless, mở health, đăng ký và đăng nhập; đăng xuất yêu cầu access token Bearer (bộ xác thực tối thiểu,
- * ADR 0020, chỉ áp cho đường dẫn này); từ chối mọi thứ còn lại cho tới khi có ticket xác thực (lát 4); 401/403 dạng bao.
+ * Bảo mật nền: stateless, mở health, đăng ký và đăng nhập; đăng xuất và {@code GET /auth/me} yêu cầu access token Bearer
+ * (bộ xác thực tối thiểu, ADR 0020 và 0021, chỉ áp cho hai đường dẫn này); từ chối mọi thứ còn lại cho tới khi có ticket xác thực (lát 4); 401/403 dạng bao.
  */
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    /** Đường dẫn đăng xuất: duy nhất được áp bộ xác thực Bearer và được phép với request đã xác thực. */
+    /** Đường dẫn đăng xuất: được áp bộ xác thực Bearer và được phép với request đã xác thực (ADR 0020). */
     private static final String LOGOUT_PATH = "/api/v1/auth/logout";
+
+    /** Đường dẫn lấy thông tin người dùng hiện tại: cùng cơ chế Bearer với đăng xuất (ADR 0021 điểm 5). */
+    private static final String ME_PATH = "/api/v1/auth/me";
 
     /** Bộ kiểm access token dùng chung cấu hình {@code app.jwt.*} và đồng hồ với {@code JwtTokenService}. */
     @Bean
@@ -43,7 +47,7 @@ public class SecurityConfig {
     }
 
     /**
-     * Chuỗi lọc chính: không session, CSRF tắt (API token), health, đăng ký và đăng nhập mở, đăng xuất cần Bearer
+     * Chuỗi lọc chính: không session, CSRF tắt (API token), health, đăng ký và đăng nhập mở, đăng xuất và /me cần Bearer
      * hợp lệ; còn lại từ chối.
      */
     @Bean
@@ -65,10 +69,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         // Đăng xuất (ticket 0032): chỉ POST, và chỉ khi BearerAuthenticationFilter đã xác thực access token.
                         .requestMatchers(HttpMethod.POST, LOGOUT_PATH).authenticated()
+                        // Người dùng hiện tại (ticket 0033): chỉ GET; trạng thái tài khoản do service kiểm, không phải bộ lọc.
+                        .requestMatchers(HttpMethod.GET, ME_PATH).authenticated()
                         .anyRequest().denyAll())
                 .addFilterBefore(new BearerAuthenticationFilter(verifier,
-                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, LOGOUT_PATH), entryPoint),
-                        AuthorizationFilter.class)
+                        new OrRequestMatcher(
+                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, LOGOUT_PATH),
+                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, ME_PATH)),
+                        entryPoint), AuthorizationFilter.class)
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(entryPoint)
                         .accessDeniedHandler(accessDenied(mapper, responses)));
