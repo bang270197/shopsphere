@@ -1,0 +1,5 @@
+ event_type | result  | ip_address |  user_agent  |                                                     metadata                                                      
+------------+---------+------------+--------------+-------------------------------------------------------------------------------------------------------------------
+ LOGOUT     | SUCCESS | 127.0.0.1  | QA-Agent/1.0 | {"scope": "ALL_DEVICES", "reason": "LOGOUT_ALL", "clientMessageId": "qa-20261225032140217", "revokedSessions": 2}
+(1 row)
+

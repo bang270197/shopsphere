@@ -1,0 +1,843 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-25T03:20:01.318Z INFO  [-] [system] com.shopsphere.ShopSphereApplication - Starting ShopSphereApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 11736 (/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/356de89d-1673-40c1-b4e3-ef64a3f32882/scratchpad/app/target/shopsphere-backend-0.0.1-SNAPSHOT.jar started by nguyenngocbang in /private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/356de89d-1673-40c1-b4e3-ef64a3f32882/scratchpad/app)
+2026-12-25T03:20:01.322Z DEBUG [-] [system] com.shopsphere.ShopSphereApplication - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-25T03:20:01.323Z INFO  [-] [system] com.shopsphere.ShopSphereApplication - The following 1 profile is active: "dev"
+2026-12-25T03:20:02.242Z DEBUG [-] [system] com.shopsphere.common.logging.CorrelationFilter - Filter 'correlationFilter' configured for use
+2026-12-25T03:20:04.013Z INFO  [-] [system] com.shopsphere.ShopSphereApplication - Started ShopSphereApplication in 2.952 seconds (process running for 3.355)
+2026-12-25T03:20:25.756Z DEBUG [ddf360e8-77e0-4b57-a727-5ee4de572f1c] [system] com.shopsphere.common.logging.CorrelationFilter - GET /actuator/health -> 200 in 43 ms
+2026-12-25T03:20:35.631Z INFO  [f61c066c-10f0-4b59-834d-bec93f937070] [qa-20261225032035427] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=72d5960a-2e05-4ab4-9d09-1ea162eda560
+2026-12-25T03:20:35.636Z INFO  [f61c066c-10f0-4b59-834d-bec93f937070] [qa-20261225032035427] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 191 ms
+2026-12-25T03:20:35.641Z WARN  [3ff44113-7965-4abe-a323-be46189ee157] [qa-20261225032035636] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi nghiệp vụ: USERNAME_ALREADY_EXISTS (HTTP 409)
+2026-12-25T03:20:35.642Z INFO  [3ff44113-7965-4abe-a323-be46189ee157] [qa-20261225032035636] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 409 in 5 ms
+2026-12-25T03:20:35.752Z INFO  [07d835f8-98e0-4a01-b02b-dffd120d8223] [qa-20261225032035642] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=72d5960a-2e05-4ab4-9d09-1ea162eda560
+2026-12-25T03:20:35.758Z INFO  [07d835f8-98e0-4a01-b02b-dffd120d8223] [qa-20261225032035642] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 114 ms
+2026-12-25T03:21:00.915Z INFO  [1a31da5b-2a79-4dd0-a161-1f2bc8588ead] [qa-20261225032100839] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=e9edaaa4-0b2c-46d4-aaf3-ac7009076889
+2026-12-25T03:21:00.916Z INFO  [1a31da5b-2a79-4dd0-a161-1f2bc8588ead] [qa-20261225032100839] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 63 ms
+2026-12-25T03:21:00.980Z INFO  [6dee810d-17de-4f6f-993f-ea4e5c718b1c] [qa-20261225032100917] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=e9edaaa4-0b2c-46d4-aaf3-ac7009076889
+2026-12-25T03:21:00.981Z INFO  [6dee810d-17de-4f6f-993f-ea4e5c718b1c] [qa-20261225032100917] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 63 ms
+2026-12-25T03:21:01.047Z INFO  [4a8f4477-40c4-446e-b7ef-4e204599271a] [qa-20261225032100981] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=e9edaaa4-0b2c-46d4-aaf3-ac7009076889
+2026-12-25T03:21:01.048Z INFO  [4a8f4477-40c4-446e-b7ef-4e204599271a] [qa-20261225032100981] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 65 ms
+2026-12-25T03:21:01.113Z INFO  [0bc061c5-6b2c-4d76-a575-75d0629710c2] [qa-20261225032101048] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=e9edaaa4-0b2c-46d4-aaf3-ac7009076889
+2026-12-25T03:21:01.114Z INFO  [0bc061c5-6b2c-4d76-a575-75d0629710c2] [qa-20261225032101048] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 65 ms
+2026-12-25T03:21:01.298Z INFO  [37f45d9c-85c5-4892-b81c-e7711fd78314] [qa-20261225032101286] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=3 userId=e9edaaa4-0b2c-46d4-aaf3-ac7009076889
+2026-12-25T03:21:01.299Z INFO  [37f45d9c-85c5-4892-b81c-e7711fd78314] [qa-20261225032101286] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 11 ms
+2026-12-25T03:21:01.446Z INFO  [59ea4ebc-4151-44ed-b8c5-e5b3dd94a29b] [qa-20261225032101442] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=e9edaaa4-0b2c-46d4-aaf3-ac7009076889
+2026-12-25T03:21:01.447Z INFO  [59ea4ebc-4151-44ed-b8c5-e5b3dd94a29b] [qa-20261225032101442] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:01.451Z INFO  [d69a71a0-e89d-4bc5-a970-d4b5a4227a57] [qa-20261225032101447] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=e9edaaa4-0b2c-46d4-aaf3-ac7009076889
+2026-12-25T03:21:01.451Z INFO  [d69a71a0-e89d-4bc5-a970-d4b5a4227a57] [qa-20261225032101447] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 3 ms
+2026-12-25T03:21:01.660Z INFO  [019a64ed-e29c-44c9-b774-70215829ff84] [qa-20261225032101593] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=93a40dde-0aa2-43ce-aced-1eca5294cec9
+2026-12-25T03:21:01.661Z INFO  [019a64ed-e29c-44c9-b774-70215829ff84] [qa-20261225032101593] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 66 ms
+2026-12-25T03:21:01.729Z INFO  [8591a622-93a7-4a3a-81dc-771fc4c9a433] [qa-20261225032101661] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=93a40dde-0aa2-43ce-aced-1eca5294cec9
+2026-12-25T03:21:01.729Z INFO  [8591a622-93a7-4a3a-81dc-771fc4c9a433] [qa-20261225032101661] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 68 ms
+2026-12-25T03:21:01.733Z INFO  [a7a6171d-9494-4833-bf27-bc749b5b73ef] [qa-20261225032101730] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=1 userId=93a40dde-0aa2-43ce-aced-1eca5294cec9
+2026-12-25T03:21:01.734Z INFO  [a7a6171d-9494-4833-bf27-bc749b5b73ef] [qa-20261225032101730] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 3 ms
+2026-12-25T03:21:01.873Z INFO  [544a0812-5617-4781-ae36-27d27b510679] [qa-20261225032101806] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=c045d073-8550-4833-9063-7f79f68aae5b
+2026-12-25T03:21:01.874Z INFO  [544a0812-5617-4781-ae36-27d27b510679] [qa-20261225032101806] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 67 ms
+2026-12-25T03:21:01.916Z INFO  [7e090bdf-84ec-47ca-8910-2cc6eeb994cd] [qa-20261225032101912] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=c045d073-8550-4833-9063-7f79f68aae5b
+2026-12-25T03:21:01.917Z INFO  [7e090bdf-84ec-47ca-8910-2cc6eeb994cd] [qa-20261225032101912] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:02.132Z INFO  [7318ba2b-f7b6-41ff-a6ea-a560c940aa20] [qa-20261225032102065] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=ac27a49b-2162-4e09-97c5-34e3963b003e
+2026-12-25T03:21:02.133Z INFO  [7318ba2b-f7b6-41ff-a6ea-a560c940aa20] [qa-20261225032102065] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 66 ms
+2026-12-25T03:21:02.200Z INFO  [6c52a806-8ccb-49c3-8ffc-1ee379f32a8f] [qa-20261225032102133] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=ac27a49b-2162-4e09-97c5-34e3963b003e
+2026-12-25T03:21:02.201Z INFO  [6c52a806-8ccb-49c3-8ffc-1ee379f32a8f] [qa-20261225032102133] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 67 ms
+2026-12-25T03:21:02.268Z INFO  [ad70147f-a960-427a-8118-26a48354d062] [qa-20261225032102201] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=ac27a49b-2162-4e09-97c5-34e3963b003e
+2026-12-25T03:21:02.269Z INFO  [ad70147f-a960-427a-8118-26a48354d062] [qa-20261225032102201] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 67 ms
+2026-12-25T03:21:02.457Z INFO  [4ed24151-286f-4e92-8099-465e55998aa9] [qa-20261225032102452] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=2 userId=ac27a49b-2162-4e09-97c5-34e3963b003e
+2026-12-25T03:21:02.458Z INFO  [4ed24151-286f-4e92-8099-465e55998aa9] [qa-20261225032102452] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:02.599Z INFO  [1f0b87c3-24eb-4d98-beac-41a31f50d016] [qa-20261225032102532] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=ec7ef0dc-7587-41f0-b98d-90e7d6990a16
+2026-12-25T03:21:02.599Z INFO  [1f0b87c3-24eb-4d98-beac-41a31f50d016] [qa-20261225032102532] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 66 ms
+2026-12-25T03:21:02.665Z INFO  [d092987e-afa2-492f-96f7-102aeb78beec] [qa-20261225032102599] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=ec7ef0dc-7587-41f0-b98d-90e7d6990a16
+2026-12-25T03:21:02.666Z INFO  [d092987e-afa2-492f-96f7-102aeb78beec] [qa-20261225032102599] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 66 ms
+2026-12-25T03:21:02.733Z INFO  [c9e80f47-a214-4144-9d20-f46d238d1f36] [qa-20261225032102666] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=ec7ef0dc-7587-41f0-b98d-90e7d6990a16
+2026-12-25T03:21:02.734Z INFO  [c9e80f47-a214-4144-9d20-f46d238d1f36] [qa-20261225032102666] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 66 ms
+2026-12-25T03:21:02.798Z INFO  [89205d00-08da-4aca-a092-5e2e5371ff04] [qa-20261225032102734] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=05eab97c-c425-43de-ac8a-e707580805e5
+2026-12-25T03:21:02.799Z INFO  [89205d00-08da-4aca-a092-5e2e5371ff04] [qa-20261225032102734] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 64 ms
+2026-12-25T03:21:02.868Z INFO  [cbfd6653-b102-48f7-9f54-581b4ef93b03] [qa-20261225032102799] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=05eab97c-c425-43de-ac8a-e707580805e5
+2026-12-25T03:21:02.869Z INFO  [cbfd6653-b102-48f7-9f54-581b4ef93b03] [qa-20261225032102799] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 69 ms
+2026-12-25T03:21:02.938Z INFO  [7b9c00a7-ce12-482b-8517-3adb16ced972] [qa-20261225032102869] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=05eab97c-c425-43de-ac8a-e707580805e5
+2026-12-25T03:21:02.939Z INFO  [7b9c00a7-ce12-482b-8517-3adb16ced972] [qa-20261225032102869] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 68 ms
+2026-12-25T03:21:02.943Z INFO  [a9c8648b-e889-4a4a-ab50-706e2e78ff32] [qa-20261225032102939] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=2 userId=ec7ef0dc-7587-41f0-b98d-90e7d6990a16
+2026-12-25T03:21:02.943Z INFO  [a9c8648b-e889-4a4a-ab50-706e2e78ff32] [qa-20261225032102939] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:02.947Z INFO  [7e2d7d1f-e049-4a32-85db-4fd5c22bc044] [qa-20261225032102944] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=2 userId=05eab97c-c425-43de-ac8a-e707580805e5
+2026-12-25T03:21:02.948Z INFO  [7e2d7d1f-e049-4a32-85db-4fd5c22bc044] [qa-20261225032102944] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 3 ms
+2026-12-25T03:21:03.010Z INFO  [acc2bfff-4b23-42df-8693-a29c7bf3054c] [qa-20261225032102948] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=b893792a-c6f2-419b-b20d-3f3cd9fefb0c
+2026-12-25T03:21:03.011Z INFO  [acc2bfff-4b23-42df-8693-a29c7bf3054c] [qa-20261225032102948] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 62 ms
+2026-12-25T03:21:03.075Z INFO  [7ef6a0d8-7a0d-4bb9-9752-fffba5a97dff] [qa-20261225032103011] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=b893792a-c6f2-419b-b20d-3f3cd9fefb0c
+2026-12-25T03:21:03.076Z INFO  [7ef6a0d8-7a0d-4bb9-9752-fffba5a97dff] [qa-20261225032103011] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 63 ms
+2026-12-25T03:21:03.079Z INFO  [26361bfc-ddca-4cd4-bae4-5eee2f285dcc] [qa-20261225032103076] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=1 userId=b893792a-c6f2-419b-b20d-3f3cd9fefb0c
+2026-12-25T03:21:03.080Z INFO  [26361bfc-ddca-4cd4-bae4-5eee2f285dcc] [qa-20261225032103076] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 3 ms
+2026-12-25T03:21:03.214Z INFO  [6363778a-4fbe-4707-988d-195a09b49f7b] [qa-20261225032103152] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=f48b7326-ef7b-4b03-998b-c539030b0fee
+2026-12-25T03:21:03.215Z INFO  [6363778a-4fbe-4707-988d-195a09b49f7b] [qa-20261225032103152] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 62 ms
+2026-12-25T03:21:03.280Z INFO  [37a79a8d-1b63-41c5-b6f3-94c4a6ca2880] [qa-20261225032103215] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=f48b7326-ef7b-4b03-998b-c539030b0fee
+2026-12-25T03:21:03.281Z INFO  [37a79a8d-1b63-41c5-b6f3-94c4a6ca2880] [qa-20261225032103215] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 64 ms
+2026-12-25T03:21:03.344Z INFO  [5971e61c-37e1-4425-ad60-db9abb6d5220] [qa-20261225032103281] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=f48b7326-ef7b-4b03-998b-c539030b0fee
+2026-12-25T03:21:03.345Z INFO  [5971e61c-37e1-4425-ad60-db9abb6d5220] [qa-20261225032103281] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 63 ms
+2026-12-25T03:21:03.407Z INFO  [d9c34d41-aea7-40f3-81d2-8f5bf8b55e88] [qa-20261225032103345] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=8e349203-6e48-4e4f-9fc6-e1d2125bfe61
+2026-12-25T03:21:03.408Z INFO  [d9c34d41-aea7-40f3-81d2-8f5bf8b55e88] [qa-20261225032103345] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 61 ms
+2026-12-25T03:21:03.471Z INFO  [f9c83157-19f2-4c76-8c37-28660567f4b5] [qa-20261225032103408] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=8e349203-6e48-4e4f-9fc6-e1d2125bfe61
+2026-12-25T03:21:03.472Z INFO  [f9c83157-19f2-4c76-8c37-28660567f4b5] [qa-20261225032103408] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 63 ms
+2026-12-25T03:21:03.475Z INFO  [7e07b279-38b1-483c-b3cc-318cd3030c88] [qa-20261225032103472] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=1 userId=8e349203-6e48-4e4f-9fc6-e1d2125bfe61
+2026-12-25T03:21:03.476Z INFO  [7e07b279-38b1-483c-b3cc-318cd3030c88] [qa-20261225032103472] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 3 ms
+2026-12-25T03:21:03.788Z WARN  [d575c31e-f0da-4c0a-b177-861afef56c4e] [qa-20261225032103786] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=MISSING_ACCESS_TOKEN
+2026-12-25T03:21:03.788Z INFO  [d575c31e-f0da-4c0a-b177-861afef56c4e] [qa-20261225032103786] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 1 ms
+2026-12-25T03:21:03.789Z WARN  [2bf936f8-7108-4d96-baf5-de5383f711c1] [qa-20261225032103789] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=MISSING_ACCESS_TOKEN
+2026-12-25T03:21:03.790Z INFO  [2bf936f8-7108-4d96-baf5-de5383f711c1] [qa-20261225032103789] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:03.790Z WARN  [2b6407f6-cdb8-4146-ae44-622e827dc18c] [qa-20261225032103790] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=MISSING_ACCESS_TOKEN
+2026-12-25T03:21:03.790Z INFO  [2b6407f6-cdb8-4146-ae44-622e827dc18c] [qa-20261225032103790] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:03.791Z WARN  [51d5eece-15b9-4724-a013-a4a15112db79] [qa-20261225032103790] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=MISSING_ACCESS_TOKEN
+2026-12-25T03:21:03.791Z INFO  [51d5eece-15b9-4724-a013-a4a15112db79] [qa-20261225032103790] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:03.792Z WARN  [d753c012-2c36-4845-8f1d-ed58cb2f8659] [qa-20261225032103791] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:03.793Z INFO  [d753c012-2c36-4845-8f1d-ed58cb2f8659] [qa-20261225032103791] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:03.856Z INFO  [987152bb-a566-4f59-bd6e-3d1f119ef150] [qa-20261225032103793] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=a017e75f-de89-4e72-947f-6c06e39015b8
+2026-12-25T03:21:03.859Z INFO  [987152bb-a566-4f59-bd6e-3d1f119ef150] [qa-20261225032103793] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 66 ms
+2026-12-25T03:21:03.923Z INFO  [3eed6db6-7960-4466-b217-8e1ffb6066ef] [qa-20261225032103859] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=a017e75f-de89-4e72-947f-6c06e39015b8
+2026-12-25T03:21:03.923Z INFO  [3eed6db6-7960-4466-b217-8e1ffb6066ef] [qa-20261225032103859] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 63 ms
+2026-12-25T03:21:03.965Z WARN  [921b691e-acee-43c0-8f50-7fdac404e985] [qa-20261225032103963] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=ACCESS_TOKEN_EXPIRED
+2026-12-25T03:21:03.965Z INFO  [921b691e-acee-43c0-8f50-7fdac404e985] [qa-20261225032103963] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 1 ms
+2026-12-25T03:21:04.154Z WARN  [62d698dc-f8f8-4156-a1c1-3091b2c85697] [qa-20261225032104153] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.155Z INFO  [62d698dc-f8f8-4156-a1c1-3091b2c85697] [qa-20261225032104153] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 1 ms
+2026-12-25T03:21:04.156Z WARN  [a52723c2-a7d4-478e-b83a-d27cb2837799] [qa-20261225032104155] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.156Z INFO  [a52723c2-a7d4-478e-b83a-d27cb2837799] [qa-20261225032104155] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.157Z WARN  [f592a107-d288-433d-b756-3c835f08a249] [qa-20261225032104156] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.158Z INFO  [f592a107-d288-433d-b756-3c835f08a249] [qa-20261225032104156] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 1 ms
+2026-12-25T03:21:04.159Z WARN  [74dc0bf3-b242-4e89-b478-2680c60f75fa] [qa-20261225032104158] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.159Z INFO  [74dc0bf3-b242-4e89-b478-2680c60f75fa] [qa-20261225032104158] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.160Z WARN  [445bb1a7-2a4b-4611-a796-6c2f97637896] [qa-20261225032104159] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.160Z INFO  [445bb1a7-2a4b-4611-a796-6c2f97637896] [qa-20261225032104159] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.161Z WARN  [d37e4f5c-bea7-482a-9536-4213d47ebc6a] [qa-20261225032104160] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.162Z INFO  [d37e4f5c-bea7-482a-9536-4213d47ebc6a] [qa-20261225032104160] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.162Z WARN  [6b5b13b3-5fce-4627-ab49-4ef36d0632ed] [qa-20261225032104162] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.163Z INFO  [6b5b13b3-5fce-4627-ab49-4ef36d0632ed] [qa-20261225032104162] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.163Z WARN  [3c5e9e1d-c004-408d-8dd0-69c6f76ce1cc] [qa-20261225032104163] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.164Z INFO  [3c5e9e1d-c004-408d-8dd0-69c6f76ce1cc] [qa-20261225032104163] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.506Z WARN  [0c26cc0a-eb18-4b76-a21f-6ba3b5e6b77a] [qa-20261225032104504] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.506Z INFO  [0c26cc0a-eb18-4b76-a21f-6ba3b5e6b77a] [qa-20261225032104504] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 1 ms
+2026-12-25T03:21:04.507Z WARN  [703454bd-8b9a-4296-9321-6db8e8c3535a] [qa-20261225032104506] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.507Z INFO  [703454bd-8b9a-4296-9321-6db8e8c3535a] [qa-20261225032104506] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.508Z WARN  [f2f629d0-14f8-413c-b07e-4a1b99d6273f] [qa-20261225032104507] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.509Z INFO  [f2f629d0-14f8-413c-b07e-4a1b99d6273f] [qa-20261225032104507] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.510Z WARN  [c1d37499-fdaa-483d-b2b3-36d263f11d54] [qa-20261225032104509] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.510Z INFO  [c1d37499-fdaa-483d-b2b3-36d263f11d54] [qa-20261225032104509] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.511Z WARN  [42dc8b41-4614-46a2-9e19-a7b539721ef9] [qa-20261225032104510] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.511Z INFO  [42dc8b41-4614-46a2-9e19-a7b539721ef9] [qa-20261225032104510] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.512Z WARN  [d98a3f2d-ff25-403f-aeff-482b1bc4d639] [qa-20261225032104511] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.512Z INFO  [d98a3f2d-ff25-403f-aeff-482b1bc4d639] [qa-20261225032104511] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.513Z WARN  [ed8032f6-c3ca-46d9-b639-48a8ebe1f903] [qa-20261225032104512] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.514Z INFO  [ed8032f6-c3ca-46d9-b639-48a8ebe1f903] [qa-20261225032104512] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 1 ms
+2026-12-25T03:21:04.518Z INFO  [dae2ca48-571a-4c1f-a0f1-e5c7a4583486] [qa-20261225032104514] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=1 userId=a017e75f-de89-4e72-947f-6c06e39015b8
+2026-12-25T03:21:04.519Z INFO  [dae2ca48-571a-4c1f-a0f1-e5c7a4583486] [qa-20261225032104514] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:04.520Z WARN  [5a1da605-74ed-4a72-a1cb-ba21a0687a2e] [qa-20261225032104519] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:04.520Z INFO  [5a1da605-74ed-4a72-a1cb-ba21a0687a2e] [qa-20261225032104519] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.521Z WARN  [1f04e8dd-6f02-4672-9b0d-0d9cce234726] [qa-20261225032104520] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=UNSUPPORTED_TOKEN_TYPE
+2026-12-25T03:21:04.521Z INFO  [1f04e8dd-6f02-4672-9b0d-0d9cce234726] [qa-20261225032104520] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:04.560Z WARN  [70e579e3-dfb7-4d5e-8606-06dce4823078] [qa-20261225032104559] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=UNSUPPORTED_TOKEN_TYPE
+2026-12-25T03:21:04.561Z INFO  [70e579e3-dfb7-4d5e-8606-06dce4823078] [qa-20261225032104559] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 1 ms
+2026-12-25T03:21:04.604Z WARN  [2d6c12d6-8280-4bda-b47e-028bfbd9a223] [qa-20261225032104602] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=UNSUPPORTED_TOKEN_TYPE
+2026-12-25T03:21:04.604Z INFO  [2d6c12d6-8280-4bda-b47e-028bfbd9a223] [qa-20261225032104602] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 1 ms
+2026-12-25T03:21:04.673Z INFO  [13dee5a4-e3de-44a2-885b-986abcfda449] [qa-20261225032104604] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=0f4d6b10-a053-4966-9a46-10206ac82ca5
+2026-12-25T03:21:04.674Z INFO  [13dee5a4-e3de-44a2-885b-986abcfda449] [qa-20261225032104604] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 69 ms
+2026-12-25T03:21:04.742Z INFO  [7c307902-d914-4d63-822e-38455ddc589a] [qa-20261225032104674] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=0f4d6b10-a053-4966-9a46-10206ac82ca5
+2026-12-25T03:21:04.743Z INFO  [7c307902-d914-4d63-822e-38455ddc589a] [qa-20261225032104674] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 68 ms
+2026-12-25T03:21:04.828Z INFO  [6accb354-beb3-43da-9c23-8ac9d5905fa0] [qa-20261225032104744] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=0f4d6b10-a053-4966-9a46-10206ac82ca5
+2026-12-25T03:21:04.829Z INFO  [6accb354-beb3-43da-9c23-8ac9d5905fa0] [qa-20261225032104744] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 84 ms
+2026-12-25T03:21:04.912Z INFO  [39530708-68a3-437c-ad27-9a0ff261e190] [qa-20261225032104907] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=2 userId=0f4d6b10-a053-4966-9a46-10206ac82ca5
+2026-12-25T03:21:04.913Z INFO  [39530708-68a3-437c-ad27-9a0ff261e190] [qa-20261225032104907] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:05.058Z INFO  [52f698d0-65e3-4a35-b563-26131110dcf4] [qa-20261225032104991] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=5342e194-c35e-4f95-a550-db6e1dfa87c1
+2026-12-25T03:21:05.058Z INFO  [52f698d0-65e3-4a35-b563-26131110dcf4] [qa-20261225032104991] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 66 ms
+2026-12-25T03:21:05.127Z INFO  [de447d1b-8587-47b2-8287-548b3918b860] [qa-20261225032105059] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=5342e194-c35e-4f95-a550-db6e1dfa87c1
+2026-12-25T03:21:05.128Z INFO  [de447d1b-8587-47b2-8287-548b3918b860] [qa-20261225032105059] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 68 ms
+2026-12-25T03:21:05.195Z INFO  [f9e2684f-e920-4803-a712-3ace7209474a] [qa-20261225032105128] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=5342e194-c35e-4f95-a550-db6e1dfa87c1
+2026-12-25T03:21:05.196Z INFO  [f9e2684f-e920-4803-a712-3ace7209474a] [qa-20261225032105128] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 66 ms
+2026-12-25T03:21:05.277Z INFO  [e1fbab4d-7c9f-44b1-9575-87bcd642a0fe] [qa-20261225032105273] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=2 userId=5342e194-c35e-4f95-a550-db6e1dfa87c1
+2026-12-25T03:21:05.278Z INFO  [e1fbab4d-7c9f-44b1-9575-87bcd642a0fe] [qa-20261225032105273] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:34.903Z INFO  [8b14610f-82ac-417b-954c-7842e8c8a26e] [qa-20261225032134786] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=3fb0fb5d-13b0-488d-9880-fb19416d6721
+2026-12-25T03:21:34.908Z INFO  [8b14610f-82ac-417b-954c-7842e8c8a26e] [qa-20261225032134786] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 102 ms
+2026-12-25T03:21:34.979Z INFO  [44832717-5944-48b0-8141-c9767c265956] [qa-20261225032134909] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=3fb0fb5d-13b0-488d-9880-fb19416d6721
+2026-12-25T03:21:34.980Z INFO  [44832717-5944-48b0-8141-c9767c265956] [qa-20261225032134909] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 70 ms
+2026-12-25T03:21:35.046Z INFO  [c62e8170-9905-4f96-ac9f-61475e76743e] [qa-20261225032134980] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=3fb0fb5d-13b0-488d-9880-fb19416d6721
+2026-12-25T03:21:35.046Z INFO  [c62e8170-9905-4f96-ac9f-61475e76743e] [qa-20261225032134980] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 65 ms
+2026-12-25T03:21:35.251Z INFO  [f4eae394-de3e-4e05-8a2c-9bd4f148e4b5] [qa-20261225032135246] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=1 userId=3fb0fb5d-13b0-488d-9880-fb19416d6721
+2026-12-25T03:21:35.252Z INFO  [f4eae394-de3e-4e05-8a2c-9bd4f148e4b5] [qa-20261225032135246] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:35.400Z INFO  [89c33b11-4c2b-435b-8e18-282b30b6f641] [qa-20261225032135336] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=b7cdb1f7-06fe-47c5-9a21-9fb584ae5129
+2026-12-25T03:21:35.401Z INFO  [89c33b11-4c2b-435b-8e18-282b30b6f641] [qa-20261225032135336] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 63 ms
+2026-12-25T03:21:35.464Z INFO  [5c0f763b-5135-4780-b968-1c2371f25d64] [qa-20261225032135401] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=b7cdb1f7-06fe-47c5-9a21-9fb584ae5129
+2026-12-25T03:21:35.465Z INFO  [5c0f763b-5135-4780-b968-1c2371f25d64] [qa-20261225032135401] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 63 ms
+2026-12-25T03:21:35.532Z INFO  [6ac3358b-8baf-47c1-aa5b-2f169b8d224d] [qa-20261225032135465] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=b7cdb1f7-06fe-47c5-9a21-9fb584ae5129
+2026-12-25T03:21:35.532Z INFO  [6ac3358b-8baf-47c1-aa5b-2f169b8d224d] [qa-20261225032135465] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 66 ms
+2026-12-25T03:21:35.626Z INFO  [dbde193c-28a9-4243-81f5-32869a5746f7] [qa-20261225032135622] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=1 userId=b7cdb1f7-06fe-47c5-9a21-9fb584ae5129
+2026-12-25T03:21:35.627Z INFO  [dbde193c-28a9-4243-81f5-32869a5746f7] [qa-20261225032135622] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:35.694Z INFO  [258d366b-6c2b-4634-8da7-ba004744cda0] [qa-20261225032135627] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=d11d5d69-d9cd-4f13-acbc-27e4b2ad7443
+2026-12-25T03:21:35.694Z INFO  [258d366b-6c2b-4634-8da7-ba004744cda0] [qa-20261225032135627] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 66 ms
+2026-12-25T03:21:35.760Z INFO  [ce23b9a9-e661-45f1-98f6-8adab86d5916] [qa-20261225032135695] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=d11d5d69-d9cd-4f13-acbc-27e4b2ad7443
+2026-12-25T03:21:35.760Z INFO  [ce23b9a9-e661-45f1-98f6-8adab86d5916] [qa-20261225032135695] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 65 ms
+2026-12-25T03:21:35.828Z INFO  [1e059d59-8f01-4c35-9d38-279131d52c6f] [qa-20261225032135760] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=d11d5d69-d9cd-4f13-acbc-27e4b2ad7443
+2026-12-25T03:21:35.829Z INFO  [1e059d59-8f01-4c35-9d38-279131d52c6f] [qa-20261225032135760] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 67 ms
+2026-12-25T03:21:35.923Z INFO  [b0f61e45-4637-4cb5-ba41-e8f4e2ac4db7] [qa-20261225032135919] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=2 userId=d11d5d69-d9cd-4f13-acbc-27e4b2ad7443
+2026-12-25T03:21:35.924Z INFO  [b0f61e45-4637-4cb5-ba41-e8f4e2ac4db7] [qa-20261225032135919] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 3 ms
+2026-12-25T03:21:36.063Z INFO  [7c5f919e-096c-4d53-bfa4-e9a5900aeff8] [qa-20261225032136000] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=81942beb-5be3-4f56-aafd-59e3d43a27c4
+2026-12-25T03:21:36.063Z INFO  [7c5f919e-096c-4d53-bfa4-e9a5900aeff8] [qa-20261225032136000] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 62 ms
+2026-12-25T03:21:36.127Z INFO  [0dd41956-4783-4217-a4f3-1f4bae2fc6c5] [qa-20261225032136063] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=81942beb-5be3-4f56-aafd-59e3d43a27c4
+2026-12-25T03:21:36.128Z INFO  [0dd41956-4783-4217-a4f3-1f4bae2fc6c5] [qa-20261225032136063] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 63 ms
+2026-12-25T03:21:36.251Z INFO  [d2c2031f-dff5-4c77-902d-fdca14a58000] [qa-20261225032136247] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=1 userId=81942beb-5be3-4f56-aafd-59e3d43a27c4
+2026-12-25T03:21:36.252Z INFO  [d2c2031f-dff5-4c77-902d-fdca14a58000] [qa-20261225032136247] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 3 ms
+2026-12-25T03:21:36.295Z INFO  [980927a4-f8a7-4ff5-874d-250f6611215c] [qa-20261225032136291] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=9c4b8977-9f7c-4ea0-9d63-ae23b04dbd22
+2026-12-25T03:21:36.296Z INFO  [980927a4-f8a7-4ff5-874d-250f6611215c] [qa-20261225032136291] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:36.360Z INFO  [0c884d03-2260-422a-a2e7-1fe4f2f4e6f1] [qa-20261225032136296] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=bbdd73f4-846b-44f7-82e3-858e0d001d20
+2026-12-25T03:21:36.361Z INFO  [0c884d03-2260-422a-a2e7-1fe4f2f4e6f1] [qa-20261225032136296] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 64 ms
+2026-12-25T03:21:36.425Z INFO  [a5350838-4cdb-4fe0-bb32-00aa89757fc0] [qa-20261225032136361] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=bbdd73f4-846b-44f7-82e3-858e0d001d20
+2026-12-25T03:21:36.426Z INFO  [a5350838-4cdb-4fe0-bb32-00aa89757fc0] [qa-20261225032136361] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 63 ms
+2026-12-25T03:21:36.497Z INFO  [97a9ea4f-a6c9-450d-aa16-fcf328fd573c] [qa-20261225032136426] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=bbdd73f4-846b-44f7-82e3-858e0d001d20
+2026-12-25T03:21:36.498Z INFO  [97a9ea4f-a6c9-450d-aa16-fcf328fd573c] [qa-20261225032136426] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 71 ms
+2026-12-25T03:21:36.685Z ERROR [7842673d-f965-4201-8f0d-7d654f109c9e] [qa-20261225032136671] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+org.springframework.orm.jpa.JpaSystemException: JDBC exception executing SQL [update identity.refresh_tokens set revoked_at = ? where user_id = ? and revoked_at is null and expires_at > ? returning family_id] [ERROR: qa forced failure
+  Where: PL/pgSQL function identity.qa_fail() line 1 at RAISE] [n/a]
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.convertHibernateAccessException(HibernateJpaDialect.java:348) ~[spring-orm-6.2.19.jar!/:6.2.19]
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.convertHibernateAccessException(HibernateJpaDialect.java:256) ~[spring-orm-6.2.19.jar!/:6.2.19]
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:241) ~[spring-orm-6.2.19.jar!/:6.2.19]
+	at org.springframework.orm.jpa.AbstractEntityManagerFactoryBean.translateExceptionIfPossible(AbstractEntityManagerFactoryBean.java:560) ~[spring-orm-6.2.19.jar!/:6.2.19]
+	at org.springframework.dao.support.ChainedPersistenceExceptionTranslator.translateExceptionIfPossible(ChainedPersistenceExceptionTranslator.java:61) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.dao.support.DataAccessUtils.translateIfNecessary(DataAccessUtils.java:343) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:160) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor.invoke(CrudMethodMetadataPostProcessor.java:136) ~[spring-data-jpa-3.5.13.jar!/:3.5.13]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:223) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at jdk.proxy2/jdk.proxy2.$Proxy184.revokeActiveReturningFamilies(Unknown Source) ~[?:?]
+	at com.shopsphere.identity.service.LogoutWriter.revokeAll(LogoutWriter.java:47) ~[!/:0.0.1-SNAPSHOT]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:360) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:728) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at com.shopsphere.identity.service.LogoutWriter$$SpringCGLIB$$0.revokeAll(<generated>) ~[!/:0.0.1-SNAPSHOT]
+	at com.shopsphere.identity.service.AuthLogoutService.logout(AuthLogoutService.java:41) ~[!/:0.0.1-SNAPSHOT]
+	at com.shopsphere.identity.controller.AuthController.logout(AuthController.java:106) ~[!/:0.0.1-SNAPSHOT]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:258) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:191) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:991) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:896) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:914) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:590) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:193) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:490) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:351) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:83) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:129) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at com.shopsphere.common.security.BearerAuthenticationFilter.doFilterInternal(BearerAuthenticationFilter.java:69) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:125) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:119) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:334) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:319) ~[spring-security-config-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.handler.HandlerMappingIntrospector.lambda$createCacheFilter$4(HandlerMappingIntrospector.java:267) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.config.annotation.web.configuration.WebMvcSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebMvcSecurityConfiguration.java:240) ~[spring-security-config-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:362) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:278) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:110) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at com.shopsphere.common.logging.CorrelationFilter.doFilterInternal(CorrelationFilter.java:127) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:165) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:88) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:492) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:113) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:83) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:72) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:342) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:399) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1272) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1797) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:973) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:491) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+Caused by: org.hibernate.exception.GenericJDBCException: JDBC exception executing SQL [update identity.refresh_tokens set revoked_at = ? where user_id = ? and revoked_at is null and expires_at > ? returning family_id] [ERROR: qa forced failure
+  Where: PL/pgSQL function identity.qa_fail() line 1 at RAISE] [n/a]
+	at org.hibernate.exception.internal.StandardSQLExceptionConverter.convert(StandardSQLExceptionConverter.java:63) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:108) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:94) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.results.jdbc.internal.DeferredResultSetAccess.executeQuery(DeferredResultSetAccess.java:269) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.results.jdbc.internal.DeferredResultSetAccess.getResultSet(DeferredResultSetAccess.java:172) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.results.jdbc.internal.AbstractResultSetAccess.getMetaData(AbstractResultSetAccess.java:36) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.results.jdbc.internal.AbstractResultSetAccess.getColumnCount(AbstractResultSetAccess.java:52) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.query.results.ResultSetMappingImpl.resolve(ResultSetMappingImpl.java:194) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.internal.JdbcSelectExecutorStandardImpl.resolveJdbcValuesSource(JdbcSelectExecutorStandardImpl.java:340) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.internal.JdbcSelectExecutorStandardImpl.doExecuteQuery(JdbcSelectExecutorStandardImpl.java:137) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.internal.JdbcSelectExecutorStandardImpl.executeQuery(JdbcSelectExecutorStandardImpl.java:102) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.spi.JdbcSelectExecutor.executeQuery(JdbcSelectExecutor.java:91) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.spi.JdbcSelectExecutor.list(JdbcSelectExecutor.java:165) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.spi.JdbcSelectExecutor.list(JdbcSelectExecutor.java:142) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.spi.JdbcSelectExecutor.list(JdbcSelectExecutor.java:132) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.query.sql.internal.NativeSelectQueryPlanImpl.performList(NativeSelectQueryPlanImpl.java:135) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.query.sql.internal.NativeQueryImpl.doList(NativeQueryImpl.java:697) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.query.spi.AbstractSelectionQuery.list(AbstractSelectionQuery.java:143) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.query.Query.getResultList(Query.java:120) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.springframework.data.jpa.repository.query.JpaQueryExecution$CollectionExecution.doExecute(JpaQueryExecution.java:132) ~[spring-data-jpa-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.jpa.repository.query.JpaQueryExecution.execute(JpaQueryExecution.java:95) ~[spring-data-jpa-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.jpa.repository.query.AbstractJpaQuery.doExecute(AbstractJpaQuery.java:160) ~[spring-data-jpa-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.jpa.repository.query.AbstractJpaQuery.execute(AbstractJpaQuery.java:148) ~[spring-data-jpa-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.doInvoke(RepositoryMethodInvoker.java:170) ~[spring-data-commons-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.invoke(RepositoryMethodInvoker.java:158) ~[spring-data-commons-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.doInvoke(QueryExecutorMethodInterceptor.java:170) ~[spring-data-commons-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.invoke(QueryExecutorMethodInterceptor.java:149) ~[spring-data-commons-3.5.13.jar!/:3.5.13]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.data.projection.DefaultMethodInvokingMethodInterceptor.invoke(DefaultMethodInvokingMethodInterceptor.java:69) ~[spring-data-commons-3.5.13.jar!/:3.5.13]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:138) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	... 160 more
+Caused by: org.postgresql.util.PSQLException: ERROR: qa forced failure
+  Where: PL/pgSQL function identity.qa_fail() line 1 at RAISE
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2904) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2589) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:431) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:534) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:437) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:196) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at org.postgresql.jdbc.PgPreparedStatement.executeQuery(PgPreparedStatement.java:139) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeQuery(ProxyPreparedStatement.java:52) ~[HikariCP-6.3.3.jar!/:?]
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeQuery(HikariProxyPreparedStatement.java) ~[HikariCP-6.3.3.jar!/:?]
+	at org.hibernate.sql.results.jdbc.internal.DeferredResultSetAccess.executeQuery(DeferredResultSetAccess.java:251) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.results.jdbc.internal.DeferredResultSetAccess.getResultSet(DeferredResultSetAccess.java:172) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.results.jdbc.internal.AbstractResultSetAccess.getMetaData(AbstractResultSetAccess.java:36) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.results.jdbc.internal.AbstractResultSetAccess.getColumnCount(AbstractResultSetAccess.java:52) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.query.results.ResultSetMappingImpl.resolve(ResultSetMappingImpl.java:194) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.internal.JdbcSelectExecutorStandardImpl.resolveJdbcValuesSource(JdbcSelectExecutorStandardImpl.java:340) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.internal.JdbcSelectExecutorStandardImpl.doExecuteQuery(JdbcSelectExecutorStandardImpl.java:137) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.internal.JdbcSelectExecutorStandardImpl.executeQuery(JdbcSelectExecutorStandardImpl.java:102) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.spi.JdbcSelectExecutor.executeQuery(JdbcSelectExecutor.java:91) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.spi.JdbcSelectExecutor.list(JdbcSelectExecutor.java:165) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.spi.JdbcSelectExecutor.list(JdbcSelectExecutor.java:142) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.sql.exec.spi.JdbcSelectExecutor.list(JdbcSelectExecutor.java:132) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.query.sql.internal.NativeSelectQueryPlanImpl.performList(NativeSelectQueryPlanImpl.java:135) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.query.sql.internal.NativeQueryImpl.doList(NativeQueryImpl.java:697) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.query.spi.AbstractSelectionQuery.list(AbstractSelectionQuery.java:143) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.query.Query.getResultList(Query.java:120) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.springframework.data.jpa.repository.query.JpaQueryExecution$CollectionExecution.doExecute(JpaQueryExecution.java:132) ~[spring-data-jpa-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.jpa.repository.query.JpaQueryExecution.execute(JpaQueryExecution.java:95) ~[spring-data-jpa-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.jpa.repository.query.AbstractJpaQuery.doExecute(AbstractJpaQuery.java:160) ~[spring-data-jpa-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.jpa.repository.query.AbstractJpaQuery.execute(AbstractJpaQuery.java:148) ~[spring-data-jpa-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.doInvoke(RepositoryMethodInvoker.java:170) ~[spring-data-commons-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.repository.core.support.RepositoryMethodInvoker.invoke(RepositoryMethodInvoker.java:158) ~[spring-data-commons-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.doInvoke(QueryExecutorMethodInterceptor.java:170) ~[spring-data-commons-3.5.13.jar!/:3.5.13]
+	at org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor.invoke(QueryExecutorMethodInterceptor.java:149) ~[spring-data-commons-3.5.13.jar!/:3.5.13]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.data.projection.DefaultMethodInvokingMethodInterceptor.invoke(DefaultMethodInvokingMethodInterceptor.java:69) ~[spring-data-commons-3.5.13.jar!/:3.5.13]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:138) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	... 160 more
+2026-12-25T03:21:36.691Z INFO  [7842673d-f965-4201-8f0d-7d654f109c9e] [qa-20261225032136671] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 500 in 18 ms
+2026-12-25T03:21:37.107Z ERROR [ff18622a-5856-4c04-9d7c-185adac33db9] [qa-20261225032137102] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+org.springframework.orm.jpa.JpaSystemException: could not execute statement [ERROR: qa forced failure
+  Where: PL/pgSQL function identity.qa_fail() line 1 at RAISE] [insert into identity.user_security_events (actor_user_id,created_at,description,event_type,ip_address,metadata,result,user_agent,user_id,id) values (?,?,?,?,?,?,?,?,?,?)]
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.convertHibernateAccessException(HibernateJpaDialect.java:348) ~[spring-orm-6.2.19.jar!/:6.2.19]
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.convertHibernateAccessException(HibernateJpaDialect.java:256) ~[spring-orm-6.2.19.jar!/:6.2.19]
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:241) ~[spring-orm-6.2.19.jar!/:6.2.19]
+	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:567) ~[spring-orm-6.2.19.jar!/:6.2.19]
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.processCommit(AbstractPlatformTransactionManager.java:795) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.commit(AbstractPlatformTransactionManager.java:758) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.commitTransactionAfterReturning(TransactionAspectSupport.java:698) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:416) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119) ~[spring-tx-6.2.19.jar!/:6.2.19]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:728) ~[spring-aop-6.2.19.jar!/:6.2.19]
+	at com.shopsphere.identity.service.LogoutWriter$$SpringCGLIB$$0.revokeAll(<generated>) ~[!/:0.0.1-SNAPSHOT]
+	at com.shopsphere.identity.service.AuthLogoutService.logout(AuthLogoutService.java:41) ~[!/:0.0.1-SNAPSHOT]
+	at com.shopsphere.identity.controller.AuthController.logout(AuthController.java:106) ~[!/:0.0.1-SNAPSHOT]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:258) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:191) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:991) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:896) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:914) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:590) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:193) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:490) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:351) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:83) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:129) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at com.shopsphere.common.security.BearerAuthenticationFilter.doFilterInternal(BearerAuthenticationFilter.java:69) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:125) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:119) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:228) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:241) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:334) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:138) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191) ~[spring-security-web-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:319) ~[spring-security-config-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.servlet.handler.HandlerMappingIntrospector.lambda$createCacheFilter$4(HandlerMappingIntrospector.java:267) ~[spring-webmvc-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.security.config.annotation.web.configuration.WebMvcSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebMvcSecurityConfiguration.java:240) ~[spring-security-config-6.5.11.jar!/:6.5.11]
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:362) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:278) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:110) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at com.shopsphere.common.logging.CorrelationFilter.doFilterInternal(CorrelationFilter.java:127) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:165) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:88) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:492) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:113) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:83) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:72) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:342) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:399) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1272) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1797) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:973) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:491) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.55.jar!/:?]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+Caused by: org.hibernate.exception.GenericJDBCException: could not execute statement [ERROR: qa forced failure
+  Where: PL/pgSQL function identity.qa_fail() line 1 at RAISE] [insert into identity.user_security_events (actor_user_id,created_at,description,event_type,ip_address,metadata,result,user_agent,user_id,id) values (?,?,?,?,?,?,?,?,?,?)]
+	at org.hibernate.exception.internal.StandardSQLExceptionConverter.convert(StandardSQLExceptionConverter.java:63) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:108) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:197) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.performNonBatchedMutation(AbstractMutationExecutor.java:134) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.jdbc.mutation.internal.MutationExecutorSingleNonBatched.performNonBatchedOperations(MutationExecutorSingleNonBatched.java:55) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:55) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.doStaticInserts(InsertCoordinatorStandard.java:194) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.coordinateInsert(InsertCoordinatorStandard.java:132) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.insert(InsertCoordinatorStandard.java:104) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.action.internal.EntityInsertAction.execute(EntityInsertAction.java:110) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:644) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:511) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:414) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:41) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:127) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.internal.SessionImpl.doFlush(SessionImpl.java:1429) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.internal.SessionImpl.managedFlush(SessionImpl.java:491) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.internal.SessionImpl.flushBeforeTransactionCompletion(SessionImpl.java:2354) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.internal.SessionImpl.beforeTransactionCompletion(SessionImpl.java:1978) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.beforeTransactionCompletion(JdbcCoordinatorImpl.java:439) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl.beforeCompletionCallback(JdbcResourceLocalTransactionCoordinatorImpl.java:169) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commit(JdbcResourceLocalTransactionCoordinatorImpl.java:267) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.transaction.internal.TransactionImpl.commit(TransactionImpl.java:101) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:563) ~[spring-orm-6.2.19.jar!/:6.2.19]
+	... 152 more
+Caused by: org.postgresql.util.PSQLException: ERROR: qa forced failure
+  Where: PL/pgSQL function identity.qa_fail() line 1 at RAISE
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2904) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2589) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:431) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:534) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:437) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:196) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at org.postgresql.jdbc.PgPreparedStatement.executeUpdate(PgPreparedStatement.java:157) ~[postgresql-42.7.11.jar!/:42.7.11]
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61) ~[HikariCP-6.3.3.jar!/:?]
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java) ~[HikariCP-6.3.3.jar!/:?]
+	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:194) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.performNonBatchedMutation(AbstractMutationExecutor.java:134) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.jdbc.mutation.internal.MutationExecutorSingleNonBatched.performNonBatchedOperations(MutationExecutorSingleNonBatched.java:55) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:55) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.doStaticInserts(InsertCoordinatorStandard.java:194) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.coordinateInsert(InsertCoordinatorStandard.java:132) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.insert(InsertCoordinatorStandard.java:104) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.action.internal.EntityInsertAction.execute(EntityInsertAction.java:110) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:644) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:511) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:414) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:41) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:127) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.internal.SessionImpl.doFlush(SessionImpl.java:1429) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.internal.SessionImpl.managedFlush(SessionImpl.java:491) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.internal.SessionImpl.flushBeforeTransactionCompletion(SessionImpl.java:2354) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.internal.SessionImpl.beforeTransactionCompletion(SessionImpl.java:1978) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.beforeTransactionCompletion(JdbcCoordinatorImpl.java:439) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl.beforeCompletionCallback(JdbcResourceLocalTransactionCoordinatorImpl.java:169) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commit(JdbcResourceLocalTransactionCoordinatorImpl.java:267) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.hibernate.engine.transaction.internal.TransactionImpl.commit(TransactionImpl.java:101) ~[hibernate-core-6.6.53.Final.jar!/:6.6.53.Final]
+	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:563) ~[spring-orm-6.2.19.jar!/:6.2.19]
+	... 152 more
+2026-12-25T03:21:37.109Z INFO  [ff18622a-5856-4c04-9d7c-185adac33db9] [qa-20261225032137102] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 500 in 5 ms
+2026-12-25T03:21:37.429Z INFO  [660713e8-ba3e-41f2-b812-764e8c119705] [qa-20261225032137425] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=2 userId=bbdd73f4-846b-44f7-82e3-858e0d001d20
+2026-12-25T03:21:37.430Z INFO  [660713e8-ba3e-41f2-b812-764e8c119705] [qa-20261225032137425] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:37.639Z INFO  [75a1f6a3-d58c-466a-a82d-dc6b79e42e31] [qa-20261225032137572] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=193a6f30-8ab9-4ba1-be21-5296b5f51e50
+2026-12-25T03:21:37.640Z INFO  [75a1f6a3-d58c-466a-a82d-dc6b79e42e31] [qa-20261225032137572] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 66 ms
+2026-12-25T03:21:37.701Z INFO  [a21559c9-7fce-49ae-8606-2ceda2fc4a0c] [qa-20261225032137640] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=193a6f30-8ab9-4ba1-be21-5296b5f51e50
+2026-12-25T03:21:37.702Z INFO  [a21559c9-7fce-49ae-8606-2ceda2fc4a0c] [qa-20261225032137640] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 61 ms
+2026-12-25T03:21:37.762Z INFO  [d55a951e-3e37-4a12-af77-dc2a163389ac] [qa-20261225032137702] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=193a6f30-8ab9-4ba1-be21-5296b5f51e50
+2026-12-25T03:21:37.763Z INFO  [d55a951e-3e37-4a12-af77-dc2a163389ac] [qa-20261225032137702] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 60 ms
+2026-12-25T03:21:37.829Z INFO  [e5c6b9ce-4807-4fb0-a8aa-82dce470e840] [qa-20261225032137763] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=193a6f30-8ab9-4ba1-be21-5296b5f51e50
+2026-12-25T03:21:37.829Z INFO  [e5c6b9ce-4807-4fb0-a8aa-82dce470e840] [qa-20261225032137763] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 65 ms
+2026-12-25T03:21:37.838Z INFO  [f6288322-d6c1-43b7-8f9e-13e83f08acd1] [qa-20261225032137834] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=3 userId=193a6f30-8ab9-4ba1-be21-5296b5f51e50
+2026-12-25T03:21:37.838Z INFO  [f6288322-d6c1-43b7-8f9e-13e83f08acd1] [qa-20261225032137834] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:37.852Z INFO  [09fc7260-df7f-4240-9515-68869602c872] [qa-20261225032137834] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=193a6f30-8ab9-4ba1-be21-5296b5f51e50
+2026-12-25T03:21:37.853Z INFO  [09fc7260-df7f-4240-9515-68869602c872] [qa-20261225032137834] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 18 ms
+2026-12-25T03:21:38.006Z INFO  [f3fa7c3e-59cc-4441-8518-f3bf700ead4f] [qa-20261225032137940] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=f4796f1e-af4c-4945-bd70-80ef1bb0b80b
+2026-12-25T03:21:38.007Z INFO  [f3fa7c3e-59cc-4441-8518-f3bf700ead4f] [qa-20261225032137940] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 66 ms
+2026-12-25T03:21:38.069Z INFO  [788de21b-b492-4b0f-bfa8-e07ed84f5c72] [qa-20261225032138007] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=f4796f1e-af4c-4945-bd70-80ef1bb0b80b
+2026-12-25T03:21:38.069Z INFO  [788de21b-b492-4b0f-bfa8-e07ed84f5c72] [qa-20261225032138007] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 61 ms
+2026-12-25T03:21:38.137Z INFO  [a8b04910-9e2a-4b4f-8514-c9ba64697c7f] [qa-20261225032138070] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=f4796f1e-af4c-4945-bd70-80ef1bb0b80b
+2026-12-25T03:21:38.138Z INFO  [a8b04910-9e2a-4b4f-8514-c9ba64697c7f] [qa-20261225032138070] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 68 ms
+2026-12-25T03:21:38.205Z INFO  [dc746452-f425-4485-a3fb-7ad70192ef8a] [qa-20261225032138139] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=f4796f1e-af4c-4945-bd70-80ef1bb0b80b
+2026-12-25T03:21:38.205Z INFO  [dc746452-f425-4485-a3fb-7ad70192ef8a] [qa-20261225032138139] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 65 ms
+2026-12-25T03:21:38.210Z INFO  [f1e5c89e-c2a5-4b75-907e-69e080ec7c80] [qa-20261225032138206] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=3 userId=f4796f1e-af4c-4945-bd70-80ef1bb0b80b
+2026-12-25T03:21:38.211Z INFO  [f1e5c89e-c2a5-4b75-907e-69e080ec7c80] [qa-20261225032138206] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 5 ms
+2026-12-25T03:21:38.213Z INFO  [64d076b5-0abb-4394-9340-c3f533bd40fe] [qa-20261225032138205] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=f4796f1e-af4c-4945-bd70-80ef1bb0b80b
+2026-12-25T03:21:38.213Z INFO  [64d076b5-0abb-4394-9340-c3f533bd40fe] [qa-20261225032138205] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 6 ms
+2026-12-25T03:21:38.369Z INFO  [f0dc7bb4-423d-4f81-ace2-5fc169e223bd] [qa-20261225032138300] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=8b85fdb8-72b4-47c4-8cae-60c0c13be1cc
+2026-12-25T03:21:38.370Z INFO  [f0dc7bb4-423d-4f81-ace2-5fc169e223bd] [qa-20261225032138300] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 68 ms
+2026-12-25T03:21:38.435Z INFO  [8a496827-b9f5-47a8-bee4-b9394ee4ccd2] [qa-20261225032138370] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=8b85fdb8-72b4-47c4-8cae-60c0c13be1cc
+2026-12-25T03:21:38.436Z INFO  [8a496827-b9f5-47a8-bee4-b9394ee4ccd2] [qa-20261225032138370] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 65 ms
+2026-12-25T03:21:38.501Z INFO  [d063309e-7f30-46b7-a9bf-e53e67629cfc] [qa-20261225032138436] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=8b85fdb8-72b4-47c4-8cae-60c0c13be1cc
+2026-12-25T03:21:38.502Z INFO  [d063309e-7f30-46b7-a9bf-e53e67629cfc] [qa-20261225032138436] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 65 ms
+2026-12-25T03:21:38.575Z INFO  [bde9ebf2-2962-46f1-a370-dc4c6422c8d9] [qa-20261225032138502] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=8b85fdb8-72b4-47c4-8cae-60c0c13be1cc
+2026-12-25T03:21:38.576Z INFO  [bde9ebf2-2962-46f1-a370-dc4c6422c8d9] [qa-20261225032138502] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 73 ms
+2026-12-25T03:21:38.580Z INFO  [2b6e10bd-68a2-43d8-8739-6eb87d86e3c1] [qa-20261225032138576] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=3 userId=8b85fdb8-72b4-47c4-8cae-60c0c13be1cc
+2026-12-25T03:21:38.581Z INFO  [2b6e10bd-68a2-43d8-8739-6eb87d86e3c1] [qa-20261225032138576] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 3 ms
+2026-12-25T03:21:38.581Z INFO  [59020870-3c2b-429c-b6f3-5dca296ea2a3] [qa-20261225032138577] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=8b85fdb8-72b4-47c4-8cae-60c0c13be1cc
+2026-12-25T03:21:38.582Z INFO  [59020870-3c2b-429c-b6f3-5dca296ea2a3] [qa-20261225032138577] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:38.727Z INFO  [47df56ab-85e5-43c2-8739-f1ce41554364] [qa-20261225032138659] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=2cb99e95-777b-45b8-b486-5c4cc2005d7a
+2026-12-25T03:21:38.727Z INFO  [47df56ab-85e5-43c2-8739-f1ce41554364] [qa-20261225032138659] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 67 ms
+2026-12-25T03:21:38.790Z INFO  [de69df70-5195-4d56-9f99-b788d9f3c9d8] [qa-20261225032138728] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=2cb99e95-777b-45b8-b486-5c4cc2005d7a
+2026-12-25T03:21:38.790Z INFO  [de69df70-5195-4d56-9f99-b788d9f3c9d8] [qa-20261225032138728] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 62 ms
+2026-12-25T03:21:38.855Z INFO  [970374bc-e8ca-49c2-8876-03cf87a5913a] [qa-20261225032138790] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=2cb99e95-777b-45b8-b486-5c4cc2005d7a
+2026-12-25T03:21:38.856Z INFO  [970374bc-e8ca-49c2-8876-03cf87a5913a] [qa-20261225032138790] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 65 ms
+2026-12-25T03:21:38.923Z INFO  [33891314-9a9c-4d01-a95f-eb3be93ec8f9] [qa-20261225032138856] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=2cb99e95-777b-45b8-b486-5c4cc2005d7a
+2026-12-25T03:21:38.924Z INFO  [33891314-9a9c-4d01-a95f-eb3be93ec8f9] [qa-20261225032138856] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 67 ms
+2026-12-25T03:21:38.928Z INFO  [b1ea20ed-e5f2-49d2-bed1-fece2460833e] [qa-20261225032138924] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=3 userId=2cb99e95-777b-45b8-b486-5c4cc2005d7a
+2026-12-25T03:21:38.929Z INFO  [b1ea20ed-e5f2-49d2-bed1-fece2460833e] [qa-20261225032138924] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:38.930Z INFO  [41f2dc52-18db-454b-9cf2-cbb773a2b004] [qa-20261225032138924] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=2cb99e95-777b-45b8-b486-5c4cc2005d7a
+2026-12-25T03:21:38.931Z INFO  [41f2dc52-18db-454b-9cf2-cbb773a2b004] [qa-20261225032138924] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 5 ms
+2026-12-25T03:21:39.087Z INFO  [c27ab992-f8a0-4689-9b9f-cc827b1ef1db] [qa-20261225032139020] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=aa2c601c-35de-4f0a-8f5f-b21cb4680faa
+2026-12-25T03:21:39.087Z INFO  [c27ab992-f8a0-4689-9b9f-cc827b1ef1db] [qa-20261225032139020] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 66 ms
+2026-12-25T03:21:39.150Z INFO  [244d8601-6baa-4913-9d61-7aa332fca0b3] [qa-20261225032139088] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=aa2c601c-35de-4f0a-8f5f-b21cb4680faa
+2026-12-25T03:21:39.151Z INFO  [244d8601-6baa-4913-9d61-7aa332fca0b3] [qa-20261225032139088] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 62 ms
+2026-12-25T03:21:39.215Z INFO  [6671d1ad-4403-42fd-b0f3-f013712fd6c6] [qa-20261225032139151] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=aa2c601c-35de-4f0a-8f5f-b21cb4680faa
+2026-12-25T03:21:39.215Z INFO  [6671d1ad-4403-42fd-b0f3-f013712fd6c6] [qa-20261225032139151] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 64 ms
+2026-12-25T03:21:39.282Z INFO  [452429ec-4c01-4d2d-8f89-afe0c62b1913] [qa-20261225032139215] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=aa2c601c-35de-4f0a-8f5f-b21cb4680faa
+2026-12-25T03:21:39.283Z INFO  [452429ec-4c01-4d2d-8f89-afe0c62b1913] [qa-20261225032139215] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 66 ms
+2026-12-25T03:21:39.288Z INFO  [67b62dde-c6f4-45ee-9715-84b7639c2d83] [qa-20261225032139283] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=3 userId=aa2c601c-35de-4f0a-8f5f-b21cb4680faa
+2026-12-25T03:21:39.288Z INFO  [67b62dde-c6f4-45ee-9715-84b7639c2d83] [qa-20261225032139283] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:39.289Z INFO  [9a6c462c-4b87-4ae3-9e01-070996146c3a] [qa-20261225032139283] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=aa2c601c-35de-4f0a-8f5f-b21cb4680faa
+2026-12-25T03:21:39.290Z INFO  [9a6c462c-4b87-4ae3-9e01-070996146c3a] [qa-20261225032139283] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 6 ms
+2026-12-25T03:21:39.441Z INFO  [cc5cc6f7-6a44-4f62-a463-f2a46e8ab622] [qa-20261225032139375] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.442Z INFO  [cc5cc6f7-6a44-4f62-a463-f2a46e8ab622] [qa-20261225032139375] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 65 ms
+2026-12-25T03:21:39.505Z INFO  [c8c1977c-b98c-4efd-9626-529642e3b57b] [qa-20261225032139442] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.506Z INFO  [c8c1977c-b98c-4efd-9626-529642e3b57b] [qa-20261225032139442] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 63 ms
+2026-12-25T03:21:39.572Z INFO  [e0fec613-e8ef-4c49-ba6a-139369f53d22] [qa-20261225032139506] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.573Z INFO  [e0fec613-e8ef-4c49-ba6a-139369f53d22] [qa-20261225032139506] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 65 ms
+2026-12-25T03:21:39.639Z INFO  [c208c2c1-a10c-425e-9537-a64fdfa260e8] [qa-20261225032139573] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.640Z INFO  [c208c2c1-a10c-425e-9537-a64fdfa260e8] [qa-20261225032139573] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 66 ms
+2026-12-25T03:21:39.706Z INFO  [7620ac85-8be6-4792-b41a-59b0b6c88d31] [qa-20261225032139640] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.707Z INFO  [7620ac85-8be6-4792-b41a-59b0b6c88d31] [qa-20261225032139640] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 66 ms
+2026-12-25T03:21:39.775Z INFO  [3e965789-62fa-460b-8457-6fb5e9e1e892] [qa-20261225032139707] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.775Z INFO  [3e965789-62fa-460b-8457-6fb5e9e1e892] [qa-20261225032139707] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 67 ms
+2026-12-25T03:21:39.839Z INFO  [f6e4bf75-f604-492d-b12b-7ea6a19b0346] [qa-20261225032139775] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.840Z INFO  [f6e4bf75-f604-492d-b12b-7ea6a19b0346] [qa-20261225032139775] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 64 ms
+2026-12-25T03:21:39.849Z INFO  [a110c8c2-0b31-4dd6-a820-7c12aa788755] [qa-20261225032139841] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=6 userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.849Z INFO  [a110c8c2-0b31-4dd6-a820-7c12aa788755] [qa-20261225032139841] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 8 ms
+2026-12-25T03:21:39.854Z INFO  [e4fb4ae0-126d-48c2-ad19-133fce7f4fe7] [qa-20261225032139841] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.854Z INFO  [6139b93e-a504-4448-842d-e39086125694] [qa-20261225032139841] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.854Z INFO  [b3312b8f-5d50-4424-ae8e-71ba9ecce464] [qa-20261225032139842] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.855Z INFO  [6139b93e-a504-4448-842d-e39086125694] [qa-20261225032139841] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 13 ms
+2026-12-25T03:21:39.855Z INFO  [b3312b8f-5d50-4424-ae8e-71ba9ecce464] [qa-20261225032139842] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 13 ms
+2026-12-25T03:21:39.855Z INFO  [e4fb4ae0-126d-48c2-ad19-133fce7f4fe7] [qa-20261225032139841] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 13 ms
+2026-12-25T03:21:39.856Z INFO  [4d226af0-552e-4be9-b10a-60641e4c4519] [qa-20261225032139841] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.856Z INFO  [4d226af0-552e-4be9-b10a-60641e4c4519] [qa-20261225032139841] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 14 ms
+2026-12-25T03:21:39.859Z INFO  [bc80a662-c8c7-4778-a499-99f733932180] [qa-20261225032139841] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.860Z INFO  [bc80a662-c8c7-4778-a499-99f733932180] [qa-20261225032139841] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 18 ms
+2026-12-25T03:21:39.863Z INFO  [e73e8800-0583-4cd1-96d9-8be4e52b7cd4] [qa-20261225032139840] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.863Z INFO  [e73e8800-0583-4cd1-96d9-8be4e52b7cd4] [qa-20261225032139840] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 22 ms
+2026-12-25T03:21:39.866Z INFO  [c7da55a7-29e8-4154-ae5d-56a2bbb866a0] [qa-20261225032139840] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=14240d3f-60c3-4bca-8818-f7acb7155d2d
+2026-12-25T03:21:39.867Z INFO  [c7da55a7-29e8-4154-ae5d-56a2bbb866a0] [qa-20261225032139840] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 25 ms
+2026-12-25T03:21:40.091Z INFO  [6e746fb7-a6de-4e7c-ad7e-52a4364fd8ef] [qa-20261225032140027] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=f542271f-1f06-467f-9cf2-cc9cbc2d8d44
+2026-12-25T03:21:40.092Z INFO  [6e746fb7-a6de-4e7c-ad7e-52a4364fd8ef] [qa-20261225032140027] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 64 ms
+2026-12-25T03:21:40.153Z INFO  [1df1e6d8-e5fc-46c1-a2fa-dfd659bc3377] [qa-20261225032140092] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=f542271f-1f06-467f-9cf2-cc9cbc2d8d44
+2026-12-25T03:21:40.154Z INFO  [1df1e6d8-e5fc-46c1-a2fa-dfd659bc3377] [qa-20261225032140092] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 60 ms
+2026-12-25T03:21:40.216Z INFO  [6f2a0c56-1a8b-4b7e-99d5-656a1e7d6aaf] [qa-20261225032140154] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=f542271f-1f06-467f-9cf2-cc9cbc2d8d44
+2026-12-25T03:21:40.216Z INFO  [6f2a0c56-1a8b-4b7e-99d5-656a1e7d6aaf] [qa-20261225032140154] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 62 ms
+2026-12-25T03:21:40.221Z INFO  [7950e32b-12cf-498e-8448-37d7ff71fd2e] [qa-20261225032140217] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=2 userId=f542271f-1f06-467f-9cf2-cc9cbc2d8d44
+2026-12-25T03:21:40.221Z INFO  [7950e32b-12cf-498e-8448-37d7ff71fd2e] [qa-20261225032140217] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 3 ms
+2026-12-25T03:21:40.433Z WARN  [b3e0f9a0-d80b-4018-803e-1f1db4c61e66] [invalid-b3e0f9a0-d80b-4018-803e-1f1db4c61e66] com.shopsphere.common.logging.CorrelationFilter - Từ chối request: X-Client-Message-Id thiếu; trả 400 CLIENT_MESSAGE_ID_INVALID
+2026-12-25T03:21:40.434Z INFO  [b3e0f9a0-d80b-4018-803e-1f1db4c61e66] [invalid-b3e0f9a0-d80b-4018-803e-1f1db4c61e66] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 400 in 0 ms
+2026-12-25T03:21:40.434Z WARN  [e8c96cbd-e341-4e9d-ab0a-b1d3a0d22671] [invalid-e8c96cbd-e341-4e9d-ab0a-b1d3a0d22671] com.shopsphere.common.logging.CorrelationFilter - Từ chối request: X-Client-Message-Id sai định dạng (độ dài 3); trả 400 CLIENT_MESSAGE_ID_INVALID
+2026-12-25T03:21:40.435Z INFO  [e8c96cbd-e341-4e9d-ab0a-b1d3a0d22671] [invalid-e8c96cbd-e341-4e9d-ab0a-b1d3a0d22671] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 400 in 0 ms
+2026-12-25T03:21:40.439Z INFO  [f610c57d-803a-4413-835d-3fdd91ac58d1] [qa-29990101000000000] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=f542271f-1f06-467f-9cf2-cc9cbc2d8d44
+2026-12-25T03:21:40.440Z INFO  [f610c57d-803a-4413-835d-3fdd91ac58d1] [qa-29990101000000000] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:21:40.440Z WARN  [6e47fd3e-81c5-4988-b555-a2ad0f035b81] [invalid-6e47fd3e-81c5-4988-b555-a2ad0f035b81] com.shopsphere.common.logging.CorrelationFilter - Từ chối request: X-Client-Message-Id thiếu; trả 400 CLIENT_MESSAGE_ID_INVALID
+2026-12-25T03:21:40.440Z INFO  [6e47fd3e-81c5-4988-b555-a2ad0f035b81] [invalid-6e47fd3e-81c5-4988-b555-a2ad0f035b81] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 400 in 0 ms
+2026-12-25T03:21:40.441Z WARN  [08532ac5-4ef4-4cfa-8768-678b26439a37] [invalid-08532ac5-4ef4-4cfa-8768-678b26439a37] com.shopsphere.common.logging.CorrelationFilter - Từ chối request: X-Client-Message-Id thiếu; trả 400 CLIENT_MESSAGE_ID_INVALID
+2026-12-25T03:21:40.441Z INFO  [08532ac5-4ef4-4cfa-8768-678b26439a37] [invalid-08532ac5-4ef4-4cfa-8768-678b26439a37] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 400 in 0 ms
+2026-12-25T03:21:40.509Z INFO  [3c57497a-30d5-4fbe-ac74-33b93d54a0f0] [qa-20261225032140441] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=2fdce233-b1cb-4570-915b-8e3076499682
+2026-12-25T03:21:40.510Z INFO  [3c57497a-30d5-4fbe-ac74-33b93d54a0f0] [qa-20261225032140441] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 68 ms
+2026-12-25T03:21:40.571Z INFO  [2b7b8a2a-02d5-4670-be00-1ae8b5b1db37] [qa-20261225032140510] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=2fdce233-b1cb-4570-915b-8e3076499682
+2026-12-25T03:21:40.572Z INFO  [2b7b8a2a-02d5-4670-be00-1ae8b5b1db37] [qa-20261225032140510] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 61 ms
+2026-12-25T03:21:40.575Z INFO  [98d66229-1cea-4bc0-a219-49d00fc5e062] [qa-20261225032140572] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=1 userId=2fdce233-b1cb-4570-915b-8e3076499682
+2026-12-25T03:21:40.576Z INFO  [98d66229-1cea-4bc0-a219-49d00fc5e062] [qa-20261225032140572] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 3 ms
+2026-12-25T03:21:40.578Z INFO  [1a2cbac3-ac3b-4183-8e3e-90ae6b757209] [qa-20261225032140576] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=2fdce233-b1cb-4570-915b-8e3076499682
+2026-12-25T03:21:40.579Z INFO  [1a2cbac3-ac3b-4183-8e3e-90ae6b757209] [qa-20261225032140576] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 2 ms
+2026-12-25T03:21:40.581Z INFO  [bfa45784-b719-43e3-86b2-80d7e0abe5e7] [qa-20261225032140579] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=2fdce233-b1cb-4570-915b-8e3076499682
+2026-12-25T03:21:40.582Z INFO  [bfa45784-b719-43e3-86b2-80d7e0abe5e7] [qa-20261225032140579] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 2 ms
+2026-12-25T03:21:40.645Z INFO  [eae9ecfe-ecaf-41a4-861b-73f135c589cc] [qa-20261225032140582] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=a556a6de-e5f3-4e7a-ad8d-0dce86e5002b
+2026-12-25T03:21:40.645Z INFO  [eae9ecfe-ecaf-41a4-861b-73f135c589cc] [qa-20261225032140582] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 62 ms
+2026-12-25T03:21:40.716Z INFO  [13b3c0c9-a91d-4887-b4b4-8106ada3b4bc] [qa-20261225032140646] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=a556a6de-e5f3-4e7a-ad8d-0dce86e5002b
+2026-12-25T03:21:40.717Z INFO  [13b3c0c9-a91d-4887-b4b4-8106ada3b4bc] [qa-20261225032140646] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 70 ms
+2026-12-25T03:21:40.783Z INFO  [c811fd5f-5744-46eb-8fd9-228771a85a60] [qa-20261225032140717] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=a556a6de-e5f3-4e7a-ad8d-0dce86e5002b
+2026-12-25T03:21:40.784Z INFO  [c811fd5f-5744-46eb-8fd9-228771a85a60] [qa-20261225032140717] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 66 ms
+2026-12-25T03:21:40.788Z INFO  [abb121ef-7482-4361-bac0-1aaf3fb699d3] [qa-20261225032140784] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/auth/logout -> 401 in 3 ms
+2026-12-25T03:21:40.789Z INFO  [1de51415-1406-4d73-a8dd-38ab21ef0bbf] [qa-20261225032140788] com.shopsphere.common.logging.CorrelationFilter - PUT /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:40.790Z INFO  [543970e9-862b-47fe-ab26-ab3fe0174ec2] [qa-20261225032140789] com.shopsphere.common.logging.CorrelationFilter - DELETE /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:40.791Z INFO  [1ba53bea-94ac-4e0f-9e72-b624b4e92842] [qa-20261225032140790] com.shopsphere.common.logging.CorrelationFilter - PATCH /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:41.015Z INFO  [f6eadda4-6826-4b70-b401-035c8f3aa016] [qa-20261225032140949] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=1550e38a-aa19-4d77-a204-2aa15ded1fc0
+2026-12-25T03:21:41.016Z INFO  [f6eadda4-6826-4b70-b401-035c8f3aa016] [qa-20261225032140949] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 65 ms
+2026-12-25T03:21:41.074Z INFO  [57b96d5e-7363-4e43-b4ae-412cf61e2502] [qa-20261225032141016] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=1550e38a-aa19-4d77-a204-2aa15ded1fc0
+2026-12-25T03:21:41.075Z INFO  [57b96d5e-7363-4e43-b4ae-412cf61e2502] [qa-20261225032141016] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 58 ms
+2026-12-25T03:21:41.076Z INFO  [74da7775-5795-4528-947e-3d3993d8f79b] [qa-20261225032141075] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/users/me -> 401 in 0 ms
+2026-12-25T03:21:41.121Z INFO  [787396c3-1373-4087-9479-4cefd925a224] [qa-20261225032141119] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/anything -> 401 in 0 ms
+2026-12-25T03:21:41.122Z INFO  [d493ac03-0cc0-49ae-8afc-404ad4bd99d0] [qa-20261225032141121] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/refresh -> 401 in 0 ms
+2026-12-25T03:21:41.124Z DEBUG [0d106c7d-0d82-46cb-8d5b-f02cb8280b40] [system] com.shopsphere.common.logging.CorrelationFilter - GET /actuator/health -> 200 in 1 ms
+2026-12-25T03:21:41.191Z INFO  [57a93199-0760-4026-b0ba-f76d52776d05] [qa-20261225032141124] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=1550e38a-aa19-4d77-a204-2aa15ded1fc0
+2026-12-25T03:21:41.191Z INFO  [57a93199-0760-4026-b0ba-f76d52776d05] [qa-20261225032141124] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 66 ms
+2026-12-25T03:21:41.234Z INFO  [15d339f3-af5a-4339-a777-acbd229275cc] [qa-20261225032141233] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:41.274Z INFO  [3116bf3c-72a8-4a19-a68b-d0417b5e94c9] [qa-20261225032141272] com.shopsphere.common.logging.CorrelationFilter - GET /api/v1/products -> 401 in 0 ms
+2026-12-25T03:21:41.374Z INFO  [8ffbb60b-1c64-48c3-9a2b-140130d59d52] [qa-20261225032141310] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=1550e38a-aa19-4d77-a204-2aa15ded1fc0
+2026-12-25T03:21:41.374Z INFO  [8ffbb60b-1c64-48c3-9a2b-140130d59d52] [qa-20261225032141310] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 63 ms
+2026-12-25T03:21:41.375Z WARN  [0fb503ad-1e1a-4c28-9f5e-94c741aeffaa] [qa-20261225032141374] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=MISSING_ACCESS_TOKEN
+2026-12-25T03:21:41.375Z INFO  [0fb503ad-1e1a-4c28-9f5e-94c741aeffaa] [qa-20261225032141374] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:41.376Z WARN  [06d833dc-b059-46fa-a6a7-505df186cc04] [qa-20261225032141375] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=INVALID_ACCESS_TOKEN
+2026-12-25T03:21:41.378Z INFO  [06d833dc-b059-46fa-a6a7-505df186cc04] [qa-20261225032141375] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 2 ms
+2026-12-25T03:21:41.379Z WARN  [02fcbecc-dbdb-45fe-83cd-46a114c5cec2] [qa-20261225032141378] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=ACCESS_TOKEN_EXPIRED
+2026-12-25T03:21:41.379Z INFO  [02fcbecc-dbdb-45fe-83cd-46a114c5cec2] [qa-20261225032141378] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:21:41.380Z WARN  [3ebc99c4-9f60-436f-9bc5-2581154eadbf] [qa-20261225032141379] com.shopsphere.common.security.BearerAuthenticationFilter - Từ chối access token: lý do=UNSUPPORTED_TOKEN_TYPE
+2026-12-25T03:21:41.380Z INFO  [3ebc99c4-9f60-436f-9bc5-2581154eadbf] [qa-20261225032141379] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 401 in 0 ms
+2026-12-25T03:22:13.742Z INFO  [6fa8b737-d23f-49f4-9c0a-b4cbbb8c43fa] [qa-20261225032213659] com.shopsphere.identity.service.AuthRegistrationService - Đăng ký tài khoản thành công: userId=ec94af6c-b6e1-43a5-8666-01840c776106
+2026-12-25T03:22:13.743Z INFO  [6fa8b737-d23f-49f4-9c0a-b4cbbb8c43fa] [qa-20261225032213659] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/register -> 201 in 68 ms
+2026-12-25T03:22:13.810Z INFO  [375fa459-07ce-474a-96f9-354fef76b6ac] [qa-20261225032213743] com.shopsphere.identity.controller.AuthController - Đăng nhập thành công userId=ec94af6c-b6e1-43a5-8666-01840c776106
+2026-12-25T03:22:13.810Z INFO  [375fa459-07ce-474a-96f9-354fef76b6ac] [qa-20261225032213743] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/login -> 200 in 66 ms
+2026-12-25T03:22:13.811Z WARN  [dd52da44-43d9-4a62-a520-69cc30e8729b] [invalid-dd52da44-43d9-4a62-a520-69cc30e8729b] com.shopsphere.common.logging.CorrelationFilter - Từ chối request: X-Client-Message-Id có ngày giờ không hợp lệ theo lịch (độ dài 20); trả 400 CLIENT_MESSAGE_ID_INVALID
+2026-12-25T03:22:13.811Z INFO  [dd52da44-43d9-4a62-a520-69cc30e8729b] [invalid-dd52da44-43d9-4a62-a520-69cc30e8729b] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 400 in 0 ms
+2026-12-25T03:22:13.815Z INFO  [de04f73b-6924-4821-9531-2e8ae150cc0f] [qa-29990101000000000] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=1 userId=ec94af6c-b6e1-43a5-8666-01840c776106
+2026-12-25T03:22:13.816Z INFO  [de04f73b-6924-4821-9531-2e8ae150cc0f] [qa-29990101000000000] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:22:13.817Z WARN  [1f65ae5c-cead-48f3-b97a-38e40e40beac] [invalid-1f65ae5c-cead-48f3-b97a-38e40e40beac] com.shopsphere.common.logging.CorrelationFilter - Từ chối request: X-Client-Message-Id sai định dạng (độ dài 21); trả 400 CLIENT_MESSAGE_ID_INVALID
+2026-12-25T03:22:13.817Z INFO  [1f65ae5c-cead-48f3-b97a-38e40e40beac] [invalid-1f65ae5c-cead-48f3-b97a-38e40e40beac] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 400 in 0 ms
+2026-12-25T03:22:13.817Z WARN  [1794354c-e785-4751-8afc-5c93cc00df5c] [invalid-1794354c-e785-4751-8afc-5c93cc00df5c] com.shopsphere.common.logging.CorrelationFilter - Từ chối request: X-Client-Message-Id sai định dạng (độ dài 19); trả 400 CLIENT_MESSAGE_ID_INVALID
+2026-12-25T03:22:13.817Z INFO  [1794354c-e785-4751-8afc-5c93cc00df5c] [invalid-1794354c-e785-4751-8afc-5c93cc00df5c] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 400 in 0 ms
+2026-12-25T03:22:13.818Z WARN  [f56e3bc1-2de3-4d69-99fd-0eccf50a23a8] [invalid-f56e3bc1-2de3-4d69-99fd-0eccf50a23a8] com.shopsphere.common.logging.CorrelationFilter - Từ chối request: X-Client-Message-Id sai định dạng (độ dài 3); trả 400 CLIENT_MESSAGE_ID_INVALID
+2026-12-25T03:22:13.818Z INFO  [f56e3bc1-2de3-4d69-99fd-0eccf50a23a8] [invalid-f56e3bc1-2de3-4d69-99fd-0eccf50a23a8] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 400 in 0 ms
+2026-12-25T03:22:13.824Z INFO  [bf59a727-cc58-467e-8031-7aa2135ad583] [system] com.shopsphere.common.logging.CorrelationFilter - OPTIONS /api/v1/auth/logout -> 200 in 5 ms
+2026-12-25T03:22:13.825Z INFO  [69293dae-b5a6-4c7e-932c-1cca90ca4ad1] [system] com.shopsphere.common.logging.CorrelationFilter - OPTIONS /api/v1/auth/logout -> 403 in 0 ms
+2026-12-25T03:22:13.829Z INFO  [a68c9c9f-cb16-4b24-853f-3d778b589f94] [qa-20261225032213825] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=ec94af6c-b6e1-43a5-8666-01840c776106
+2026-12-25T03:22:13.830Z INFO  [a68c9c9f-cb16-4b24-853f-3d778b589f94] [qa-20261225032213825] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 4 ms
+2026-12-25T03:22:13.832Z DEBUG [29458b64-8146-49fe-a611-69d1ce3d28c3] [system] com.shopsphere.common.logging.CorrelationFilter - GET /actuator/health -> 200 in 1 ms
+2026-12-25T03:22:13.931Z INFO  [1d51ddd1-fc6e-4151-9e89-86f086bb59fe] [qa-20261225032213924] com.shopsphere.identity.service.AuthLogoutService - Đăng xuất mọi thiết bị: revokedSessions=0 userId=ec94af6c-b6e1-43a5-8666-01840c776106
+2026-12-25T03:22:13.932Z INFO  [1d51ddd1-fc6e-4151-9e89-86f086bb59fe] [qa-20261225032213924] com.shopsphere.common.logging.CorrelationFilter - POST /api/v1/auth/logout -> 200 in 6 ms

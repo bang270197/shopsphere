@@ -66,3 +66,11 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - **Chuẩn hóa Unicode cho username/email so sánh không phân biệt hoa/thường (F-3, ticket 0031):** `lower()` của Postgres làm `ALİCE` (U+0130) và `Kate` (K Kelvin U+212A) đăng nhập được thành `alice`/`kate`; username đăng ký chỉ nhận ASCII nên không bị đụng khi đăng ký, nhưng khi đăng nhập identifier không bị giới hạn ASCII. Vẫn cần đúng mật khẩu và dùng chung bộ đếm khóa nên rủi ro thấp. Cách xử lý có thể: chỉ chấp nhận identifier ASCII hoặc chuẩn hóa Unicode trước khi tìm.
 - **Log truy cập cuối request không có `userId` (F-5)** và **DB sập mất ~30 giây mới ra 503 (F-7):** chấp nhận ở ticket 0031; xem lại khi làm lát 4 (xác thực request) và khi cấu hình timeout kết nối.
 - **Đánh số lại rate limiting từ TC-55** khi mở ticket riêng cho nó.
+
+## Ghi lại từ ticket 0032 (logout, ADR 0020; Owner chốt 2026-12-25: làm sau)
+- **Rate limiting gộp cho đăng ký, đăng nhập, đăng xuất** (design-logout mục 8.7: theo IP và user): làm một ticket chung; `TOO_MANY_REQUESTS` đã khai báo.
+- **Thu hồi access token ngay** (denylist `jti` / token version / tra phiên mỗi request): MVP chấp nhận token sống tối đa 15 phút sau logout.
+- **Kiểm thử đồng thời refresh và logout** (LOGOUT-15/16) khi làm API refresh (lát 6b); cần khóa dòng hoặc cập nhật có điều kiện.
+- **Frontend đăng xuất:** gọi `POST /auth/logout` với `credentials: include`, xóa access token và trạng thái đăng nhập, về trang đăng nhập.
+- **Kiểm tra `Origin`** cho request từ trình duyệt; `Secure`/`SameSite` theo kiến trúc triển khai thật.
+- **Logout một thiết bị và danh sách thiết bị** (ngoài phạm vi design v1.0).
