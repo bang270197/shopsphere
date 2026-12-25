@@ -143,4 +143,54 @@ class RefreshTokenRepositoryTest {
         assertThat(revokedAt(active.getId())).isEqualTo(NOW);
         assertThat(revokedAt(otherFamily.getId())).isNull();
     }
+    /**
+     * Ticket 0032 (TC-01, TC-02): thu hồi hàng loạt trả đúng danh sách family vừa bị thu hồi (mỗi family có thể có
+     * nhiều token), chỉ đụng token của user đó, chưa thu hồi và chưa hết hạn; gọi lại trả rỗng.
+     */
+    @Test
+    void revokeActiveReturningFamiliesCountsEachFamilyOnceAndIsIdempotent() {
+        UUID a = user("a");
+        UUID b = user("b");
+        UUID f1 = UUID.randomUUID();
+        UUID f2 = UUID.randomUUID();
+        UUID f3 = UUID.randomUUID();
+        RefreshToken replaced = save(a, f1);
+        RefreshToken f1Active = save(a, f1);
+        replaced.rotate(f1Active.getId(), Instant.parse("2026-12-10T00:00:00Z"));
+        tokens.saveAndFlush(replaced);
+        RefreshToken f2Active = save(a, f2);
+        RefreshToken f3Active = save(a, f3);
+        RefreshToken other = save(b, UUID.randomUUID());
+        em.clear();
+
+        List<UUID> revoked = tokens.revokeActiveReturningFamilies(a, NOW);
+
+        assertThat(revoked).containsExactlyInAnyOrder(f1, f2, f3);
+        assertThat(revokedAt(f1Active.getId())).isEqualTo(NOW);
+        assertThat(revokedAt(f2Active.getId())).isEqualTo(NOW);
+        assertThat(revokedAt(f3Active.getId())).isEqualTo(NOW);
+        assertThat(revokedAt(replaced.getId())).isEqualTo(Instant.parse("2026-12-10T00:00:00Z"));
+        assertThat(revokedAt(other.getId())).isNull();
+        assertThat(tokens.revokeActiveReturningFamilies(a, NOW.plusSeconds(5))).isEmpty();
+    }
+
+    /** Ticket 0032 (TC-03): token đã hết hạn (kể cả đúng mốc {@code expires_at}) không bị thu hồi và không được đếm. */
+    @Test
+    void revokeActiveReturningFamiliesSkipsExpiredTokens() {
+        UUID a = user("a");
+        RefreshToken token = save(a, UUID.randomUUID());
+        em.clear();
+
+        assertThat(tokens.revokeActiveReturningFamilies(a, EXPIRES)).isEmpty();
+        assertThat(revokedAt(token.getId())).isNull();
+        assertThat(tokens.revokeActiveReturningFamilies(a, EXPIRES.minusSeconds(1))).hasSize(1);
+        assertThat(revokedAt(token.getId())).isEqualTo(EXPIRES.minusSeconds(1));
+    }
+
+    /** Ticket 0032: user không có token nào thì trả rỗng, không lỗi. */
+    @Test
+    void revokeActiveReturningFamiliesForUserWithoutTokensIsEmpty() {
+        assertThat(tokens.revokeActiveReturningFamilies(user("nobody"), NOW)).isEmpty();
+        assertThat(tokens.revokeActiveReturningFamilies(UUID.randomUUID(), NOW)).isEmpty();
+    }
 }

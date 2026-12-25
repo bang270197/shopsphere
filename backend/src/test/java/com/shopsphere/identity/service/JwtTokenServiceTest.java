@@ -43,8 +43,10 @@ class JwtTokenServiceTest {
         NimbusJwtDecoder decoder = NimbusJwtDecoder
                 .withSecretKey(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"))
                 .macAlgorithm(MacAlgorithm.HS256).build();
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(new JwtIssuerValidator("shopsphere"),
-                new JwtTimestampValidator(java.time.Duration.ZERO)));
+        // Kiểm hạn theo đồng hồ cố định của test (không theo giờ thật), nếu không test hỏng khi giờ thật qua NOW + hạn token.
+        JwtTimestampValidator timestamp = new JwtTimestampValidator(java.time.Duration.ZERO);
+        timestamp.setClock(CLOCK);
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(new JwtIssuerValidator("shopsphere"), timestamp));
         return decoder;
     }
 
@@ -117,9 +119,7 @@ class JwtTokenServiceTest {
     @Test
     void expiredTokenIsRejectedByTimestampValidator() {
         String token = service(SECRET, 15).issue(UUID.randomUUID(), List.of(), List.of()).value();
-        Jwt jwt = NimbusJwtDecoder
-                .withSecretKey(new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256"))
-                .macAlgorithm(MacAlgorithm.HS256).build().decode(token);
+        Jwt jwt = decoder(SECRET).decode(token);
         JwtTimestampValidator later = new JwtTimestampValidator(java.time.Duration.ZERO);
         later.setClock(Clock.fixed(NOW.plusSeconds(901), ZoneOffset.UTC));
         assertThat(later.validate(jwt).hasErrors()).isTrue();

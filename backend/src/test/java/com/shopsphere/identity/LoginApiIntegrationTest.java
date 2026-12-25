@@ -984,12 +984,16 @@ class LoginApiIntegrationTest {
     @Test
     void onlyPostLoginIsOpen() throws Exception {
         for (String[] probe : new String[][] {{"GET", URL}, {"PUT", URL}, {"DELETE", URL}, {"POST", "/api/v1/auth/refresh"},
-                {"POST", "/api/v1/auth/logout"}, {"POST", "/api/v1/auth/login/"}, {"POST", "/api/v1/auth/loginx"},
+                {"POST", "/api/v1/auth/login/"}, {"POST", "/api/v1/auth/loginx"},
                 {"POST", "/api/v2/auth/login"}, {"GET", "/api/v1/auth/register"}}) {
             Response r = RealHttp.send(port, probe[0], probe[1], headers(), "POST".equals(probe[0]) ? "{}" : null);
             assertThat(r.status()).as(probe[0] + " " + probe[1]).isEqualTo(401);
             assertThat(json(r).path("error").path("code").asText()).isEqualTo("UNAUTHORIZED");
         }
+        // Đăng xuất (ticket 0032) không còn "denyAll" mà cần access token Bearer: thiếu token là MISSING_ACCESS_TOKEN.
+        Response logout = RealHttp.send(port, "POST", "/api/v1/auth/logout", headers(), "{}");
+        assertThat(logout.status()).isEqualTo(401);
+        assertThat(json(logout).path("error").path("code").asText()).isEqualTo("MISSING_ACCESS_TOKEN");
     }
 
     /** TC-45: origin được phép nhận Allow-Credentials và đúng origin (không *) trên 200, 400, 401, 423; origin lạ không có header CORS. */

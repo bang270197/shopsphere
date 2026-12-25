@@ -37,4 +37,17 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update RefreshToken t set t.revokedAt = :now where t.familyId = :familyId and t.revokedAt is null")
     int revokeFamily(@Param("familyId") UUID familyId, @Param("now") Instant now);
+
+    /**
+     * Đăng xuất mọi thiết bị (ADR 0020): <b>một câu</b> {@code UPDATE ... RETURNING} thu hồi mọi token của người dùng chưa
+     * thu hồi và chưa hết hạn tại {@code now} (token đã thu hồi hoặc hết hạn giữ nguyên), trả {@code family_id} của từng
+     * dòng vừa bị thu hồi (một family có thể xuất hiện nhiều lần; người gọi đếm giá trị khác nhau). Dùng
+     * {@code RETURNING} thay vì đếm trước rồi cập nhật để hai lần đăng xuất đồng thời không cùng đếm một family:
+     * ở READ COMMITTED câu thứ hai chờ khóa dòng rồi thấy {@code revoked_at} đã đặt nên không trả dòng nào.
+     * Chạy trong transaction của service; không dùng entity nên không để lại entity cũ trong persistence context.
+     */
+    @Query(value = "update identity.refresh_tokens set revoked_at = :now "
+            + "where user_id = :userId and revoked_at is null and expires_at > :now returning family_id",
+            nativeQuery = true)
+    List<UUID> revokeActiveReturningFamilies(@Param("userId") UUID userId, @Param("now") Instant now);
 }

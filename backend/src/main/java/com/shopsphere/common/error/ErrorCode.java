@@ -33,6 +33,17 @@ public enum ErrorCode {
      */
     INVALID_CREDENTIALS("INVALID_CREDENTIALS", HttpStatus.UNAUTHORIZED,
             "Tên đăng nhập, email hoặc mật khẩu không đúng"),
+    /** Request tới endpoint cần xác thực Bearer mà không gửi {@code Authorization: Bearer <token>} (ADR 0020 điểm 3). */
+    MISSING_ACCESS_TOKEN("MISSING_ACCESS_TOKEN", HttpStatus.UNAUTHORIZED,
+            "Bạn cần gửi access token trong header Authorization để thực hiện thao tác này"),
+    /** Access token sai chữ ký, sai issuer/audience, thiếu claim bắt buộc hoặc sai định dạng; không nêu lý do cụ thể. */
+    INVALID_ACCESS_TOKEN("INVALID_ACCESS_TOKEN", HttpStatus.UNAUTHORIZED, "Access token không hợp lệ"),
+    /** Access token đã hết hạn; client đăng nhập lại hoặc làm mới token. */
+    ACCESS_TOKEN_EXPIRED("ACCESS_TOKEN_EXPIRED", HttpStatus.UNAUTHORIZED,
+            "Access token đã hết hạn, vui lòng đăng nhập lại"),
+    /** Token gửi lên không phải access token (ví dụ refresh token đặt vào header Bearer). */
+    UNSUPPORTED_TOKEN_TYPE("UNSUPPORTED_TOKEN_TYPE", HttpStatus.UNAUTHORIZED,
+            "Loại token không được hỗ trợ, cần gửi access token"),
     /** Tài khoản đang bị khóa tạm, chỉ báo sau khi đã xác minh đúng mật khẩu (ADR 0019 điểm 2); không kèm thời điểm mở khóa. */
     ACCOUNT_TEMPORARILY_LOCKED("ACCOUNT_TEMPORARILY_LOCKED", HttpStatus.LOCKED,
             "Tài khoản của bạn đang bị khóa tạm thời, vui lòng thử lại sau"),

@@ -29,7 +29,7 @@ Environment variables: `SPRING_PROFILES_ACTIVE` (default `dev`), `SERVER_PORT`, 
 ## Conventions worth knowing
 - Controllers declare paths **without** a prefix; every `@RestController` is served under `/api/v1` automatically (`ApiPrefixConfig`, ADR 0015). `/actuator/**` is unchanged and not wrapped.
 - Every response under `/api/v1` is wrapped in `ApiResponse`: success `{ "success": true, "data": ..., "timestamp": ... }`. The API only returns JSON and ignores the request `Accept` header; `Instant` values are ISO-8601 UTC with `Z`, truncated to milliseconds.
-- Everything except `/actuator/health`, `POST /api/v1/auth/register` and `POST /api/v1/auth/login` is denied until a feature ticket opens it.
+- Everything except `/actuator/health`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login` and `POST /api/v1/auth/logout` (Bearer access token required) is denied until a feature ticket opens it.
 - Errors always use `{ "success": false, "error": { "code", "message", "details" }, "timestamp": ... }` with the HTTP status of the `ErrorCode`; services throw `ApiException(ErrorCode)`.
 - Cross-module use goes only through a module's `api` package (enforced by `ModuleBoundaryTest`).
 - Flyway: `src/main/resources/db/migration`. The order module's schema is named `orders` (`order` is a reserved SQL word); the Java package stays `com.shopsphere.order`.
@@ -45,6 +45,15 @@ curl -i -X POST http://127.0.0.1:8081/api/v1/auth/login \
 # decode the JWT payload:  echo "$ACCESS_TOKEN" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null
 ```
 Browsers must call it with `credentials: "include"`; the refresh token is never readable from JavaScript. No rate limiting yet (separate ticket).
+
+## Logout (ticket 0032, ADR 0020)
+`POST /api/v1/auth/logout` signs the user out of **all devices**: it needs `Authorization: Bearer <access token>` (no body; the `refresh_token` cookie is optional and never used to authenticate). Success `200` returns `data.message` and `data.revokedSessions` (number of refresh-token families revoked by this call; calling again returns `0`), clears the `refresh_token` cookie (`Max-Age=0`, same attributes as login) and sends `Cache-Control: no-store`. It works for ACTIVE, LOCKED, DISABLED and soft-deleted users as long as the access token is valid. `401` codes: `MISSING_ACCESS_TOKEN`, `INVALID_ACCESS_TOKEN`, `ACCESS_TOKEN_EXPIRED`, `UNSUPPORTED_TOKEN_TYPE` (for example a refresh token sent as Bearer). Access tokens already issued stay valid until they expire (max 15 minutes).
+```shell
+ID="customer01-$(date -u +%Y%m%d%H%M%S)000"   # macOS: seconds + 000 for the milliseconds
+curl -i -X POST http://127.0.0.1:8081/api/v1/auth/logout \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "X-Client-Message-Id: $ID"
+# 200 {"success":true,"data":{"message":"Đăng xuất thành công","revokedSessions":3},...} + Set-Cookie: refresh_token=; Max-Age=0; ...
+```
 
 ## Logging and request correlation (ADR 0018)
 Logs go to the **console** through Log4j2 (code uses Lombok `@Log4j2`; there is no Logback). One line looks like:

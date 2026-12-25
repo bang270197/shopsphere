@@ -8,20 +8,25 @@ import com.shopsphere.identity.dto.ClientContext;
 import com.shopsphere.identity.dto.LoginRequest;
 import com.shopsphere.identity.dto.LoginResponse;
 import com.shopsphere.identity.dto.LoginResult;
+import com.shopsphere.identity.dto.LogoutResponse;
 import com.shopsphere.identity.dto.RegisterRequest;
 import com.shopsphere.identity.dto.RegisterResponse;
 import com.shopsphere.identity.service.AuthLoginService;
+import com.shopsphere.identity.service.AuthLogoutService;
 import com.shopsphere.identity.service.AuthRegistrationService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.apache.logging.log4j.ThreadContext;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -51,6 +56,7 @@ public class AuthController extends BaseController {
 
     AuthRegistrationService registrationService;
     AuthLoginService loginService;
+    AuthLogoutService logoutService;
     AppProperties props;
 
     /**
@@ -82,6 +88,40 @@ public class AuthController extends BaseController {
         } finally {
             ThreadContext.remove(CorrelationKeys.MDC_USER_ID);
         }
+    }
+
+    /**
+     * Đăng xuất khỏi mọi thiết bị (ADR 0020). Cần access token Bearer (đã được {@code BearerAuthenticationFilter} kiểm);
+     * {@code userId} lấy từ {@code sub} của token, không bao giờ từ request. Không có thân request; cookie refresh (nếu
+     * có) không dùng để xác thực. Thành công: {@code 200} kèm {@code Set-Cookie} xóa refresh token (cùng tên, {@code Path},
+     * {@code HttpOnly}, {@code SameSite}, {@code Secure} như lúc đăng nhập, {@code Max-Age=0}) và {@code Cache-Control:
+     * no-store}. {@code userId} được đặt vào MDC trước khi gọi service để log của lượt này mang nó, và luôn dọn trong
+     * {@code finally}.
+     */
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<LogoutResponse>> logout(
+            @AuthenticationPrincipal(errorOnInvalidType = true) UUID userId, HttpServletRequest http) {
+        try {
+            ThreadContext.put(CorrelationKeys.MDC_USER_ID, userId.toString());
+            LogoutResponse data = logoutService.logout(userId, clientOf(http));
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, clearedRefreshCookie().toString())
+                    .header(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue())
+                    .body(success(data).getBody());
+        } finally {
+            ThreadContext.remove(CorrelationKeys.MDC_USER_ID);
+        }
+    }
+
+    /** Cookie xóa refresh token: cùng thuộc tính với {@link #refreshCookie} nhưng giá trị rỗng và {@code Max-Age=0}. */
+    private ResponseCookie clearedRefreshCookie() {
+        return ResponseCookie.from(REFRESH_COOKIE_NAME, "")
+                .httpOnly(true)
+                .secure(props.security().refreshCookieSecure())
+                .sameSite("Lax")
+                .path(REFRESH_COOKIE_PATH)
+                .maxAge(0)
+                .build();
     }
 
     /**

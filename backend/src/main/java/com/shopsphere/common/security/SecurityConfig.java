@@ -5,6 +5,7 @@ import com.shopsphere.common.config.AppProperties;
 import com.shopsphere.common.api.ApiResponseFactory;
 import com.shopsphere.common.error.ErrorCode;
 import com.shopsphere.common.logging.CorrelationKeys;
+import java.time.Clock;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,18 +19,37 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-/** Bảo mật nền: stateless, mở health, đăng ký và đăng nhập, từ chối mọi thứ còn lại cho tới khi có ticket xác thực; 401/403 dạng bao. */
+/**
+ * Bảo mật nền: stateless, mở health, đăng ký và đăng nhập; đăng xuất yêu cầu access token Bearer (bộ xác thực tối thiểu,
+ * ADR 0020, chỉ áp cho đường dẫn này); từ chối mọi thứ còn lại cho tới khi có ticket xác thực (lát 4); 401/403 dạng bao.
+ */
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    /** Chuỗi lọc chính: không session, CSRF tắt (API token), chỉ health, đăng ký và đăng nhập mở. */
+    /** Đường dẫn đăng xuất: duy nhất được áp bộ xác thực Bearer và được phép với request đã xác thực. */
+    private static final String LOGOUT_PATH = "/api/v1/auth/logout";
+
+    /** Bộ kiểm access token dùng chung cấu hình {@code app.jwt.*} và đồng hồ với {@code JwtTokenService}. */
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper mapper, ApiResponseFactory responses) throws Exception {
+    AccessTokenVerifier accessTokenVerifier(AppProperties props, Clock clock) {
+        return new AccessTokenVerifier(props, clock);
+    }
+
+    /**
+     * Chuỗi lọc chính: không session, CSRF tắt (API token), health, đăng ký và đăng nhập mở, đăng xuất cần Bearer
+     * hợp lệ; còn lại từ chối.
+     */
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper mapper, ApiResponseFactory responses,
+            AccessTokenVerifier verifier) throws Exception {
+        AuthenticationEntryPoint entryPoint = entryPoint(mapper, responses);
         http
                 .csrf(AbstractHttpConfigurer::disable) // stateless token API, no cookie session to protect
                 .cors(Customizer.withDefaults())
@@ -43,9 +63,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
                         // Đăng nhập công khai (ticket 0031): đúng một đường dẫn, đúng phương thức POST.
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        // Đăng xuất (ticket 0032): chỉ POST, và chỉ khi BearerAuthenticationFilter đã xác thực access token.
+                        .requestMatchers(HttpMethod.POST, LOGOUT_PATH).authenticated()
                         .anyRequest().denyAll())
+                .addFilterBefore(new BearerAuthenticationFilter(verifier,
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, LOGOUT_PATH), entryPoint),
+                        AuthorizationFilter.class)
                 .exceptionHandling(e -> e
-                        .authenticationEntryPoint(entryPoint(mapper, responses))
+                        .authenticationEntryPoint(entryPoint)
                         .accessDeniedHandler(accessDenied(mapper, responses)));
         return http.build();
     }
@@ -67,9 +92,13 @@ public class SecurityConfig {
         return source;
     }
 
-    /** 401 dạng bao khi chưa đăng nhập. */
+    /**
+     * 401 dạng bao khi chưa đăng nhập: mã cụ thể của {@link AccessTokenException} (thiếu, sai, hết hạn, sai loại token),
+     * còn lại {@code UNAUTHORIZED}. Mọi 401 cùng cấu trúc; thông điệp lấy từ {@link ErrorCode}, không lộ chi tiết nội bộ.
+     */
     private static AuthenticationEntryPoint entryPoint(ObjectMapper mapper, ApiResponseFactory responses) {
-        return (request, response, ex) -> write(mapper, response, ErrorCode.UNAUTHORIZED, responses);
+        return (request, response, ex) -> write(mapper, response,
+                ex instanceof AccessTokenException token ? token.getErrorCode() : ErrorCode.UNAUTHORIZED, responses);
     }
 
     /** 403 dạng bao khi đã đăng nhập nhưng bị từ chối. */

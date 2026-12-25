@@ -88,6 +88,13 @@ Luật cho `backend/`: agent `java-api` đọc trước khi viết code và **d�
 - **`userId` MDC:** chỉ controller đặt (`CorrelationKeys.MDC_USER_ID`) sau khi xác thực thành công và luôn dọn trong `finally`.
 - **IP:** `getRemoteAddr()`; bỏ qua `X-Forwarded-For` cho tới khi có danh sách proxy tin cậy.
 
+## 10B. Xác thực Bearer và đăng xuất (ticket 0032, ADR 0020)
+
+- **Bộ xác thực Bearer tối thiểu** nằm ở `common/security`: `AccessTokenVerifier` (Nimbus HS256, cùng `app.jwt.*` và `Clock` với `JwtTokenService`; kiểm chữ ký, `iss`, `aud`, `exp` không nới sai lệch đồng hồ, `sub` là UUID, đúng loại access token; **không tra DB**) và `BearerAuthenticationFilter`. Bộ lọc **không phải bean** (để Spring Boot không đăng ký thêm ở servlet container); `SecurityConfig` tự dựng và chỉ áp cho request khớp matcher (hiện chỉ `POST /api/v1/auth/logout`). Thêm endpoint cần Bearer = thêm vào matcher **và** `.authenticated()` tường minh; API nghiệp vụ dùng `@PreAuthorize`/tra trạng thái user là việc của lát 4, không nhét vào bộ lọc này.
+- **Mã 401 của token** (`MISSING_ACCESS_TOKEN`, `INVALID_ACCESS_TOKEN`, `ACCESS_TOKEN_EXPIRED`, `UNSUPPORTED_TOKEN_TYPE`) ném bằng `AccessTokenException(ErrorCode)`; entry point của `SecurityConfig` ghi bao JSON với mã đó, các lỗi 401 khác vẫn `UNAUTHORIZED`. Chữ ký kiểm **trước** hạn (token giả không lộ "hết hạn"); log chỉ ghi mã lý do, **không bao giờ** ghi header `Authorization` hay token.
+- **Danh tính** lấy từ `SecurityContext` (principal là `UUID` = `sub`) bằng `@AuthenticationPrincipal(errorOnInvalidType = true) UUID userId`; không bao giờ nhận `userId` từ body, query hay cookie. Controller đặt `userId` vào MDC **trước** khi gọi service và dọn trong `finally` (như đăng nhập).
+- **Đăng xuất:** `AuthLogoutService` (không transactional, đổi lỗi hạ tầng tạm thời sang 503) → `LogoutWriter` (`@Transactional`: thu hồi + ghi `LOGOUT` cùng transaction). Thu hồi hàng loạt bằng **một** câu `UPDATE ... RETURNING family_id` (`RefreshTokenRepository.revokeActiveReturningFamilies`), đếm family khác nhau trong tập trả về; **không** đếm trước rồi cập nhật (hai lần gọi đồng thời sẽ đếm trùng) và không lặp từng dòng. Cookie xóa dựng bằng `ResponseCookie` cùng thuộc tính với lúc đăng nhập (`Max-Age=0`), kèm `Cache-Control: no-store`.
+
 ## 11. Hợp đồng
 
 REST response shapes (DTO), mã lỗi, mã trạng thái, quyền và schema DB là **hợp đồng**: đổi chúng là quyết định của PM/Owner, không phải sửa cục bộ.
