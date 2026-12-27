@@ -81,3 +81,10 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - **Nhất quán vai trò:** JWT giữ vai trò cũ tối đa 15 phút sau khi ADMIN đổi; cần chiến lược riêng cho API nhạy cảm (cùng chủ đề thu hồi access token ngay).- **QA-01 (thấp): ánh xạ 503 chưa đủ** trong `AuthLoginService`, `AuthLogoutService`, `AuthCurrentUserService`: sau khi DB khởi động lại, kết nối cũ trong pool gây `JpaSystemException` (SQLState 57P01) → request đầu ra 500 thay vì 503. Nên một ticket mở rộng ánh xạ chung (SQLState 57P01, 08xxx).
 - **Log 403 `ACCOUNT_NOT_ACTIVE` không có `userId`** vì controller dọn MDC trước khi `GlobalExceptionHandler` ghi log (chỉ ảnh hưởng truy vết).
 - **Phương thức sai trên `/auth/me`** ra 401 (`denyAll`) thay vì 405; chấp nhận được.
+
+## Ghi lại từ ticket 0034 (đổi mật khẩu, ADR 0022; Owner chốt 2026-12-25: làm sau)
+- **Rate limiting 429 theo User ID và IP cho đổi mật khẩu** (gộp ticket rate limiting chung với register/login/logout/`/me`). **Rủi ro đến khi làm:** người giữ access token bị đánh cắp dò mật khẩu hiện tại không giới hạn số lần (thiết kế không khóa tài khoản theo mật khẩu hiện tại sai).
+- **Frontend đổi mật khẩu:** form, API client, `INVALID_CURRENT_PASSWORD` (401) phải phân biệt với 401 token để không kích hoạt refresh/đăng xuất; 403 xóa trạng thái; 429 không tự gửi lại; thành công thì xóa access token và về trang đăng nhập.
+- **Kiểm thử Refresh vs Change Password** (design mục 9.2) khi làm API refresh (lát 6b).
+- **Ánh xạ 503 sau khi DB dừng đột ngột** (QA-01 của 0033, CP-23 của 0034): `JpaSystemException` "Unable to rollback" không được ánh xạ; chung cho login, logout, `/me`, đổi mật khẩu → mở một ticket sửa chung (SQLState 57P01, 08xxx).
+- **Khóa do đăng nhập sai để status LOCKED đến lần đăng nhập kế tiếp** (mở khóa lười, chỉ ở login): user hết hạn khóa vẫn bị 403 ở `/me` và đổi mật khẩu cho tới khi đăng nhập lại; cân nhắc khi làm lát 4 (`@PreAuthorize`).

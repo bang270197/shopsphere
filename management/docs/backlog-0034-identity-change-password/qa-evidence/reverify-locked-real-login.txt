@@ -1,0 +1,19 @@
+register 201
+login 200
+login 200
+before lock: ACTIVE|0|f|80bb3293e8fcdb7e36d489444d7eb804|2026-12-25 12:35:09.5956+00|2026-12-25 12:35:09.715461+00 | tokens_revoked/total=0/2 | events=3
+/me before lock -> 200
+wrong login 1 -> 401 INVALID_CREDENTIALS
+wrong login 2 -> 401 INVALID_CREDENTIALS
+wrong login 3 -> 401 INVALID_CREDENTIALS
+wrong login 4 -> 401 INVALID_CREDENTIALS
+wrong login 5 -> 401 INVALID_CREDENTIALS
+right pw while locked -> 423 ACCOUNT_TEMPORARILY_LOCKED
+after lock: LOCKED|5|t|80bb3293e8fcdb7e36d489444d7eb804|2026-12-25 12:35:09.5956+00|2026-12-25 12:35:10.127694+00 | tokens_revoked/total=0/2 | events=10
+/me locked -> 403 ACCOUNT_NOT_ACTIVE
+change-password locked -> 403 ACCOUNT_NOT_ACTIVE
+change-password locked -> 403 ACCOUNT_NOT_ACTIVE
+after attempts: LOCKED|5|t|80bb3293e8fcdb7e36d489444d7eb804|2026-12-25 12:35:09.5956+00|2026-12-25 12:35:10.127694+00 | tokens_revoked/total=0/2 | events=10
+DB UNCHANGED: True
+logout locked -> 200 {"success": true, "data": {"message": "\u0110\u0103ng xu\u1ea5t th\u00e0nh c\u00f4ng", "revokedSessions": 2}, "timestamp": "2026-12-25T12:35:10.401Z"}
+after logout: LOCKED|5|t|80bb3293e8fcdb7e36d489444d7eb804|2026-12-25 12:35:09.5956+00|2026-12-25 12:35:10.127694+00 | tokens_revoked/total=2/2 | events=11

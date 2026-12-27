@@ -15,7 +15,7 @@ Người dùng đã đăng nhập gọi một API để lấy hồ sơ, trạng 
 ### UC-1 — Xem thông tin tài khoản hiện tại
 - **Actor:** người dùng ACTIVE · **Preconditions:** có access token chưa hết hạn · **Trigger:** mở trang tài khoản / khởi động app.
 - **Main flow:** (1) `GET /api/v1/auth/me`, `Authorization: Bearer`, `X-Client-Message-Id`, không body. (2) `CorrelationFilter` kiểm mã tương quan; `BearerAuthenticationFilter` kiểm token và đặt `userId` (= `sub`). (3) `AuthController.me` đặt `userId` vào MDC, gọi `AuthCurrentUserService`. (4) `CurrentUserReader` (một transaction chỉ đọc) đọc user rồi vai trò hiện hành sắp theo `code`. (5) `200` với `id, username, email, status, roles, createdAt, lastLoginAt` và `Cache-Control: no-store`.
-- **Business rules:** vai trò từ `user_roles` chưa thu hồi và `roles` chưa xóa mềm; không vai trò → `[]`; chưa từng đăng nhập → `lastLoginAt: null`; khóa tạm do đăng nhập sai (`locked_until`, status vẫn ACTIVE) vẫn 200; không trả `password_hash`, bộ đếm, `locked_until`, `deleted_at`, `version`, quyền, token; không ghi sự kiện bảo mật.
+- **Business rules:** vai trò từ `user_roles` chưa thu hồi và `roles` chưa xóa mềm; không vai trò → `[]`; chưa từng đăng nhập → `lastLoginAt: null`; user bị khóa do đăng nhập sai (status LOCKED + `locked_until`, ADR 0019) nhận 403 `ACCOUNT_NOT_ACTIVE` như mọi user LOCKED (Owner chốt 2026-12-25, xem ADR 0021 mục Điều chỉnh); không trả `password_hash`, bộ đếm, `locked_until`, `deleted_at`, `version`, quyền, token; không ghi sự kiện bảo mật.
 - **Postconditions:** không đổi dữ liệu.
 
 ### UC-2 — Bị từ chối vì tài khoản không còn hoạt động
@@ -44,4 +44,4 @@ flowchart TD
 
 ## Open
 - Vai trò trong JWT có thể cũ tới 15 phút so với `/me`; chiến lược nhất quán cho API nhạy cảm là việc của lát 4 (ngoài phạm vi).
-- Token của user bị khóa tạm vẫn đọc được `/me` tối đa 15 phút (ADR 0021).
+- Token cấp trước khi user bị khóa (kể cả khóa do đăng nhập sai) vẫn qua bộ lọc nhưng `/me` trả 403 `ACCOUNT_NOT_ACTIVE` vì trạng thái đọc từ DB mỗi lần (ADR 0021 mục Điều chỉnh).

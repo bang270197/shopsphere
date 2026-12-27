@@ -1,0 +1,12 @@
+== run 1
+[INFO] Tests run: 1019, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:20 min
+== run 2
+[INFO] Tests run: 1019, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:17 min
+== run 3
+[INFO] Tests run: 1019, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:18 min

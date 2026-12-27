@@ -1,0 +1,9 @@
+m1 exit 1 [ERROR] Tests run: 68, Failures: 7, Errors: 0, Skipped: 0
+m2 exit 1 [ERROR] Tests run: 68, Failures: 5, Errors: 3, Skipped: 0
+m3 exit 1 [ERROR] Tests run: 68, Failures: 7, Errors: 0, Skipped: 0
+m4 exit 1 [ERROR] Tests run: 68, Failures: 1, Errors: 0, Skipped: 0
+m5 exit 1 [ERROR] Tests run: 68, Failures: 7, Errors: 0, Skipped: 0
+m6 exit 1 [ERROR] Tests run: 68, Failures: 4, Errors: 0, Skipped: 0
+m7 exit 1 [ERROR] Tests run: 68, Failures: 1, Errors: 28, Skipped: 0
+m8 exit 1 [ERROR] Tests run: 68, Failures: 3, Errors: 0, Skipped: 0
+done

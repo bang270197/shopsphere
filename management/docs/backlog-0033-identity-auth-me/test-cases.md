@@ -15,7 +15,7 @@ Nguồn: [design-auth-me.md](../../decisions/design-auth-me.md) mục 10, [ADR 0
 | ME-09 | User LOCKED (khóa tay) | 403 `ACCOUNT_NOT_ACTIVE` |
 | ME-10 | User DISABLED | 403 `ACCOUNT_NOT_ACTIVE` |
 | ME-11 | User đã xóa mềm (mọi status) | 403 `ACCOUNT_NOT_ACTIVE` |
-| ME-12 | User ACTIVE nhưng đang khóa tạm (`locked_until` tương lai) | 200 (ADR 0021 điểm 2) |
+| ME-12 | User bị khóa do đăng nhập sai 5 lần (status LOCKED + `locked_until`), còn access token hợp lệ | 403 `ACCOUNT_NOT_ACTIVE` (ADR 0021 mục Điều chỉnh; ban đầu ghi nhầm là 200, sửa 2026-12-25) |
 | ME-13 | ADMIN gán thêm vai trò rồi user gọi lại `/me` bằng cùng JWT cũ | `roles` có vai trò mới; claim `roles` của JWT bị bỏ qua |
 | ME-14 | Vai trò bị thu hồi (`user_roles.deleted_at`) hoặc vai trò đã xóa mềm | không xuất hiện trong `roles` |
 | ME-15 | User không có vai trò | `roles: []` |

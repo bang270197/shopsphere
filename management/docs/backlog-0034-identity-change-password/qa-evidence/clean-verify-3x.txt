@@ -1,0 +1,9 @@
+build-3.log:[INFO] Tests run: 1019, Failures: 0, Errors: 0, Skipped: 0
+build-3.log:[INFO] BUILD SUCCESS
+build-3.log:[INFO] Total time:  01:29 min
+build-2.log:[INFO] Tests run: 1019, Failures: 0, Errors: 0, Skipped: 0
+build-2.log:[INFO] BUILD SUCCESS
+build-2.log:[INFO] Total time:  01:28 min
+build-1.log:[INFO] Tests run: 1019, Failures: 0, Errors: 0, Skipped: 0
+build-1.log:[INFO] BUILD SUCCESS
+build-1.log:[INFO] Total time:  01:28 min

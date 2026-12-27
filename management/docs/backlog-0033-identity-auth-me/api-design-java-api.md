@@ -33,7 +33,7 @@ Trả hồ sơ, trạng thái và vai trò hiện hành của người dùng tro
 | 500 | `INTERNAL_SERVER_ERROR` | lỗi bất ngờ; không lộ chi tiết |
 | 503 | `SERVICE_UNAVAILABLE` | DB tạm thời không dùng được (mở transaction, mất kết nối, timeout) |
 
-  Phương thức khác (POST/PUT/PATCH/DELETE) tới `/auth/me` không phải 200 (`denyAll`: 401 khi không có xác thực). `429` ngoài phạm vi. Khóa tạm do đăng nhập sai (`locked_until`, status ACTIVE) **vẫn 200** (ADR 0021 điểm 2).
+  Phương thức khác (POST/PUT/PATCH/DELETE) tới `/auth/me` không phải 200 (`denyAll`: 401 khi không có xác thực). `429` ngoài phạm vi. Khóa do đăng nhập sai đặt `status = LOCKED` cùng `locked_until` nên nhận **403 `ACCOUNT_NOT_ACTIVE`** như mọi user LOCKED (ADR 0021 mục Điều chỉnh; điểm 2 cũ bị thay).
 - **Side effects:** không (chỉ đọc, không ghi sự kiện bảo mật). `userId` vào MDC cho log của lượt này, dọn trong `finally`; log thành công chỉ có thông điệp cố định + `userId`, không email, không token.
 
 ## Flowchart (quyết định)
@@ -108,7 +108,7 @@ N/A.
 | Use case | Test case | Test |
 |---|---|---|
 | UC-1 | ME-01, 18, 19 | `AuthMeApiIntegrationTest.activeUserGets200WithContractFields`; `CurrentUserMapperTest`; `CurrentUserReaderTest.activeUserReturnsProfileWithRoles` |
-| UC-1 | ME-12 | `temporarilyLockedActiveUserStillGets200`; `CurrentUserReaderTest.temporaryLockStillPasses` |
+| UC-1 | ME-12 | `userLockedByRealLoginFailuresGets403` (khóa qua API login thật); `CurrentUserReaderTest.lockedByLoginFailuresIsNotActive` |
 | UC-1 | ME-13 | `rolesComeFromDatabaseNotFromJwt` |
 | UC-1 | ME-14, 15, 16, 17 | `revokedMappingAndDeletedRoleAreNotListed`, `emptyRolesSortedRolesAndNullLastLogin`; `CurrentUserRepositoryTest` (`rolesAreSortedByCodeAndEmptyWhenNone`, `revokedMappingAndDeletedRoleAreExcluded`); `CurrentUserMapperTest.nullLastLoginAndEmptyRoles` |
 | UC-1 | ME-20 | `clientSuppliedUserIdIsIgnored` |
@@ -126,7 +126,7 @@ N/A.
 - Rollback: gỡ dòng `authenticated()` cho `/me` và matcher tương ứng khỏi `SecurityConfig`; không có thay đổi schema.
 
 ## Assumptions & open questions
-- `status = LOCKED` là khóa tay; khóa tạm do đăng nhập sai chỉ đặt `locked_until` và không chặn `/me` (ADR 0021).
+- `status = LOCKED` do ADMIN khóa tay hoặc do đăng nhập sai (kèm `locked_until`, ADR 0019) đều bị `403 ACCOUNT_NOT_ACTIVE` ở `/me` (ADR 0021 mục Điều chỉnh, Owner chốt 2026-12-25).
 - Vai trò trong JWT có thể lệch với DB tối đa 15 phút; chỉ `/me` phản ánh ngay (design mục 8.2, MVP).
 - Rate limiting, thu hồi access token ngay, `@PreAuthorize`, `PUT /me`, frontend: ngoài phạm vi.
 
