@@ -27,8 +27,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Bảo mật nền: stateless, mở health, đăng ký và đăng nhập; đăng xuất và {@code GET /auth/me} yêu cầu access token Bearer
- * (bộ xác thực tối thiểu, ADR 0020 và 0021, chỉ áp cho hai đường dẫn này); từ chối mọi thứ còn lại cho tới khi có ticket xác thực (lát 4); 401/403 dạng bao.
+ * Bảo mật nền: stateless, mở health, đăng ký và đăng nhập; đăng xuất, {@code GET /auth/me} và đổi mật khẩu yêu cầu access
+ * token Bearer (bộ xác thực tối thiểu, ADR 0020, 0021, 0022, chỉ áp cho ba đường dẫn này); từ chối mọi thứ còn lại cho tới khi có ticket xác thực (lát 4); 401/403 dạng bao.
  */
 @Configuration
 @EnableMethodSecurity
@@ -39,6 +39,9 @@ public class SecurityConfig {
 
     /** Đường dẫn lấy thông tin người dùng hiện tại: cùng cơ chế Bearer với đăng xuất (ADR 0021 điểm 5). */
     private static final String ME_PATH = "/api/v1/auth/me";
+
+    /** Đường dẫn đổi mật khẩu: cùng cơ chế Bearer với đăng xuất, chỉ POST (ticket 0034, ADR 0022 điểm 5). */
+    private static final String CHANGE_PASSWORD_PATH = "/api/v1/auth/change-password";
 
     /** Bộ kiểm access token dùng chung cấu hình {@code app.jwt.*} và đồng hồ với {@code JwtTokenService}. */
     @Bean
@@ -71,11 +74,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, LOGOUT_PATH).authenticated()
                         // Người dùng hiện tại (ticket 0033): chỉ GET; trạng thái tài khoản do service kiểm, không phải bộ lọc.
                         .requestMatchers(HttpMethod.GET, ME_PATH).authenticated()
+                        // Đổi mật khẩu (ticket 0034): chỉ POST; trạng thái tài khoản và mật khẩu hiện tại do service kiểm.
+                        .requestMatchers(HttpMethod.POST, CHANGE_PASSWORD_PATH).authenticated()
                         .anyRequest().denyAll())
                 .addFilterBefore(new BearerAuthenticationFilter(verifier,
                         new OrRequestMatcher(
                                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, LOGOUT_PATH),
-                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, ME_PATH)),
+                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, ME_PATH),
+                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, CHANGE_PASSWORD_PATH)),
                         entryPoint), AuthorizationFilter.class)
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(entryPoint)

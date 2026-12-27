@@ -29,7 +29,7 @@ Environment variables: `SPRING_PROFILES_ACTIVE` (default `dev`), `SERVER_PORT`, 
 ## Conventions worth knowing
 - Controllers declare paths **without** a prefix; every `@RestController` is served under `/api/v1` automatically (`ApiPrefixConfig`, ADR 0015). `/actuator/**` is unchanged and not wrapped.
 - Every response under `/api/v1` is wrapped in `ApiResponse`: success `{ "success": true, "data": ..., "timestamp": ... }`. The API only returns JSON and ignores the request `Accept` header; `Instant` values are ISO-8601 UTC with `Z`, truncated to milliseconds.
-- Everything except `/actuator/health`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout` and `GET /api/v1/auth/me` (the last two need a Bearer access token) is denied until a feature ticket opens it.
+- Everything except `/actuator/health`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` and `POST /api/v1/auth/change-password` (the last three need a Bearer access token) is denied until a feature ticket opens it.
 - Errors always use `{ "success": false, "error": { "code", "message", "details" }, "timestamp": ... }` with the HTTP status of the `ErrorCode`; services throw `ApiException(ErrorCode)`.
 - Cross-module use goes only through a module's `api` package (enforced by `ModuleBoundaryTest`).
 - Flyway: `src/main/resources/db/migration`. The order module's schema is named `orders` (`order` is a reserved SQL word); the Java package stays `com.shopsphere.order`.
@@ -56,12 +56,22 @@ curl -i -X POST http://127.0.0.1:8081/api/v1/auth/logout \
 ```
 
 ## Current user (ticket 0033, ADR 0021)
-`GET /api/v1/auth/me` returns the profile and **current** roles of the user in the token's `sub` (no body; any `userId` in query/header/body is ignored). Success `200`: `data` = `id, username, email, status, roles[], createdAt, lastLoginAt|null` with `Cache-Control: no-store`. Roles are read from the database (sorted by code), not from the JWT, so a role change shows immediately. `401`: `MISSING_ACCESS_TOKEN`, `INVALID_ACCESS_TOKEN` (also when the user record does not exist), `ACCESS_TOKEN_EXPIRED`, `UNSUPPORTED_TOKEN_TYPE`. `403 ACCOUNT_NOT_ACTIVE`: the user is LOCKED, DISABLED or soft-deleted (a temporary lockout after wrong passwords still gets 200). `503` when the database is temporarily unavailable.
+`GET /api/v1/auth/me` returns the profile and **current** roles of the user in the token's `sub` (no body; any `userId` in query/header/body is ignored). Success `200`: `data` = `id, username, email, status, roles[], createdAt, lastLoginAt|null` with `Cache-Control: no-store`. Roles are read from the database (sorted by code), not from the JWT, so a role change shows immediately. `401`: `MISSING_ACCESS_TOKEN`, `INVALID_ACCESS_TOKEN` (also when the user record does not exist), `ACCESS_TOKEN_EXPIRED`, `UNSUPPORTED_TOKEN_TYPE`. `403 ACCOUNT_NOT_ACTIVE`: the user is LOCKED, DISABLED or soft-deleted (including a user locked by five wrong logins, whose status is LOCKED). `503` when the database is temporarily unavailable.
 ```shell
 ID="customer01-$(date -u +%Y%m%d%H%M%S)000"   # macOS: seconds + 000 for the milliseconds
 curl -i http://127.0.0.1:8081/api/v1/auth/me \
   -H "Authorization: Bearer $ACCESS_TOKEN" -H "X-Client-Message-Id: $ID"
 # 200 {"success":true,"data":{"id":"...","username":"customer01","email":"...","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"...","lastLoginAt":"..."},...}
+```
+
+## Change password (ticket 0034, ADR 0022)
+`POST /api/v1/auth/change-password` lets the signed-in user change their own password. It needs `Authorization: Bearer <access token>` and a JSON body `{ "currentPassword", "newPassword", "confirmNewPassword" }` (new password 8 to 72 UTF-8 bytes; nothing is trimmed; unknown fields such as `userId` are rejected with `400`). Success `200` returns `data.message`, `data.passwordChangedAt` and `data.revokedSessions` (refresh-token families revoked by this call), clears the `refresh_token` cookie (`Max-Age=0`) and sends `Cache-Control: no-store`; **no new token is issued**, so the client must discard its access token and sign in again (the old access token still works for at most 15 minutes). The password hash, the revocation and the `PASSWORD_CHANGED` event are written in one transaction. Errors: `400 VALIDATION_ERROR` (missing field, new password too short or too long), `400 PASSWORD_MISMATCH`, `400 NEW_PASSWORD_SAME_AS_CURRENT`, `401` token codes, `401 INVALID_CURRENT_PASSWORD` (does not count toward the login lockout and never locks the account; frontends must not treat it as an expired token), `403 ACCOUNT_NOT_ACTIVE`, `503`. A user locked by wrong logins (status LOCKED) gets `403 ACCOUNT_NOT_ACTIVE` as well. No rate limiting yet (`429` is deferred).
+```shell
+ID="customer01-$(date -u +%Y%m%d%H%M%S)000"   # macOS: seconds + 000 for the milliseconds
+curl -i -X POST http://127.0.0.1:8081/api/v1/auth/change-password \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H 'Content-Type: application/json' -H "X-Client-Message-Id: $ID" \
+  -d '{"currentPassword":"StrongPass123","newPassword":"NewPassword456","confirmNewPassword":"NewPassword456"}'
+# 200 {"success":true,"data":{"message":"Đổi mật khẩu thành công","passwordChangedAt":"...","revokedSessions":3},...} + Set-Cookie: refresh_token=; Max-Age=0; ...
 ```
 
 ## Logging and request correlation (ADR 0018)

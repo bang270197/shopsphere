@@ -74,4 +74,14 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      */
     @Query(value = "select * from identity.users where id = :id", nativeQuery = true)
     Optional<User> findByIdIncludingDeleted(@Param("id") UUID id);
+
+    /**
+     * Tìm tài khoản theo id <b>kể cả đã xóa mềm</b> và <b>khóa dòng</b> ({@code SELECT ... FOR UPDATE}) tới hết
+     * transaction (ticket 0034, ADR 0022 điểm 6): đổi mật khẩu phải phân biệt không có bản ghi (401), đã xóa mềm hoặc không
+     * {@code ACTIVE} (403), và hai request đổi mật khẩu đồng thời của cùng tài khoản phải được xếp hàng để request sau kiểm
+     * lại mật khẩu hiện tại trên bản băm mới. Viết native vì {@code @SQLRestriction} làm JPQL không thấy dòng đã xóa mềm.
+     * Phải gọi trong transaction.
+     */
+    @Query(value = "select * from identity.users where id = :id for update", nativeQuery = true)
+    Optional<User> findByIdIncludingDeletedForUpdate(@Param("id") UUID id);
 }

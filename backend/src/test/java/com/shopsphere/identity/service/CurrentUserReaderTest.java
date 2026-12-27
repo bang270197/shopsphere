@@ -99,14 +99,14 @@ class CurrentUserReaderTest {
         }
     }
 
-    /** ME-12: khóa tạm (lockedUntil tương lai) với status ACTIVE vẫn qua. */
+    /** ME-12: khóa do đăng nhập sai (status LOCKED + lockedUntil tương lai, như {@code recordFailedAttempt}) → ACCOUNT_NOT_ACTIVE. */
     @Test
-    void temporaryLockStillPasses() {
-        User u = user(UserStatus.ACTIVE, null);
+    void lockedByLoginFailuresIsNotActive() {
+        User u = user(UserStatus.LOCKED, null);
         ReflectionTestUtils.setField(u, "lockedUntil", Instant.now().plus(Duration.ofHours(1)));
-        when(roles.findEffectiveCodesByUserId(userId)).thenReturn(List.of("CUSTOMER"));
 
-        assertThat(reader.read(userId).roles()).containsExactly("CUSTOMER");
+        assertFails(ErrorCode.ACCOUNT_NOT_ACTIVE);
+        verify(roles, never()).findEffectiveCodesByUserId(userId);
     }
 
     /** Đọc nằm trong một transaction chỉ đọc (user và vai trò nhất quán). */

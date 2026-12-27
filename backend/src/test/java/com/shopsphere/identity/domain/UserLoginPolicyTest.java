@@ -150,7 +150,7 @@ class UserLoginPolicyTest {
         manual.lock();
         assertThat(manual.isLockedOut(NOW)).isTrue();
         User legacy = newUser();
-        legacy.recordLoginFailure(NOW, 1, LOCK_FOR); // khóa tạm kiểu cũ: ACTIVE + lockedUntil tương lai
+        legacy.recordLoginFailure(NOW, 1, LOCK_FOR); // API cũ recordLoginFailure (không còn dùng bởi login): ACTIVE + lockedUntil tương lai
         assertThat(legacy.isLockedOut(NOW)).isTrue();
     }
 

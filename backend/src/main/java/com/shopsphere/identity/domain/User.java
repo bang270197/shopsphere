@@ -25,8 +25,11 @@ import lombok.ToString;
  * nằm ở một chỗ. Entity không chuẩn hóa dữ liệu vào (cắt khoảng trắng, chữ thường email): việc đó thuộc service đăng ký.
  * Thời điểm hiện tại luôn do người gọi truyền vào để kiểm thử được với {@link Instant} cố định.
  * <p>
- * Hai loại khóa: khóa tạm do đăng nhập sai chỉ đặt {@code lockedUntil} (status vẫn {@code ACTIVE});
- * {@code status = LOCKED} là ADMIN khóa thủ công, chỉ {@link #activate()} mới mở.
+ * Hai nguồn khóa, cùng dùng {@code status = LOCKED}: đăng nhập sai đủ ngưỡng ({@link #recordFailedAttempt}) đặt
+ * {@code status = LOCKED} kèm {@code lockedUntil} (tự mở lười khi hết hạn qua {@link #unlockIfExpired}, ADR 0019);
+ * ADMIN khóa thủ công ({@link #lock()}) đặt {@code LOCKED} không có {@code lockedUntil} và chỉ {@link #activate()}
+ * mới mở. Mọi user {@code LOCKED} đều bị {@code 403 ACCOUNT_NOT_ACTIVE} ở {@code /me} và đổi mật khẩu.
+ * API cũ {@link #recordLoginFailure} (ACTIVE + {@code lockedUntil}) không còn được đường đăng nhập dùng.
  * {@code toString()} chỉ in id, username, email và trạng thái; không in {@code passwordHash}, {@code phone}, {@code fullName}.
  */
 @Entity
@@ -186,13 +189,17 @@ public class User extends SoftDeletableAuditableEntity {
         return status == UserStatus.LOCKED || isTemporarilyLocked(now);
     }
 
-    /** Đổi bản băm mật khẩu (không được rỗng hay chỉ có khoảng trắng) và ghi mốc đổi. */
+    /**
+     * Đổi bản băm mật khẩu (không được rỗng hay chỉ có khoảng trắng), ghi mốc đổi và đặt lại bộ đếm đăng nhập sai về 0
+     * (ticket 0034, ADR 0022). Không đổi {@code lockedUntil} và {@code status}.
+     */
     public void changePassword(@NonNull String newPasswordHash, @NonNull Instant now) {
         if (newPasswordHash.isBlank()) {
             throw new IllegalArgumentException("Bản băm mật khẩu không được rỗng");
         }
         this.passwordHash = newPasswordHash;
         this.passwordChangedAt = now;
+        this.failedLoginAttempts = 0;
     }
 
     /** Vô hiệu hóa tài khoản ({@code DISABLED}). */

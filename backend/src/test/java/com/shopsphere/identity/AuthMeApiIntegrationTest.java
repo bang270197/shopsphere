@@ -90,6 +90,7 @@ class AuthMeApiIntegrationTest {
     @Autowired MutableClock clock;
     @Autowired JwtTokenService jwtTokens;
     @Value("${app.jwt.secret}") String jwtSecret;
+    @Value("${app.security.max-failed-attempts}") int maxFailedAttempts;
     @LocalServerPort int port;
     @MockitoSpyBean UserRepository userRepository;
 
@@ -237,17 +238,28 @@ class AuthMeApiIntegrationTest {
         assertThat(r.headers().allValues("Set-Cookie")).isEmpty();
     }
 
-    /** ME-12: ACTIVE nhưng đang khóa tạm vẫn 200. */
+    /**
+     * ME-12: user bị khóa do đăng nhập sai (khóa qua API login thật: status LOCKED + locked_until) còn access token
+     * hợp lệ → 403 ACCOUNT_NOT_ACTIVE như mọi user LOCKED; không đổi gì trong DB (ADR 0021 mục Điều chỉnh).
+     */
     @Test
-    void temporarilyLockedActiveUserStillGets200() throws Exception {
+    void userLockedByRealLoginFailuresGets403() throws Exception {
         UUID id = customer();
-        jdbc.update("update identity.users set locked_until = now() + interval '1 hour', failed_login_attempts = 3 "
-                + "where id = ?", id);
+        String access = loginAccess("customer01");
+        for (int i = 0; i < maxFailedAttempts; i++) {
+            Response bad = RealHttp.send(port, "POST", LOGIN, Map.of("Content-Type", "application/json"),
+                    JSON.writeValueAsString(Map.of("identifier", "customer01", "password", "WrongPassword9")));
+            assertThat(bad.status()).isEqualTo(401);
+        }
+        Map<String, Object> before = jdbc.queryForMap("select status, failed_login_attempts, locked_until "
+                + "from identity.users where id = ?", id);
+        assertThat(before.get("status")).isEqualTo("LOCKED");
+        assertThat(before.get("locked_until")).isNotNull();
 
-        Response r = me(tokenFor(id));
+        assertError(me(access), 403, ErrorCode.ACCOUNT_NOT_ACTIVE);
 
-        assertThat(r.status()).isEqualTo(200);
-        assertThat(r.body()).doesNotContain("locked").doesNotContain("failed");
+        assertThat(jdbc.queryForMap("select status, failed_login_attempts, locked_until from identity.users "
+                + "where id = ?", id)).isEqualTo(before);
     }
 
     /** ME-13: gán thêm vai trò rồi gọi lại bằng cùng JWT cũ → vai trò mới; claim roles giả của JWT bị bỏ qua. */

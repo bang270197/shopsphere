@@ -462,8 +462,8 @@ class LogoutApiIntegrationTest {
         Session d = loginAs("disabled01");
         Session l = loginAs("locked01");
         jdbc.update("update identity.users set status = 'DISABLED' where id = ?", disabled);
-        jdbc.update("update identity.users set locked_until = now() + interval '1 hour', failed_login_attempts = 5 where id = ?",
-                locked);
+        jdbc.update("update identity.users set status = 'LOCKED', locked_until = now() + interval '1 hour', "
+                + "failed_login_attempts = 5 where id = ?", locked);
 
         assertThat(json(logout(d.accessToken())).path("data").path("revokedSessions").asInt()).isEqualTo(1);
         assertThat(json(logout(l.accessToken())).path("data").path("revokedSessions").asInt()).isEqualTo(1);

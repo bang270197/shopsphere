@@ -4,6 +4,8 @@ import com.shopsphere.common.api.ApiResponse;
 import com.shopsphere.common.api.BaseController;
 import com.shopsphere.common.config.AppProperties;
 import com.shopsphere.common.logging.CorrelationKeys;
+import com.shopsphere.identity.dto.ChangePasswordRequest;
+import com.shopsphere.identity.dto.ChangePasswordResponse;
 import com.shopsphere.identity.dto.ClientContext;
 import com.shopsphere.identity.dto.CurrentUserResponse;
 import com.shopsphere.identity.dto.LoginRequest;
@@ -12,6 +14,7 @@ import com.shopsphere.identity.dto.LoginResult;
 import com.shopsphere.identity.dto.LogoutResponse;
 import com.shopsphere.identity.dto.RegisterRequest;
 import com.shopsphere.identity.dto.RegisterResponse;
+import com.shopsphere.identity.service.AuthChangePasswordService;
 import com.shopsphere.identity.service.AuthCurrentUserService;
 import com.shopsphere.identity.service.AuthLoginService;
 import com.shopsphere.identity.service.AuthLogoutService;
@@ -61,6 +64,7 @@ public class AuthController extends BaseController {
     AuthLoginService loginService;
     AuthLogoutService logoutService;
     AuthCurrentUserService currentUserService;
+    AuthChangePasswordService changePasswordService;
     AppProperties props;
 
     /**
@@ -132,6 +136,29 @@ public class AuthController extends BaseController {
             CurrentUserResponse data = currentUserService.getCurrentUser(userId);
             log.info("Lấy thông tin người dùng hiện tại thành công");
             return ResponseEntity.ok()
+                    .header(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue())
+                    .body(success(data).getBody());
+        } finally {
+            ThreadContext.remove(CorrelationKeys.MDC_USER_ID);
+        }
+    }
+
+    /**
+     * Đổi mật khẩu của người dùng đang đăng nhập (ticket 0034, ADR 0022). Cần access token Bearer; {@code userId} lấy từ
+     * {@code sub}, không bao giờ từ body. Thành công: {@code 200} kèm {@code Set-Cookie} xóa refresh token (cùng thuộc tính
+     * như đăng nhập/đăng xuất, {@code Max-Age=0}) và {@code Cache-Control: no-store}; không cấp token mới, client phải đăng
+     * nhập lại. Lỗi → không cookie. {@code userId} được đặt vào MDC trước khi gọi service và luôn dọn trong
+     * {@code finally}; không log mật khẩu.
+     */
+    @PostMapping("/change-password")
+    public ResponseEntity<ApiResponse<ChangePasswordResponse>> changePassword(
+            @AuthenticationPrincipal(errorOnInvalidType = true) UUID userId,
+            @Valid @RequestBody ChangePasswordRequest request, HttpServletRequest http) {
+        try {
+            ThreadContext.put(CorrelationKeys.MDC_USER_ID, userId.toString());
+            ChangePasswordResponse data = changePasswordService.changePassword(userId, request, clientOf(http));
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, clearedRefreshCookie().toString())
                     .header(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue())
                     .body(success(data).getBody());
         } finally {

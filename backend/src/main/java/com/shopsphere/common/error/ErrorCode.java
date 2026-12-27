@@ -17,6 +17,9 @@ public enum ErrorCode {
     VALIDATION_ERROR("VALIDATION_ERROR", HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ"),
     /** Mật khẩu xác nhận không khớp mật khẩu. */
     PASSWORD_MISMATCH("PASSWORD_MISMATCH", HttpStatus.BAD_REQUEST, "Mật khẩu xác nhận không khớp"),
+    /** Đổi mật khẩu: mật khẩu mới trùng mật khẩu hiện tại (ticket 0034, ADR 0022 điểm 3). */
+    NEW_PASSWORD_SAME_AS_CURRENT("NEW_PASSWORD_SAME_AS_CURRENT", HttpStatus.BAD_REQUEST,
+            "Mật khẩu mới phải khác mật khẩu hiện tại"),
     /** Tên đăng nhập đã được dùng (kể cả bởi tài khoản đã xóa mềm). */
     USERNAME_ALREADY_EXISTS("USERNAME_ALREADY_EXISTS", HttpStatus.CONFLICT, "Tên đăng nhập đã được sử dụng"),
     /** Email đã được dùng (kể cả bởi tài khoản đã xóa mềm). */
@@ -44,6 +47,11 @@ public enum ErrorCode {
     /** Token gửi lên không phải access token (ví dụ refresh token đặt vào header Bearer). */
     UNSUPPORTED_TOKEN_TYPE("UNSUPPORTED_TOKEN_TYPE", HttpStatus.UNAUTHORIZED,
             "Loại token không được hỗ trợ, cần gửi access token"),
+    /**
+     * Đổi mật khẩu: mật khẩu hiện tại không đúng (ticket 0034, ADR 0022 điểm 3). Cố ý là 401 theo thiết kế: frontend phải
+     * phân biệt mã này với 401 của token để không kích hoạt luồng làm mới/đăng xuất. Phải đứng sau {@code UNAUTHORIZED}.
+     */
+    INVALID_CURRENT_PASSWORD("INVALID_CURRENT_PASSWORD", HttpStatus.UNAUTHORIZED, "Mật khẩu hiện tại không đúng"),
     /** Tài khoản đang bị khóa tạm, chỉ báo sau khi đã xác minh đúng mật khẩu (ADR 0019 điểm 2); không kèm thời điểm mở khóa. */
     ACCOUNT_TEMPORARILY_LOCKED("ACCOUNT_TEMPORARILY_LOCKED", HttpStatus.LOCKED,
             "Tài khoản của bạn đang bị khóa tạm thời, vui lòng thử lại sau"),

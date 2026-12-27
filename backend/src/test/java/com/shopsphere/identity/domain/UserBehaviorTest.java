@@ -218,6 +218,22 @@ class UserBehaviorTest {
         assertThat(user.getPasswordChangedAt()).isEqualTo(NOW);
     }
 
+    /** Ticket 0034 (CP-03): changePassword đặt lại bộ đếm sai về 0 nhưng không đổi trạng thái hay khóa tạm. */
+    @Test
+    void changePasswordResetsFailedAttemptsButKeepsLockAndStatus() {
+        User user = newUser();
+        user.recordLoginFailure(NOW, 2, LOCK_FOR);
+        user.recordLoginFailure(NOW, 5, LOCK_FOR);
+        assertThat(user.getFailedLoginAttempts()).isPositive();
+        Instant lockedUntil = user.getLockedUntil();
+
+        user.changePassword("hashMoi", NOW);
+
+        assertThat(user.getFailedLoginAttempts()).isZero();
+        assertThat(user.getLockedUntil()).isEqualTo(lockedUntil);
+        assertThat(user.getStatus()).isEqualTo(UserStatus.ACTIVE);
+    }
+
     /** TC-23: hash rỗng, blank hoặc null bị từ chối và không đổi gì. */
     @Test
     void changePasswordRejectsBlankHash() {
