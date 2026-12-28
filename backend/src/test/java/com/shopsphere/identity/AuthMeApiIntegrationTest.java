@@ -12,7 +12,9 @@ import com.shopsphere.common.error.ErrorCode;
 import com.shopsphere.identity.repository.UserRepository;
 import com.shopsphere.identity.service.JwtTokenService;
 import com.shopsphere.support.LogCapture;
+import com.shopsphere.support.CaptchaTestSupport;
 import com.shopsphere.support.MutableClock;
+import com.shopsphere.support.RecordingCaptchaAnswerGenerator;
 import com.shopsphere.support.RealHttp;
 import com.shopsphere.support.RealHttp.Response;
 import java.nio.charset.StandardCharsets;
@@ -87,6 +89,7 @@ class AuthMeApiIntegrationTest {
 
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordEncoder encoder;
+    @Autowired RecordingCaptchaAnswerGenerator answers;
     @Autowired MutableClock clock;
     @Autowired JwtTokenService jwtTokens;
     @Value("${app.jwt.secret}") String jwtSecret;
@@ -148,7 +151,7 @@ class AuthMeApiIntegrationTest {
 
     private String loginAccess(String username) throws Exception {
         Response r = RealHttp.send(port, "POST", LOGIN, Map.of("Content-Type", "application/json"),
-                JSON.writeValueAsString(Map.of("identifier", username, "password", PASSWORD)));
+                CaptchaTestSupport.loginJson(port, answers, username, PASSWORD));
         assertThat(r.status()).isEqualTo(200);
         return JSON.readTree(r.body()).path("data").path("accessToken").asText();
     }
@@ -248,7 +251,7 @@ class AuthMeApiIntegrationTest {
         String access = loginAccess("customer01");
         for (int i = 0; i < maxFailedAttempts; i++) {
             Response bad = RealHttp.send(port, "POST", LOGIN, Map.of("Content-Type", "application/json"),
-                    JSON.writeValueAsString(Map.of("identifier", "customer01", "password", "WrongPassword9")));
+                    CaptchaTestSupport.loginJson(port, answers, "customer01", "WrongPassword9"));
             assertThat(bad.status()).isEqualTo(401);
         }
         Map<String, Object> before = jdbc.queryForMap("select status, failed_login_attempts, locked_until "
@@ -383,7 +386,7 @@ class AuthMeApiIntegrationTest {
     void nonAccessTokensAre401UnsupportedType() throws Exception {
         UUID id = customer();
         Response login = RealHttp.send(port, "POST", LOGIN, Map.of("Content-Type", "application/json"),
-                JSON.writeValueAsString(Map.of("identifier", "customer01", "password", PASSWORD)));
+                CaptchaTestSupport.loginJson(port, answers, "customer01", PASSWORD));
         String cookie = login.header("Set-Cookie");
         String refresh = cookie.substring("refresh_token=".length(), cookie.indexOf(';'));
         assertError(me(refresh), 401, ErrorCode.UNSUPPORTED_TOKEN_TYPE);
@@ -478,7 +481,7 @@ class AuthMeApiIntegrationTest {
         h.put("Content-Type", "application/json");
         h.put("Authorization", "Bearer garbage-token");
         assertThat(RealHttp.send(port, "POST", LOGIN, h,
-                JSON.writeValueAsString(Map.of("identifier", "customer01", "password", PASSWORD))).status()).isEqualTo(200);
+                CaptchaTestSupport.loginJson(port, answers, "customer01", PASSWORD)).status()).isEqualTo(200);
         assertThat(RealHttp.send(port, "POST", "/api/v1/auth/register", h, "{}").status()).isEqualTo(400);
 
         String access = loginAccess("customer01");

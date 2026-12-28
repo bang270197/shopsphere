@@ -2,7 +2,9 @@ package com.shopsphere.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.shopsphere.support.CaptchaTestSupport;
 import com.shopsphere.support.LogCapture;
+import com.shopsphere.support.RecordingCaptchaAnswerGenerator;
 import com.shopsphere.support.RealHttp;
 import com.shopsphere.support.RealHttp.Response;
 import java.util.LinkedHashMap;
@@ -44,6 +46,7 @@ class LoginMdcCleanupIntegrationTest {
 
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordEncoder encoder;
+    @Autowired RecordingCaptchaAnswerGenerator answers;
     @LocalServerPort int port;
 
     /** Dọn dữ liệu và tạo người dùng A. */
@@ -82,7 +85,7 @@ class LoginMdcCleanupIntegrationTest {
         Map<String, String> h = new LinkedHashMap<>();
         h.put("Content-Type", "application/json");
         return RealHttp.send(port, "POST", URL, h,
-                "{\"identifier\":\"" + identifier + "\",\"password\":\"" + password + "\"}");
+                CaptchaTestSupport.loginJson(port, answers, identifier, password));
     }
 
     /**

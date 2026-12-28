@@ -19,28 +19,38 @@ Runs unit tests, the module-boundary test (ArchUnit) and the Testcontainers inte
 3. `./mvnw spring-boot:run`
 4. `curl http://localhost:8081/actuator/health` returns `{"status":"UP"}`.
 
-Environment variables: `SPRING_PROFILES_ACTIVE` (default `dev`), `SERVER_PORT`, `SPRING_DATASOURCE_URL|USERNAME|PASSWORD` (fall back to `POSTGRES_HOST|PORT|DB|USER|PASSWORD`), `JWT_SECRET` (>= 32 bytes), `JWT_EXPIRATION_MINUTES` (access token, default 15), `REFRESH_TOKEN_EXPIRATION_DAYS` (default 7), `REFRESH_COOKIE_SECURE` (default false; set true behind HTTPS), `CORS_ALLOWED_ORIGINS`.
+Environment variables: `SPRING_PROFILES_ACTIVE` (default `dev`), `SERVER_PORT`, `SPRING_DATASOURCE_URL|USERNAME|PASSWORD` (fall back to `POSTGRES_HOST|PORT|DB|USER|PASSWORD`), `JWT_SECRET` (>= 32 bytes), `JWT_EXPIRATION_MINUTES` (access token, default 15), `REFRESH_TOKEN_EXPIRATION_DAYS` (default 7), `REFRESH_COOKIE_SECURE` (default false; set true behind HTTPS), `CORS_ALLOWED_ORIGINS`, `CAPTCHA_HMAC_SECRET` (HMAC secret for CAPTCHA answers; blank allowed only in `dev`/`test`, >= 32 bytes elsewhere), `CAPTCHA_MAX_CHALLENGES` (default 10000).
 
 ## Profiles
 - `dev` (default): placeholder secrets tolerated (a built-in local-only signing key is used when `JWT_SECRET` is unset).
 - `test`: used by tests; datasource comes from Testcontainers.
-- `prod`: **refuses to start** if `JWT_SECRET` or `SPRING_DATASOURCE_PASSWORD` is missing or starts with `CHANGE_ME_LOCAL_ONLY`. Every profile except `test` also refuses to start when `JWT_SECRET` is shorter than 32 bytes.
+- `prod`: **refuses to start** if `JWT_SECRET` or `SPRING_DATASOURCE_PASSWORD` is missing or starts with `CHANGE_ME_LOCAL_ONLY`. Every profile except `test` also refuses to start when `JWT_SECRET` is shorter than 32 bytes. Every profile except `dev` and `test` refuses to start when `CAPTCHA_HMAC_SECRET` is missing or shorter than 32 bytes.
 
 ## Conventions worth knowing
 - Controllers declare paths **without** a prefix; every `@RestController` is served under `/api/v1` automatically (`ApiPrefixConfig`, ADR 0015). `/actuator/**` is unchanged and not wrapped.
 - Every response under `/api/v1` is wrapped in `ApiResponse`: success `{ "success": true, "data": ..., "timestamp": ... }`. The API only returns JSON and ignores the request `Accept` header; `Instant` values are ISO-8601 UTC with `Z`, truncated to milliseconds.
-- Everything except `/actuator/health`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` and `POST /api/v1/auth/change-password` (the last three need a Bearer access token) is denied until a feature ticket opens it.
+- Everything except `/actuator/health`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/captcha`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` and `POST /api/v1/auth/change-password` (the last three need a Bearer access token) is denied until a feature ticket opens it.
 - Errors always use `{ "success": false, "error": { "code", "message", "details" }, "timestamp": ... }` with the HTTP status of the `ErrorCode`; services throw `ApiException(ErrorCode)`.
 - Cross-module use goes only through a module's `api` package (enforced by `ModuleBoundaryTest`).
 - Flyway: `src/main/resources/db/migration`. The order module's schema is named `orders` (`order` is a reserved SQL word); the Java package stays `com.shopsphere.order`.
 
-## Login (ticket 0031, ADR 0019)
-`POST /api/v1/auth/login` with `{ "identifier": "<username or email>", "password": "..." }` (password 8 to 72 UTF-8 bytes). Success `200` returns `data.accessToken` (JWT, 15 min, claims `sub iss aud iat exp jti roles perms`), `tokenType`, `expiresIn` (900) and `data.user`; the **refresh token is only in the `Set-Cookie` header** (`refresh_token`, `HttpOnly; Path=/api/v1/auth; SameSite=Lax; Max-Age=604800`, plus `Secure` when `REFRESH_COOKIE_SECURE=true`). Five wrong passwords lock the account for 15 minutes (`423` only when the correct password is sent while locked; otherwise `401 INVALID_CREDENTIALS`).
+## CAPTCHA (ticket 0035, ADR 0023)
+`POST /api/v1/auth/captcha` (public, no body) creates a one-time image challenge valid for 300 seconds. `200`: `data.captchaId` (UUID), `data.image` (`data:image/png;base64,...`, 6 characters, case-insensitive, no `0 O 1 I L`), `data.expiresIn` (300); never cached (`Cache-Control: no-store, no-cache, must-revalidate`). `503 SERVICE_UNAVAILABLE` when the in-memory store is full or fails. The challenge is consumed by the first login attempt that uses it, right or wrong. No rate limiting yet (`429` deferred); the store is in memory (lost on restart, one instance only).
 ```shell
-ID="anonymous-$(date -u +%Y%m%d%H%M%S%3N)"   # GNU; on macOS replace %3N with 000
+ID="anonymous-$(date -u +%Y%m%d%H%M%S)000"   # macOS: seconds + 000 for the milliseconds
+curl -s -X POST http://127.0.0.1:8081/api/v1/auth/captcha -H "X-Client-Message-Id: $ID" > captcha.json
+# captchaId:               python3 -c "import json;print(json.load(open('captcha.json'))['data']['captchaId'])"
+# view the image (macOS):  python3 -c "import json,base64;d=json.load(open('captcha.json'))['data']['image'];open('captcha.png','wb').write(base64.b64decode(d.split(',',1)[1]))" && open captcha.png
+```
+
+## Login (ticket 0031, ADR 0019; v2.0 with CAPTCHA, ticket 0035)
+`POST /api/v1/auth/login` with `{ "identifier": "<username or email>", "password": "...", "captchaId": "<uuid from /auth/captcha>", "captchaAnswer": "<6 characters read from the image>" }` (password 8 to 72 UTF-8 bytes; the two CAPTCHA fields are **required**). The CAPTCHA is checked and consumed **before** the user lookup: missing/blank/non-UUID fields give `400 CAPTCHA_REQUIRED`; wrong, expired, already used or unknown give `400 CAPTCHA_INVALID` (one code, so a bot cannot tell why) and do not count as a failed login or lock the account. After a CAPTCHA failure (or any login attempt) fetch a new CAPTCHA. Success `200` returns `data.accessToken` (JWT, 15 min, claims `sub iss aud iat exp jti roles perms`), `tokenType`, `expiresIn` (900) and `data.user`; the **refresh token is only in the `Set-Cookie` header** (`refresh_token`, `HttpOnly; Path=/api/v1/auth; SameSite=Lax; Max-Age=604800`, plus `Secure` when `REFRESH_COOKIE_SECURE=true`). Five wrong passwords lock the account for 15 minutes (`423` only when the correct password is sent while locked; otherwise `401 INVALID_CREDENTIALS`).
+```shell
+ID="anonymous-$(date -u +%Y%m%d%H%M%S)000"   # macOS: seconds + 000 for the milliseconds
+CAPTCHA_ID=$(python3 -c "import json;print(json.load(open('captcha.json'))['data']['captchaId'])")   # from the CAPTCHA step above
 curl -i -X POST http://127.0.0.1:8081/api/v1/auth/login \
   -H 'Content-Type: application/json' -H "X-Client-Message-Id: $ID" \
-  -d '{"identifier":"customer01","password":"StrongPass123"}'
+  -d "{\"identifier\":\"customer01\",\"password\":\"StrongPass123\",\"captchaId\":\"$CAPTCHA_ID\",\"captchaAnswer\":\"A7K9PX\"}"
 # read the cookie: look at the Set-Cookie line (-i), or save it with  -c cookies.txt  and  cat cookies.txt
 # decode the JWT payload:  echo "$ACCESS_TOKEN" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null
 ```

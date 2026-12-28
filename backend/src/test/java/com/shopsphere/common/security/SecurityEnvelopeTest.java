@@ -22,6 +22,7 @@ import com.shopsphere.identity.service.AuthCurrentUserService;
 import com.shopsphere.identity.service.AuthChangePasswordService;
 import com.shopsphere.identity.service.AuthLogoutService;
 import com.shopsphere.identity.service.AuthRegistrationService;
+import com.shopsphere.identity.service.CaptchaService;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -57,6 +58,10 @@ class SecurityEnvelopeTest {
     /** Và service đổi mật khẩu (ticket 0034). */
     @MockitoBean
     AuthChangePasswordService changePasswordService;
+
+    /** Và service sinh CAPTCHA (ticket 0035, controller công khai thứ ba). */
+    @MockitoBean
+    CaptchaService captchaService;
 
     @Autowired
     MockMvc mvc;

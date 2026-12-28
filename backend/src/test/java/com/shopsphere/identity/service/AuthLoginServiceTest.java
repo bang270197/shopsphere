@@ -50,12 +50,16 @@ class AuthLoginServiceTest {
     private static final ClientContext CLIENT = new ClientContext("203.0.113.9", "JUnit/5", "t-20261224100000000");
     private static final String IDENTIFIER = "customer01@example.com";
     private static final String PASSWORD = "StrongPass123";
+    private static final String CAPTCHA_ID = "11111111-2222-3333-4444-555555555555";
+    private static final String CAPTCHA_ANSWER = "A7K9PX";
 
     private final UserRepository users = mock(UserRepository.class);
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final LoginWriter writer = mock(LoginWriter.class);
     private final JwtTokenService jwt = mock(JwtTokenService.class);
-    private final AuthLoginService service = new AuthLoginService(users, encoder, writer, jwt, new LoginMapperImpl());
+    private final CaptchaService captcha = mock(CaptchaService.class);
+    private final AuthLoginService service = new AuthLoginService(users, encoder, writer, jwt, new LoginMapperImpl(),
+            captcha);
 
     private final UUID userId = UUID.randomUUID();
     private User user;
@@ -92,7 +96,7 @@ class AuthLoginServiceTest {
         when(jwt.issue(userId, List.of("CUSTOMER"), List.of("order:create", "product:read")))
                 .thenReturn(new JwtTokenService.AccessToken("jwt-value", 900));
 
-        LoginResult result = service.login(new LoginRequest(IDENTIFIER, PASSWORD), CLIENT);
+        LoginResult result = service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER), CLIENT);
 
         assertThat(result.body().accessToken()).isEqualTo("jwt-value");
         assertThat(result.body().tokenType()).isEqualTo("Bearer");
@@ -115,7 +119,7 @@ class AuthLoginServiceTest {
         when(encoder.matches(PASSWORD, "stored-hash-value")).thenReturn(false);
         when(writer.apply(userId, false, CLIENT)).thenReturn(LoginOutcome.invalidCredentials());
 
-        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD), CLIENT))
+        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER), CLIENT))
                 .isInstanceOf(ApiException.class);
 
         InOrder order = inOrder(users, encoder, writer);
@@ -131,7 +135,7 @@ class AuthLoginServiceTest {
         when(encoder.matches(anyString(), anyString())).thenReturn(false);
         when(writer.apply(userId, false, CLIENT)).thenReturn(LoginOutcome.invalidCredentials());
 
-        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD), CLIENT))
+        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER), CLIENT))
                 .isInstanceOfSatisfying(ApiException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.INVALID_CREDENTIALS));
         verifyNoInteractions(jwt);
@@ -142,7 +146,7 @@ class AuthLoginServiceTest {
     void unknownIdentifierRunsDummyBcryptAndSameError() {
         when(users.findByIdentifier(IDENTIFIER)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD), CLIENT))
+        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER), CLIENT))
                 .isInstanceOfSatisfying(ApiException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.INVALID_CREDENTIALS));
 
@@ -158,7 +162,7 @@ class AuthLoginServiceTest {
         when(encoder.matches(PASSWORD, "stored-hash-value")).thenReturn(true);
         when(writer.apply(userId, true, CLIENT)).thenReturn(LoginOutcome.accountLocked());
 
-        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD), CLIENT))
+        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER), CLIENT))
                 .isInstanceOfSatisfying(ApiException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.ACCOUNT_TEMPORARILY_LOCKED));
         verifyNoInteractions(jwt);
@@ -168,19 +172,19 @@ class AuthLoginServiceTest {
     @Test
     void temporaryDatabaseFailureBecomes503() {
         when(users.findByIdentifier(IDENTIFIER)).thenThrow(new DataAccessResourceFailureException("db secret host"));
-        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD), CLIENT))
+        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER), CLIENT))
                 .isInstanceOfSatisfying(ApiException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.SERVICE_UNAVAILABLE));
 
         doReturn(Optional.of(user)).when(users).findByIdentifier(IDENTIFIER);
         when(encoder.matches(anyString(), anyString())).thenReturn(true);
         doThrow(new CannotCreateTransactionException("no connection")).when(writer).apply(any(), anyBoolean(), any());
-        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD), CLIENT))
+        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER), CLIENT))
                 .isInstanceOfSatisfying(ApiException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.SERVICE_UNAVAILABLE));
 
         doThrow(new QueryTimeoutException("timeout")).when(writer).apply(any(), anyBoolean(), any());
-        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD), CLIENT))
+        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER), CLIENT))
                 .isInstanceOfSatisfying(ApiException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.SERVICE_UNAVAILABLE));
         assertThat(logs.allText()).doesNotContain("db secret host").doesNotContain("no connection");
@@ -190,7 +194,7 @@ class AuthLoginServiceTest {
     @Test
     void unexpectedErrorsPropagate() {
         when(users.findByIdentifier(IDENTIFIER)).thenThrow(new IllegalStateException("bug"));
-        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD), CLIENT))
+        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER), CLIENT))
                 .isInstanceOf(IllegalStateException.class);
     }
 
@@ -198,11 +202,11 @@ class AuthLoginServiceTest {
     @Test
     void logsNeverContainSecretsOrIdentifier() {
         when(users.findByIdentifier(IDENTIFIER)).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD), CLIENT));
+        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER), CLIENT));
         when(users.findByIdentifier(IDENTIFIER)).thenReturn(Optional.of(user));
         when(encoder.matches(anyString(), anyString())).thenReturn(false);
         when(writer.apply(any(), anyBoolean(), any())).thenReturn(LoginOutcome.invalidCredentials());
-        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD), CLIENT));
+        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER), CLIENT));
 
         assertThat(logs.allText()).doesNotContain(PASSWORD).doesNotContain("stored-hash-value")
                 .doesNotContain("dummy-hash").doesNotContain(IDENTIFIER).doesNotContain("customer01");
@@ -214,8 +218,36 @@ class AuthLoginServiceTest {
     void dummyHashIsComputedOnce() {
         when(users.findByIdentifier(eq(IDENTIFIER))).thenReturn(Optional.empty());
         for (int i = 0; i < 3; i++) {
-            assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD), CLIENT));
+            assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER), CLIENT));
         }
         verify(encoder, org.mockito.Mockito.times(1)).encode(anyString());
+    }
+
+    /** CAP-12/13/14 (service): CAPTCHA lỗi thì dừng NGAY, không tra user, không BCrypt, không writer (không đụng đếm sai). */
+    @Test
+    void captchaFailureStopsBeforeAnyUserLookup() {
+        for (ErrorCode code : new ErrorCode[] {ErrorCode.CAPTCHA_REQUIRED, ErrorCode.CAPTCHA_INVALID,
+                ErrorCode.SERVICE_UNAVAILABLE}) {
+            doThrow(new ApiException(code)).when(captcha).verifyAndConsume(CAPTCHA_ID, CAPTCHA_ANSWER);
+
+            assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER),
+                    CLIENT)).isInstanceOf(ApiException.class).extracting(e -> ((ApiException) e).getErrorCode())
+                    .isEqualTo(code);
+        }
+        verifyNoInteractions(users, writer, jwt);
+        verify(encoder, never()).matches(anyString(), anyString());
+    }
+
+    /** CAP-16 (service): CAPTCHA được kiểm trước khi tra user (thứ tự ADR 0023 điểm 8). */
+    @Test
+    void captchaIsVerifiedBeforeTheUserLookup() {
+        when(users.findByIdentifier(IDENTIFIER)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.login(new LoginRequest(IDENTIFIER, PASSWORD, CAPTCHA_ID, CAPTCHA_ANSWER),
+                CLIENT)).isInstanceOf(ApiException.class);
+
+        InOrder order = inOrder(captcha, users);
+        order.verify(captcha).verifyAndConsume(CAPTCHA_ID, CAPTCHA_ANSWER);
+        order.verify(users).findByIdentifier(IDENTIFIER);
     }
 }

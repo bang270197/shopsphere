@@ -55,6 +55,10 @@ public enum ErrorCode {
     /** Tài khoản đang bị khóa tạm, chỉ báo sau khi đã xác minh đúng mật khẩu (ADR 0019 điểm 2); không kèm thời điểm mở khóa. */
     ACCOUNT_TEMPORARILY_LOCKED("ACCOUNT_TEMPORARILY_LOCKED", HttpStatus.LOCKED,
             "Tài khoản của bạn đang bị khóa tạm thời, vui lòng thử lại sau"),
+    /** Login v2.0: thiếu/rỗng {@code captchaId} hoặc {@code captchaAnswer}, hoặc {@code captchaId} không phải UUID (ADR 0023 điểm 5). */
+    CAPTCHA_REQUIRED("CAPTCHA_REQUIRED", HttpStatus.BAD_REQUEST, "Vui lòng nhập mã CAPTCHA"),
+    /** Login v2.0: CAPTCHA sai, hết hạn, đã dùng hoặc không tồn tại; gộp một mã để không lộ lý do (ADR 0023 điểm 5). */
+    CAPTCHA_INVALID("CAPTCHA_INVALID", HttpStatus.BAD_REQUEST, "CAPTCHA không đúng hoặc đã hết hạn"),
     /** Vượt giới hạn tần suất; khai báo sẵn cho ticket rate limiting, chưa có nơi nào dùng (ADR 0019 điểm 15). */
     TOO_MANY_REQUESTS("TOO_MANY_REQUESTS", HttpStatus.TOO_MANY_REQUESTS,
             "Bạn thao tác quá nhiều lần, vui lòng thử lại sau"),

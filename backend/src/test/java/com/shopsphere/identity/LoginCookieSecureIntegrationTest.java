@@ -2,7 +2,9 @@ package com.shopsphere.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.shopsphere.support.CaptchaTestSupport;
 import com.shopsphere.support.RealHttp;
+import com.shopsphere.support.RecordingCaptchaAnswerGenerator;
 import com.shopsphere.support.RealHttp.Response;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
@@ -35,6 +37,7 @@ class LoginCookieSecureIntegrationTest {
 
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordEncoder encoder;
+    @Autowired RecordingCaptchaAnswerGenerator answers;
     @LocalServerPort int port;
 
     /** Dọn dữ liệu đã tạo. */
@@ -55,7 +58,7 @@ class LoginCookieSecureIntegrationTest {
 
         Response r = RealHttp.send(port, "POST", "/api/v1/auth/login",
                 Map.of("Content-Type", "application/json"),
-                "{\"identifier\":\"secure01\",\"password\":\"StrongPass123\"}");
+                CaptchaTestSupport.loginJson(port, answers, "secure01", "StrongPass123"));
 
         assertThat(r.status()).isEqualTo(200);
         assertThat(r.header("Set-Cookie")).startsWith("refresh_token=").contains("; Secure").contains("; HttpOnly")

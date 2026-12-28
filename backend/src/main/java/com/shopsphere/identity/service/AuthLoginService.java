@@ -25,7 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.CannotCreateTransactionException;
 
 /**
- * Điều phối đăng nhập (ticket 0031, ADR 0019). Thứ tự cố định: (1) cấu trúc đã được kiểm ở controller; (2) tìm user theo
+ * Điều phối đăng nhập (ticket 0031, ADR 0019; Login v2.0 ticket 0035, ADR 0023). Thứ tự cố định: (1) cấu trúc đã được kiểm ở controller; (1b) xác thực và tiêu thụ CAPTCHA; (2) tìm user theo
  * identifier; (3) BCrypt <b>ngoài transaction</b> (so với bản băm thật, hoặc bản băm giả khi không tìm thấy để thời gian
  * phản hồi không lộ tài khoản có tồn tại hay không); (4) {@link LoginWriter} khóa dòng, kiểm lại trạng thái và quyết
  * định trong transaction ngắn; (5) phát access token. Phương thức này cố ý <b>không</b> {@code @Transactional} để không
@@ -44,6 +44,7 @@ public class AuthLoginService {
     LoginWriter writer;
     JwtTokenService jwtTokens;
     LoginMapper mapper;
+    CaptchaService captchaService;
 
     /** Bản băm BCrypt giả (cùng cost với bản thật) dùng khi không tìm thấy user; tính một lần lúc khởi động. */
     @NonFinal
@@ -61,7 +62,7 @@ public class AuthLoginService {
      * @param request dữ liệu đã qua validation cấu trúc (identifier đã cắt khoảng trắng)
      * @param client  thông tin client để ghi nhật ký bảo mật và refresh token
      * @return access token và thông tin người dùng (JSON), kèm refresh token thô cho cookie
-     * @throws ApiException {@code INVALID_CREDENTIALS} (401), {@code ACCOUNT_TEMPORARILY_LOCKED} (423) hoặc
+     * @throws ApiException {@code CAPTCHA_REQUIRED}/{@code CAPTCHA_INVALID} (400), {@code INVALID_CREDENTIALS} (401), {@code ACCOUNT_TEMPORARILY_LOCKED} (423) hoặc
      *                      {@code SERVICE_UNAVAILABLE} (503) khi DB tạm thời không dùng được
      */
     public LoginResult login(LoginRequest request, ClientContext client) {
@@ -78,6 +79,9 @@ public class AuthLoginService {
 
     /** Luồng xác thực chính, xem Javadoc lớp. */
     private LoginResult authenticate(LoginRequest request, ClientContext client) {
+        // CAPTCHA kiểm và tiêu thụ TRƯỚC khi đụng DB người dùng (ADR 0023 điểm 8): sai không tăng đếm sai, không khóa,
+        // không ghi sự kiện, nên không dùng CAPTCHA sai để khóa tài khoản người khác.
+        captchaService.verifyAndConsume(request.captchaId(), request.captchaAnswer());
         Optional<User> found = users.findByIdentifier(request.identifier());
         if (found.isEmpty()) {
             passwordEncoder.matches(request.password(), dummyHash); // chỉ để cân bằng thời gian; kết quả bỏ đi

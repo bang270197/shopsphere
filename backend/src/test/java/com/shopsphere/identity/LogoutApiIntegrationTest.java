@@ -15,7 +15,9 @@ import com.shopsphere.identity.repository.RefreshTokenRepository;
 import com.shopsphere.identity.repository.SecurityEventRepository;
 import com.shopsphere.identity.service.JwtTokenService;
 import com.shopsphere.support.LogCapture;
+import com.shopsphere.support.CaptchaTestSupport;
 import com.shopsphere.support.MutableClock;
+import com.shopsphere.support.RecordingCaptchaAnswerGenerator;
 import com.shopsphere.support.RealHttp;
 import com.shopsphere.support.RealHttp.Response;
 import com.shopsphere.support.TestClientMessageId;
@@ -99,6 +101,7 @@ class LogoutApiIntegrationTest {
 
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordEncoder encoder;
+    @Autowired RecordingCaptchaAnswerGenerator answers;
     @Autowired MutableClock clock;
     @Autowired JwtTokenService jwtTokens;
     @Value("${app.jwt.secret}") String jwtSecret;
@@ -158,7 +161,7 @@ class LogoutApiIntegrationTest {
     /** Đăng nhập qua HTTP thật (mỗi lần mở một family mới). */
     private Session loginAs(String username) throws Exception {
         Response r = RealHttp.send(port, "POST", LOGIN, Map.of("Content-Type", "application/json"),
-                JSON.writeValueAsString(Map.of("identifier", username, "password", PASSWORD)));
+                CaptchaTestSupport.loginJson(port, answers, username, PASSWORD));
         assertThat(r.status()).isEqualTo(200);
         String cookie = r.header("Set-Cookie");
         return new Session(JSON.readTree(r.body()).path("data").path("accessToken").asText(),
@@ -645,7 +648,7 @@ class LogoutApiIntegrationTest {
         h.put("Content-Type", "application/json");
         h.put("Authorization", "Bearer garbage-token");
         Response login = RealHttp.send(port, "POST", LOGIN, h,
-                JSON.writeValueAsString(Map.of("identifier", "customer01", "password", PASSWORD)));
+                CaptchaTestSupport.loginJson(port, answers, "customer01", PASSWORD));
         assertThat(login.status()).isEqualTo(200);
 
         Response register = RealHttp.send(port, "POST", "/api/v1/auth/register", h, "{}");

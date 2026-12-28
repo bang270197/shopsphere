@@ -12,7 +12,9 @@ import static org.mockito.Mockito.verify;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.shopsphere.identity.repository.UserRepository;
+import com.shopsphere.support.CaptchaTestSupport;
 import com.shopsphere.support.LogCapture;
+import com.shopsphere.support.RecordingCaptchaAnswerGenerator;
 import com.shopsphere.support.MutableClock;
 import com.shopsphere.support.RealHttp;
 import com.shopsphere.support.RealHttp.Response;
@@ -96,6 +98,7 @@ class LoginApiIntegrationTest {
 
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordEncoder realEncoder;
+    @Autowired RecordingCaptchaAnswerGenerator answers;
     @Autowired MutableClock clock;
     @Value("${app.jwt.secret}") String jwtSecret;
     @LocalServerPort int port;
@@ -160,12 +163,9 @@ class LoginApiIntegrationTest {
         return h;
     }
 
-    /** Body JSON {@code {identifier, password}}. */
-    private static String body(String identifier, String password) throws Exception {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("identifier", identifier);
-        m.put("password", password);
-        return JSON.writeValueAsString(m);
+    /** Body JSON {@code {identifier, password, captchaId, captchaAnswer}} với một CAPTCHA mới (ticket 0035). */
+    private String body(String identifier, String password) throws Exception {
+        return CaptchaTestSupport.loginJson(port, answers, identifier, password);
     }
 
     /** Đăng nhập qua HTTP thật. */

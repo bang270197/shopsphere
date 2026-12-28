@@ -50,7 +50,7 @@ class LoginWriterTest {
     private final PermissionRepository permissions = mock(PermissionRepository.class);
     private final SecurityEventRepository events = mock(SecurityEventRepository.class);
     private final RefreshTokenService refreshTokens = mock(RefreshTokenService.class);
-    private final AppProperties props = new AppProperties(null, null, new AppProperties.Security(4, 5, 15, 7, false));
+    private final AppProperties props = new AppProperties(null, null, new AppProperties.Security(4, 5, 15, 7, false), null);
     private final LoginWriter writer = new LoginWriter(users, roles, permissions, events, refreshTokens,
             Clock.fixed(NOW, ZoneOffset.UTC), props);
 

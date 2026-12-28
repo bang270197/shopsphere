@@ -35,7 +35,7 @@ class JwtTokenServiceTest {
     /** Dựng service với secret và số phút cho trước. */
     private static JwtTokenService service(String secret, int minutes) {
         return new JwtTokenService(new AppProperties(
-                new AppProperties.Jwt(secret, "shopsphere", "shopsphere-api", minutes), null, null), CLOCK);
+                new AppProperties.Jwt(secret, "shopsphere", "shopsphere-api", minutes), null, null, null), CLOCK);
     }
 
     /** Bộ giải mã HS256 độc lập (không dùng code của service) để kiểm chữ ký, issuer và hạn. */

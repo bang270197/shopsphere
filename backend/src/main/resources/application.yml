@@ -59,3 +59,7 @@ app:
     refresh-cookie-secure: ${REFRESH_COOKIE_SECURE:false} # bật Secure cho cookie khi chạy HTTPS
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  captcha:
+    hmac-secret: ${CAPTCHA_HMAC_SECRET:} # secret HMAC của đáp án CAPTCHA; trống ở dev/test = ngẫu nhiên mỗi lần khởi động, bắt buộc ở profile khác
+    ttl-seconds: 300 # thời hạn challenge (ADR 0023 điểm 6)
+    max-challenges: ${CAPTCHA_MAX_CHALLENGES:10000} # trần số challenge in-memory

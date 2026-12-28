@@ -64,7 +64,7 @@ class PasswordEncoderTest {
     /** Khi không cấu hình thì strength mặc định là 10. */
     @Test
     void defaultStrengthIsTen() {
-        assertThat(new AppProperties(null, null, null).security().bcryptStrength()).isEqualTo(10);
+        assertThat(new AppProperties(null, null, null, null).security().bcryptStrength()).isEqualTo(10);
     }
 
     /**

@@ -33,7 +33,7 @@ class RefreshTokenServiceTest {
 
     private final RefreshTokenRepository repository = mock(RefreshTokenRepository.class);
     private final AppProperties props = new AppProperties(null, null,
-            new AppProperties.Security(4, 5, 15, 7, false));
+            new AppProperties.Security(4, 5, 15, 7, false), null);
     private final RefreshTokenService service =
             new RefreshTokenService(repository, Clock.fixed(NOW, ZoneOffset.UTC), props);
     private final UUID userId = UUID.randomUUID();

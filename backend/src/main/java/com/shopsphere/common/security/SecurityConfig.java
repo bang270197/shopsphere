@@ -27,7 +27,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Bảo mật nền: stateless, mở health, đăng ký và đăng nhập; đăng xuất, {@code GET /auth/me} và đổi mật khẩu yêu cầu access
+ * Bảo mật nền: stateless, mở health, đăng ký, đăng nhập và sinh CAPTCHA; đăng xuất, {@code GET /auth/me} và đổi mật khẩu yêu cầu access
  * token Bearer (bộ xác thực tối thiểu, ADR 0020, 0021, 0022, chỉ áp cho ba đường dẫn này); từ chối mọi thứ còn lại cho tới khi có ticket xác thực (lát 4); 401/403 dạng bao.
  */
 @Configuration
@@ -70,6 +70,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
                         // Đăng nhập công khai (ticket 0031): đúng một đường dẫn, đúng phương thức POST.
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        // Sinh CAPTCHA công khai (ticket 0035): đúng một đường dẫn, đúng phương thức POST, không đọc body.
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/captcha").permitAll()
                         // Đăng xuất (ticket 0032): chỉ POST, và chỉ khi BearerAuthenticationFilter đã xác thực access token.
                         .requestMatchers(HttpMethod.POST, LOGOUT_PATH).authenticated()
                         // Người dùng hiện tại (ticket 0033): chỉ GET; trạng thái tài khoản do service kiểm, không phải bộ lọc.

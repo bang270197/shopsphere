@@ -50,7 +50,7 @@ class AccessTokenVerifierTest {
     }
 
     private static AppProperties props(String secret, String iss, String aud) {
-        return new AppProperties(new AppProperties.Jwt(secret, iss, aud, 15), new AppProperties.Cors(List.of()), null);
+        return new AppProperties(new AppProperties.Jwt(secret, iss, aud, 15), new AppProperties.Cors(List.of()), null, null);
     }
 
     /** JWT HS256 tự dựng với claims và khóa tùy ý. */
