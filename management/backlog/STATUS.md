@@ -19,7 +19,6 @@
 
 | ID | Title | Waiting on | Detail |
 |----|-------|-----------|--------|
-| [0040](0040-identity-update-user-api.md) | Identity — API cập nhật user `PATCH /api/v1/users/{id}`, ADR 0026 | Owner đọc code + `api-design-java-api.md`; quyết F1 (username PATCH nhận `admin`, `root`, `_abc` mà đăng ký từ chối: đồng nhất quy tắc?), chấp nhận chưa có 429 (0036) và 500 khi DB dừng; rồi commit | Built; clean verify 1497 test xanh ×3 (qa); qa PASS 54/54 + QA-01..12; đua ghi thật (40 vòng, 3–5 ADMIN) luôn còn ≥1 ADMIN ACTIVE, không 500; mutation 44 mutant, 42 bị bắt (1 tương đương, 1 lỗ test M07a thứ tự self/404); mã lỗi mới `SELF_UPDATE_NOT_ALLOWED`, `LAST_ACTIVE_ADMIN_PROTECTED`, `EMPTY_UPDATE_REQUEST`, `UNSUPPORTED_FIELD`, `INVALID_REQUEST` |
 | [0035](0035-identity-captcha-api.md) | Identity — API sinh CAPTCHA `POST /api/v1/auth/captcha` + Login v2.0, ADR 0023 | Owner đọc code + `api-design-java-api.md`; rồi commit | Built; clean verify 1075 test xanh (PM độc lập + qa ×3); qa PASS 27/27; frontend login sẽ hỏng tới khi gửi CAPTCHA; `.env.example` + font Docker chuyển `ops`; chưa có rate limiting |
 | [0034](0034-identity-change-password-api.md) | Identity — API đổi mật khẩu `POST /api/v1/auth/change-password`, ADR 0022 | Owner đọc code + `api-design-java-api.md`; rồi commit | Built; clean verify 1019 test xanh (qa ×3); qa PASS 32/32; CP-23 (500 thay vì 503) chấp nhận như 0033; chưa có rate limiting, frontend |
 | [0033](0033-identity-auth-me-api.md) | Identity — API lấy user hiện tại `GET /api/v1/auth/me`, ADR 0021 | Owner đọc code + `api-design-java-api.md`; quyết QA-01 (503 sau khi DB khởi động lại, lỗi kế thừa 0031/0032); rồi commit | Built; clean verify 967 test xanh (PM độc lập + qa ×3); qa PASS 26/26, đã thử lỗi DB; chưa có rate limiting, frontend |
@@ -127,3 +126,4 @@ Back-office on the same mock adapter, under `/admin/**`: 0017 foundation + dashb
 | [0024](0024-identity-rbac-foundation.md) | Identity — nền dữ liệu RBAC theo Design v1.0 (ADR 0009), Lombok, entity base, enum | 2026-12-22 |
 | [0038](0038-identity-list-users-api.md) | Identity — API danh sách user `GET /api/v1/users`, ADR 0024 | 2026-12-28 |
 | [0039](0039-identity-get-user-detail-api.md) | Identity — API chi tiết user `GET /api/v1/users/{id}`, ADR 0025 | 2026-12-28 |
+| [0040](0040-identity-update-user-api.md) | Identity — API cập nhật user `PATCH /api/v1/users/{id}`, ADR 0026 | 2026-12-28 |

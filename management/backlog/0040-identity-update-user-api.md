@@ -1,6 +1,6 @@
 # Backlog 0040: Identity — API cập nhật user `PATCH /api/v1/users/{id}`
 
-**Status:** Awaiting Owner  ·  **Priority:** High  ·  **Surfaces:** java-api  ·  **Doc tier:** Full  ·  **Doc lead:** java-api  ·  **Test cases:** [docs/backlog-0040-identity-update-user/test-cases.md](../docs/backlog-0040-identity-update-user/test-cases.md)  ·  **Opened:** 2026-12-28
+**Status:** Closed  ·  **Priority:** High  ·  **Surfaces:** java-api  ·  **Doc tier:** Full  ·  **Doc lead:** java-api  ·  **Test cases:** [docs/backlog-0040-identity-update-user/test-cases.md](../docs/backlog-0040-identity-update-user/test-cases.md)  ·  **Opened:** 2026-12-28
 **Epic:** ShopSphere Identity & RBAC (quản lý user, API thứ ba sau 0038, 0039). **Phụ thuộc:** 0039 (đã đóng: `UserController`, `UserDetailResponse`, `StrictUuid`, bộ xác thực `perms`), 0038, 0031 (khóa/mở khóa), 0032 (thu hồi refresh token).
 
 ## Context / problem
@@ -32,7 +32,7 @@ Theo design + ADR 0026. Tóm tắt:
 **Quy tắc agent:** không chạy lệnh git ghi; không sửa V1–V4; chỉ dữ liệu giả; build trên bản sao rsync ở scratchpad vì IDE (JDT) ghi đè `backend/target`; Docker Desktop không chạy, dùng socket `~/.kiri/run/docker.sock` (`DOCKER_HOST`) cho Testcontainers; dọn container và tiến trình của mình, không đụng java ở cổng 18081 có sẵn; không đụng `management/decisions/design-change-password.md`. `X-Client-Message-Id` có dạng `<prefix>-yyyyMMddHHmmssSSS`, không phải UUID. Token QA tự ký HS256 bằng khóa dev với claim `roles`/`perms`; refresh token là chuỗi opaque 43 ký tự, không phải JWT.
 
 ## Outcome
-**Trạng thái:** java-api xong, chờ `qa` và PM kiểm độc lập (chưa đóng). **Docs:** [use-case](../docs/backlog-0040-identity-update-user/use-case.md) · [api-design-java-api](../docs/backlog-0040-identity-update-user/api-design-java-api.md) (flowchart, 3 sequence, state diagram, bảng truy vết UU-01..54) · [test-cases](../docs/backlog-0040-identity-update-user/test-cases.md); cập nhật `backend/documents/coding-conventions.md` (mục mới 10F), `architecture/01-overview.md`, `architecture/02-identity-data-model.md` (24 loại sự kiện, ngoại lệ email trong audit), `backend/README.md` (mục User update kèm `curl`), `docs/INDEX.md`.
+**Trạng thái:** Đóng 2026-12-28 (Owner đọc code, commit `5667533`). **Docs:** [use-case](../docs/backlog-0040-identity-update-user/use-case.md) · [api-design-java-api](../docs/backlog-0040-identity-update-user/api-design-java-api.md) (flowchart, 3 sequence, state diagram, bảng truy vết UU-01..54) · [test-cases](../docs/backlog-0040-identity-update-user/test-cases.md); cập nhật `backend/documents/coding-conventions.md` (mục mới 10F), `architecture/01-overview.md`, `architecture/02-identity-data-model.md` (24 loại sự kiện, ngoại lệ email trong audit), `backend/README.md` (mục User update kèm `curl`), `docs/INDEX.md`.
 
 **Đã làm (TDD từng lớp; test đỏ chạy trước: bản đầu biên dịch đỏ, rồi với stub `UnsupportedOperationException` các test đơn vị đỏ thật: `UpdateUserRequestTest` 66/66 (60F+6E), `UserUpdateWriterTest` 17/18, `UserUpdateServiceTest` 4/6, `LastAdminGuardTest` 3/3, `UserUpdateErrorCodeTest` 2/3, `UserBehaviorTest` 1 mới; sau đó mới viết mã thật và các test tích hợp chạy đỏ/xanh theo từng lỗi):**
 - `ErrorCode`: `INVALID_REQUEST`, `EMPTY_UPDATE_REQUEST`, `UNSUPPORTED_FIELD` (400), `SELF_UPDATE_NOT_ALLOWED` (403), `LAST_ACTIVE_ADMIN_PROTECTED`, `INVALID_STATUS_TRANSITION` (409, chưa dùng) + hai mã thông điệp theo trường `UPDATE_USERNAME_INVALID`, `STATUS_INVALID`; đặt sau `VALIDATION_ERROR`/`FORBIDDEN`/`USERNAME_ALREADY_EXISTS` nên mã mặc định của framework không đổi. `SecurityEventType` +`USERNAME_CHANGED`, `EMAIL_CHANGED` (24 giá trị; không migration).
@@ -63,3 +63,13 @@ Theo design + ADR 0026. Tóm tắt:
 **Cần Owner xem (không chặn bàn giao):** (a) `username` của PATCH theo đúng regex design nên cho phép `_abc` và các tên dành riêng (`admin`, `root`...) mà đăng ký cấm: giữ hay đồng nhất với đăng ký? (b) chưa có `429` (ticket 0036) nên token ADMIN bị đánh cắp khóa hàng loạt được.
 
 **Harness delta:** None (gợi ý cho brief `qa`: mô tả cách ép đan xen có chủ đích bằng rào ở `UserUpdateApiIntegrationTest`; kiểm đua ADMIN bằng cách bỏ `pg_advisory_xact_lock` trên bản sao).
+
+**Tổng kết đóng (PM, 2026-12-28):**
+- **Files changed:** xem commit `5667533` (64 file: `common/error`, `common/security`, module `identity` gồm `UpdateUserRequest`, `UserUpdateService`/`Writer`, `LastAdminGuard`, `User`, `UserRepository`, `SecurityEventType`; test; tài liệu).
+- **Verified via:** `sh ./mvnw -B clean verify` xanh, **1497 test**, 0 lỗi (trước đó 1294); `qa` chạy 3 lần liên tiếp; HTTP thật trên Postgres 16.
+- **Evidence:** `docs/backlog-0040-identity-update-user/qa-evidence/` (23 file); đua ghi thật 40 vòng trở lên luôn còn ≥ 1 ADMIN ACTIVE, không 500; rollback kiểm bằng trigger Postgres; V1–V4 không đổi.
+- **Docs:** `docs/backlog-0040-identity-update-user/` (`use-case.md`, `api-design-java-api.md`, `test-cases.md` UU-01..54).
+- **QA:** PASS 54/54 + QA-01..12; mutation 44 mutant, 42 bị bắt (M12 tương đương; M07a thứ tự self/404 bị bắt bằng gọi black-box, còn thiếu test đơn vị); `qa-report.md`.
+- **Owner chốt 2026-12-28:** chấp nhận chưa có 429 (0036) và 500 khi DB dừng thật (ADR 0026 điểm 12); quy tắc username PATCH giữ đúng thiết kế (F1), việc đồng nhất với đăng ký ghi ở `CANDIDATES.md`.
+- **Việc làm sau:** `decisions/CANDIDATES.md` mục 0040.
+- **Harness-delta:** none. Gợi ý cho brief `qa` backend (fault injection bằng trigger Postgres, kiểm khung đua bằng mutant bỏ khóa, đọc CAPTCHA bằng Read) đã ghi ở `CANDIDATES.md`; áp dụng khi viết brief `qa` kế tiếp.
