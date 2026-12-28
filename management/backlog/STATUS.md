@@ -18,6 +18,7 @@
 
 | ID | Title | Waiting on | Detail |
 |----|-------|-----------|--------|
+| [0035](0035-identity-captcha-api.md) | Identity — API sinh CAPTCHA `POST /api/v1/auth/captcha` + Login v2.0, ADR 0023 | Owner đọc code + `api-design-java-api.md`; rồi commit | Built; clean verify 1075 test xanh (PM độc lập + qa ×3); qa PASS 27/27; frontend login sẽ hỏng tới khi gửi CAPTCHA; `.env.example` + font Docker chuyển `ops`; chưa có rate limiting |
 | [0034](0034-identity-change-password-api.md) | Identity — API đổi mật khẩu `POST /api/v1/auth/change-password`, ADR 0022 | Owner đọc code + `api-design-java-api.md`; rồi commit | Built; clean verify 1019 test xanh (qa ×3); qa PASS 32/32; CP-23 (500 thay vì 503) chấp nhận như 0033; chưa có rate limiting, frontend |
 | [0033](0033-identity-auth-me-api.md) | Identity — API lấy user hiện tại `GET /api/v1/auth/me`, ADR 0021 | Owner đọc code + `api-design-java-api.md`; quyết QA-01 (503 sau khi DB khởi động lại, lỗi kế thừa 0031/0032); rồi commit | Built; clean verify 967 test xanh (PM độc lập + qa ×3); qa PASS 26/26, đã thử lỗi DB; chưa có rate limiting, frontend |
 | [0032](0032-identity-logout-api.md) | Identity — API đăng xuất mọi thiết bị `POST /api/v1/auth/logout` + bộ xác thực Bearer tối thiểu, ADR 0020 | Owner đọc code + `api-design-java-api.md`; quyết rate limiting (gộp), thu hồi access token ngay; rồi commit | Built; clean verify 926 test xanh (PM độc lập + qa ×3); qa PASS 36/36; chưa kiểm đường 503 và build trong `backend/` thật |
@@ -82,6 +83,7 @@ Backend thật cho module `identity`, làm từng lát một (mục đích học
 | 6a — [0032](0032-identity-logout-api.md) | Đăng xuất mọi thiết bị + bộ xác thực Bearer tối thiểu (ADR 0020) | Awaiting Owner |
 | 6b | Làm mới token (xoay vòng, phát hiện dùng lại; kiểm thử đồng thời với logout) | chưa mở |
 | 7 — [0034](0034-identity-change-password-api.md) | Đổi mật khẩu (thu hồi refresh token, sự kiện `PASSWORD_CHANGED`; ADR 0022) | Awaiting Owner |
+| 7b — [0035](0035-identity-captcha-api.md) | CAPTCHA cho login: sinh CAPTCHA + Login v2.0 (ADR 0023) | Awaiting Owner |
 | 8 | Quản trị người dùng (gán/thu hồi vai trò, bảo vệ ADMIN cuối cùng, khóa tuần tự dùng chung với lát 2b) | chưa mở |
 | 9 | Quản trị vai trò và quyền | chưa mở |
 | 10 | Xem nhật ký bảo mật | chưa mở |

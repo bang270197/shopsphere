@@ -57,5 +57,6 @@ What becomes easier. What becomes harder. What we'll need to watch.
 | [0020](0020-logout-api-contract.md) | Hợp đồng API đăng xuất (mọi thiết bị) dùng `refresh_tokens`, bộ xác thực Bearer tối thiểu, mã lỗi token, rate limiting để sau | 2026-12-25 |
 | [0021](0021-auth-me-api-contract.md) | Hợp đồng API `GET /auth/me`: user xóa mềm 403, khóa tạm vẫn 200, thông điệp tiếng Việt, mở rộng bộ xác thực Bearer | 2026-12-25 |
 | [0022](0022-change-password-api-contract.md) | Hợp đồng API đổi mật khẩu: dùng `refresh_tokens`, mã lỗi mới, khóa dòng user, rate limiting và frontend để sau | 2026-12-25 |
+| [0023](0023-captcha-api-contract.md) | Hợp đồng API CAPTCHA + Login v2.0: hoãn rate limiting, gộp một mã `CAPTCHA_INVALID`, CAPTCHA kiểm trước và không tính đếm sai, chỉ in-memory | 2026-12-27 |
 
 Tài liệu tham chiếu (không đánh số): [ShopSphere_Identity_Access_Database_Design_v1.0.md](ShopSphere_Identity_Access_Database_Design_v1.0.md) (thiết kế dữ liệu identity) · [ShopSphere_Bootstrap_ADMIN_Design_v1.0.md](ShopSphere_Bootstrap_ADMIN_Design_v1.0.md) (cách tạo ADMIN đầu tiên, xem ADR 0012) · [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md) (phong cách code của dự án tham khảo; bản áp dụng ở `backend/documents/coding-conventions.md`, xem ADR 0010).

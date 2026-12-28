@@ -3,6 +3,8 @@
 **Ticket:** [backlog/0031-identity-login-api.md](../../backlog/0031-identity-login-api.md) · **Use cases:** [use-case.md](use-case.md) · **Tier:** Full · **Date:** 2026-12-24
 **Compatibility:** new (endpoint mới). Thay đổi cấu hình/biến môi trường: `JWT_EXPIRATION_MINUTES` mặc định 60 → 15; thêm `REFRESH_TOKEN_EXPIRATION_DAYS`, `REFRESH_COOKIE_SECURE`; CORS bật `allowCredentials`. Không có migration.
 
+> **Cập nhật hợp đồng (ticket 0035, ADR 0023): Login v2.0 — BREAKING.** Body login có thêm hai trường **bắt buộc** `captchaId` (UUID từ `POST /api/v1/auth/captcha`) và `captchaAnswer`. CAPTCHA được kiểm và tiêu thụ **trước** khi tra user: thiếu/sai định dạng → `400 CAPTCHA_REQUIRED`; sai/hết hạn/đã dùng/không tồn tại → `400 CAPTCHA_INVALID`; store lỗi → `503`. CAPTCHA sai không tăng `failed_login_attempts`, không khóa, không ghi sự kiện. Bảng trường và bảng lỗi bên dưới là hợp đồng **v1.0** của ticket 0031; chi tiết v2.0 ở [api-design 0035](../backlog-0035-identity-captcha/api-design-java-api.md).
+
 ## Overview
 Đăng nhập bằng `identifier` (username hoặc email) + `password`. Phục vụ UC-1..UC-5. Hợp đồng chốt ở [ADR 0019](../../decisions/0019-login-api-contract.md) (thắng khi mâu thuẫn với `design-login.md`).
 

@@ -2,6 +2,8 @@
 
 **Ticket:** [backlog/0031-identity-login-api.md](../../backlog/0031-identity-login-api.md) · **Surfaces:** java-api · **Tier:** Full · **Date:** 2026-12-24
 
+> **Cập nhật (ticket 0035, ADR 0023):** từ Login v2.0, mọi luồng đăng nhập thêm bước 0: kiểm và tiêu thụ CAPTCHA (`captchaId` + `captchaAnswer`) trước khi tra user; xem [use-case 0035](../backlog-0035-identity-captcha/use-case.md).
+
 ## Summary
 Người dùng đã đăng ký đăng nhập bằng username hoặc email cùng mật khẩu, nhận access token JWT (15 phút) trong JSON và refresh token trong cookie `HttpOnly`. Sai mật khẩu 5 lần liên tiếp khóa tài khoản 15 phút; mọi thất bại xác thực dùng chung một phản hồi để không lộ tài khoản có tồn tại hay không. Hợp đồng gốc: [design-login.md](../../decisions/design-login.md); bản cuối: [ADR 0019](../../decisions/0019-login-api-contract.md).
 
