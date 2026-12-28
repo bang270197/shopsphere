@@ -93,6 +93,15 @@ curl -i "http://127.0.0.1:8081/api/v1/users?page=0&size=20&keyword=customer&stat
 # 200 {"success":true,"data":{"items":[{"id":"...","username":"customer01","email":"...","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"...","lastLoginAt":null}],"pagination":{"page":0,"size":20,"totalElements":1,"totalPages":1,"hasNext":false,"hasPrevious":false}},...}
 ```
 
+## User detail (ticket 0039, ADR 0025)
+`GET /api/v1/users/{id}` shows one account to an ADMIN. It needs `Authorization: Bearer <access token>` whose `perms` claim contains `user:read` (read from the token, not the database), and `X-Client-Message-Id` like every `/api/**`. `{id}` must be a UUID in the standard 8-4-4-4-12 hex form (upper or lower case); anything else is `400 INVALID_UUID`. `200`: `data{id, username, email, status, roles[], createdAt, updatedAt, lastLoginAt|null, passwordChangedAt|null}` with `Cache-Control: no-store`; `LOCKED` and `DISABLED` accounts are still `200` (`status` is the column value); `roles` lists only live roles (`[]` if none). A missing or soft-deleted account is `404 USER_NOT_FOUND`. Error order: `400 CLIENT_MESSAGE_ID_INVALID`, `401` token codes, `403 FORBIDDEN` (token without `user:read`, before the id is checked), `400 INVALID_UUID`, `404`; `503` when the database is temporarily unavailable. No password hash, failed-login counter, lock time, deletion time, version, token or session is ever returned. `429` is deferred (ticket 0036).
+```shell
+ID="admin01-$(date -u +%Y%m%d%H%M%S)000"   # macOS: seconds + 000 for the milliseconds
+curl -i "http://127.0.0.1:8081/api/v1/users/550e8400-e29b-41d4-a716-446655440000" \
+  -H "Authorization: Bearer $ADMIN_ACCESS_TOKEN" -H "X-Client-Message-Id: $ID"
+# 200 {"success":true,"data":{"id":"550e8400-...","username":"customer01","email":"...","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"...","updatedAt":"...","lastLoginAt":null,"passwordChangedAt":null},...}
+```
+
 ## Logging and request correlation (ADR 0018)
 Logs go to the **console** through Log4j2 (code uses Lombok `@Log4j2`; there is no Logback). One line looks like:
 

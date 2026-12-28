@@ -1,0 +1,9 @@
+== baseline
+order01 roles (inserted STAFF,CUSTOMER,ADMIN): ['ADMIN', 'CUSTOMER', 'STAFF'] all-equal-sorted: True
+200 cache-control: 'no-store' pragma None expires None
+== M7
+order01 roles (inserted STAFF,CUSTOMER,ADMIN): ['ADMIN', 'CUSTOMER', 'STAFF'] all-equal-sorted: True
+200 cache-control: 'no-cache, no-store, max-age=0, must-revalidate' pragma no-cache expires 0
+== M10
+order01 roles (inserted STAFF,CUSTOMER,ADMIN): ['ADMIN', 'CUSTOMER', 'STAFF'] all-equal-sorted: True
+200 cache-control: 'no-store' pragma None expires None

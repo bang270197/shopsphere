@@ -95,3 +95,9 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - **`400 CLIENT_MESSAGE_ID_INVALID` không có `Cache-Control`** (QA-02, kế thừa từ `CorrelationFilter`).
 - **Rate limiting 429 cho `GET /users`:** gộp vào ticket 0036.
 - **Đăng nhập thật qua CAPTCHA chưa thử qua HTTP** trong QA 0038 (token tự ký bằng khóa dev); chỉ có test tích hợp của `java-api` phủ.
+
+## Ghi lại từ ticket 0039 (chi tiết user `GET /users/{id}`, ADR 0025; làm sau)
+- **Ánh xạ 503 khi DB dừng thật** (QA F-1, P2, kế thừa như 0033/0034/0038): request đầu lấy kết nối cũ trong pool ra `500` (`JpaSystemException` "Unable to rollback"), các request sau `503` sau 30 giây (Hikari `connectionTimeout`). Ticket sửa chung: ánh xạ `JpaSystemException`/`TransactionException` do mất kết nối (SQLSTATE 57P01, 08xxx) sang 503 và rút ngắn timeout. Case UD-26/UL-32 nên thêm bước dừng DB thật.
+- **Log truy cập ghi đường dẫn thô** (`CorrelationFilter`): `id` sai hiện trong dòng `GET /api/v1/users/<id> -> 400`. QA đánh giá không phải rò rỉ (không thể giả mạo dòng log, bị cắt khi quá dài, không ghi query/token/email); cân nhắc che đường dẫn nếu sau này có `id` nhạy cảm.
+- **Đường dẫn lạ ra 401 thay vì 400/405:** `;x=1`, `%0A`, `%252d`, dấu `/` cuối, và method sai trên `/users/{id}` ra `401 UNAUTHORIZED` (qua `/error` + `denyAll`); `%00`, `%2F` ra HTML 400 của Tomcat. Không lộ dữ liệu. `/api/v1/users/` (đoạn rỗng) nay là 404 cho ADMIN.
+- **Test pin thứ tự `roles`** (QA M10): chưa test nào khóa thứ tự; rủi ro thấp.

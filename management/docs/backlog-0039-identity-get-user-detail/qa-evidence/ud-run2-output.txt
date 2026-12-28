@@ -1,0 +1,17 @@
+opaque len 43
+PASS UD-07 | refresh-shaped opaque 43-char: 401 UNSUPPORTED_TOKEN_TYPE
+  missing claim ['roles'] -> 401 UNSUPPORTED_TOKEN_TYPE
+  missing claim ['perms'] -> 401 UNSUPPORTED_TOKEN_TYPE
+  missing claim ['aud'] -> 401 INVALID_ACCESS_TOKEN
+  missing claim ['iss'] -> 401 INVALID_ACCESS_TOKEN
+  missing claim ['sub'] -> 401 INVALID_ACCESS_TOKEN
+  wrong iss -> 401 INVALID_ACCESS_TOKEN
+PASS QA-01 | alg=none token -> 401 INVALID_ACCESS_TOKEN
+PASS UD-16 | exact key whitelist on 5 users (LOCKED user has failed_login_attempts=3 and locked_until set in DB): extra keys=[] forbidden-token hits=[]; scanned word 'password' only matches key passwordChangedAt
+PASS UD-29 | ADMIN-claim token whose sub=704312c2 is a LOCKED user (customer02): 200 (ADR 0024 behavior: still valid until exp)
+  token sub of nonexistent user -> 200
+  DB down -> 500 INTERNAL_SERVER_ERROR 0.0s no-cache, no-store, max-age=0, must-revalidate {"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-28T07:26:36.475Z"}
+  DB down, bad id -> 400 INVALID_UUID
+  DB down, customer -> 403 FORBIDDEN
+FAIL UD-26 | real DB stop: detail (500, 'INTERNAL_SERVER_ERROR'); bad id (no DB needed) 400; customer 403; after restart 200
+FAILS: ['UD-26']

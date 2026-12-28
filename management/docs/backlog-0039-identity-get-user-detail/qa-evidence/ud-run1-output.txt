@@ -1,0 +1,103 @@
+PASS UD-01 | 200 keys=['createdAt', 'email', 'id', 'lastLoginAt', 'passwordChangedAt', 'roles', 'status', 'updatedAt', 'username'] cache-control='no-store' body={"success":true,"data":{"id":"67d5eabe-ad71-4464-8a6e-041eafe68457","username":"customer01","email":"customer01@example.com","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"2026-12-03T00:00:00Z","updatedAt":"2026-12-20T10:11:12Z","lastLoginAt":"2026-12-22T04:05:06Z","passwordChangedAt":"2026-12-21T01:02:03Z"},"timestamp":"2026-12-28T07:39:13.337Z"}
+PASS UD-21 | ISO UTC Z: {"id": "67d5eabe-ad71-4464-8a6e-041eafe68457", "username": "customer01", "email": "customer01@example.com", "status": "ACTIVE", "roles": ["CUSTOMER"], "createdAt": "2026-12-03T00:00:00Z", "updatedAt": "2026-12-20T10:11:12Z", "lastLoginAt": "2026-12-22T04:05:06Z", "passwordChangedAt": "2026-12-21T01:02:03Z"}
+PASS UD-02 | 200 LOCKED
+PASS UD-03 | 200 DISABLED roles=['CUSTOMER', 'STAFF']
+PASS UD-04 | 401 MISSING_ACCESS_TOKEN
+  note auth='Basic abc' -> 401 MISSING_ACCESS_TOKEN
+  note auth='Token x' -> 401 MISSING_ACCESS_TOKEN
+PASS UD-05 | garbage (401, 'INVALID_ACCESS_TOKEN'), wrong-sig 401,INVALID_ACCESS_TOKEN
+PASS UD-06 | 401 ACCESS_TOKEN_EXPIRED
+  refresh-shaped(typ claims) -> 200 None
+  (superseded by run2 UD-07) False refresh-shaped token 200 None
+PASS UD-08 | 403 FORBIDDEN body={"success":false,"error":{"code":"FORBIDDEN","message":"Bạn không có quyền thực hiện thao tác này","details":{}},"timestamp":"2026-12-28T07:39:13.380Z"}
+  perms=[] -> 403 FORBIDDEN
+  perms=['USER:READ'] -> 403 FORBIDDEN
+  perms=['user:update'] -> 403 FORBIDDEN
+  perms=['user:read '] -> 403 FORBIDDEN
+PASS UD-09:abc | 400 INVALID_UUID msg='Mã người dùng không đúng định dạng UUID'
+PASS UD-09:123 | 400 INVALID_UUID msg='Mã người dùng không đúng định dạng UUID'
+PASS UD-09:550e8400-e29b-41d4-a716-44665544000 | 400 INVALID_UUID msg='Mã người dùng không đúng định dạng UUID'
+PASS UD-09:550e8400e29b41d4a716446655440000 | 400 INVALID_UUID msg='Mã người dùng không đúng định dạng UUID'
+PASS UD-10:cbecd1e4-0d6d-4065-b5eb-6b50ab1ac35f | 404 USER_NOT_FOUND {"success":false,"error":{"code":"USER_NOT_FOUND","message":"Không tìm thấy người dùng","details":{}},"timestamp":"2026-12-28T07:39:13.395Z"}
+PASS UD-10:00000000-0000-0000-0000-000000000000 | 404 USER_NOT_FOUND {"success":false,"error":{"code":"USER_NOT_FOUND","message":"Không tìm thấy người dùng","details":{}},"timestamp":"2026-12-28T07:39:13.397Z"}
+PASS UD-11 | deleted vs random: 404/404 same message=True
+PASS UD-12 | ['CUSTOMER', 'STAFF']
+PASS UD-13 | roles=[]
+PASS UD-14 | lastLoginAt=None key present
+PASS UD-15 | passwordChangedAt=None
+  (superseded by run2 UD-16, key whitelist) scan 5 bodies for sensitive words: hits=[('67d5eabe-ad71-4464-8a6e-041eafe68457', 'password'), ('704312c2-e547-45d8-99c8-cf43c9aff226', 'password'), ('704312c2-e547-45d8-99c8-cf43c9aff226', 'locked'), ('9bfda49e-ea14-4f52-911e-0191486a735b', 'password'), ('0acb4da8-9d12-47df-bbd2-1cf15e9ea286', 'password'), ('549c7a89-40fc-42c9-bfdb-27a01cc2c72d', 'password')]
+PASS UD-17 | [('200', 200, 'no-store'), ('400', 400, 'no-cache, no-store, max-age=0, must-revalidate'), ('401', 401, 'no-cache, no-store, max-age=0, must-revalidate'), ('401exp', 401, 'no-cache, no-store, max-age=0, must-revalidate'), ('403', 403, 'no-cache, no-store, max-age=0, must-revalidate'), ('404', 404, 'no-cache, no-store, max-age=0, must-revalidate')]
+PASS UD-22 | missing+token 400 CLIENT_MESSAGE_ID_INVALID; missing no token 400 CLIENT_MESSAGE_ID_INVALID; malformed 400 CLIENT_MESSAGE_ID_INVALID; cache-control(400 CMID)=None
+PASS UD-18 | abc 403, random 403, real 403 identical messages
+PASS UD-19 | no token 401 MISSING_ACCESS_TOKEN; expired 401 ACCESS_TOKEN_EXPIRED
+PASS UD-20 | ghost01 (soft-deleted role GHOST + revoked STAFF link)=['CUSTOMER']; revoked01 (only revoked STAFF link)=[]
+PASS UD-24:upper | uppercase -> 200 id lowercase=True
+PASS UD-24:mixed | 200
+  UD-24:braces           -> 400 INVALID_UUID ctype=application/json cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"INVALID_UUID","message":"Mã người dùng không đúng định d'
+PASS UD-24:braces | 400 INVALID_UUID
+  UD-24:trailing-space   -> 400 INVALID_UUID ctype=application/json cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"INVALID_UUID","message":"Mã người dùng không đúng định d'
+PASS UD-24:trailing-space | 400 INVALID_UUID
+  UD-24:leading-space    -> 400 INVALID_UUID ctype=application/json cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"INVALID_UUID","message":"Mã người dùng không đúng định d'
+PASS UD-24:leading-space | 400 INVALID_UUID
+  UD-24:plus             -> 400 INVALID_UUID ctype=application/json cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"INVALID_UUID","message":"Mã người dùng không đúng định d'
+PASS UD-24:plus | 400 INVALID_UUID
+  UD-24:1-1-1-1-1        -> 400 INVALID_UUID ctype=application/json cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"INVALID_UUID","message":"Mã người dùng không đúng định d'
+PASS UD-24:1-1-1-1-1 | 400 INVALID_UUID
+  UD-24:nonascii-digit   -> 400 INVALID_UUID ctype=application/json cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"INVALID_UUID","message":"Mã người dùng không đúng định d'
+PASS UD-24:nonascii-digit | 400 INVALID_UUID
+  UD-24:fullwidth        -> 400 INVALID_UUID ctype=application/json cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"INVALID_UUID","message":"Mã người dùng không đúng định d'
+PASS UD-24:fullwidth | 400 INVALID_UUID
+  UD-24:urn              -> 400 INVALID_UUID ctype=application/json cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"INVALID_UUID","message":"Mã người dùng không đúng định d'
+PASS UD-24:urn | 400 INVALID_UUID
+  UD-24:trailing-nl      -> 401 UNAUTHORIZED ctype=application/json;charset=UTF-8 cc=None body[:90]='{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện '
+PASS UD-24:trailing-nl | 401 UNAUTHORIZED
+  UD-24:trailing-tab     -> 400 INVALID_UUID ctype=application/json cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"INVALID_UUID","message":"Mã người dùng không đúng định d'
+PASS UD-24:trailing-tab | 400 INVALID_UUID
+  UD-24:dot              -> 400 INVALID_UUID ctype=application/json cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"INVALID_UUID","message":"Mã người dùng không đúng định d'
+PASS UD-24:dot | 400 INVALID_UUID
+  UD-24:upper-g          -> 400 INVALID_UUID ctype=application/json cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"INVALID_UUID","message":"Mã người dùng không đúng định d'
+PASS UD-24:upper-g | 400 INVALID_UUID
+  UD-24:double-enc-dash  -> 401 UNAUTHORIZED ctype=application/json;charset=UTF-8 cc=None body[:90]='{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện '
+PASS UD-24:double-enc-dash | 401 UNAUTHORIZED
+  UD-24:percent-dash     -> 200 None ctype=application/json cc='no-store' body[:90]='{"success":true,"data":{"id":"67d5eabe-ad71-4464-8a6e-041eafe68457","username":"customer01'
+PASS UD-24:percent-dash | 200 None
+  UD-24:long             -> 400 INVALID_UUID ctype=application/json cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"INVALID_UUID","message":"Mã người dùng không đúng định d'
+PASS UD-24:long | 400 INVALID_UUID
+  UD-24:semicolon        -> 401 UNAUTHORIZED ctype=application/json;charset=UTF-8 cc=None body[:90]='{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện '
+PASS UD-24:semicolon | 401 UNAUTHORIZED
+  UD-24:trailing-slash   -> 401 UNAUTHORIZED ctype=application/json;charset=UTF-8 cc='no-cache, no-store, max-age=0, must-revalidate' body[:90]='{"success":false,"error":{"code":"UNAUTHORIZED","message":"Bạn cần đăng nhập để thực hiện '
+PASS UD-24:trailing-slash | 401 UNAUTHORIZED
+  UD-24:nul              -> 400 None ctype=text/html;charset=utf-8 cc=None body[:90]='<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style ty'
+PASS UD-24:nul | 400 None
+  UD-24:nul-suffix       -> 400 None ctype=text/html;charset=utf-8 cc=None body[:90]='<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style ty'
+PASS UD-24:nul-suffix | 400 None
+  UD-24:slash-enc        -> 400 None ctype=text/html;charset=utf-8 cc=None body[:90]='<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style ty'
+PASS UD-24:slash-enc | 400 None
+  UD-24:dotdot           -> 400 None ctype=text/html;charset=utf-8 cc=None body[:90]='<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style ty'
+PASS UD-24:dotdot | 400 None
+PASS UD-25 | 200 id=True
+  UD-23 POST admin -> 401 UNAUTHORIZED
+PASS UD-23:POST:admin | 401 UNAUTHORIZED
+  UD-23 POST none -> 401 UNAUTHORIZED
+PASS UD-23:POST:none | 401 UNAUTHORIZED
+  UD-23 PUT admin -> 401 UNAUTHORIZED
+PASS UD-23:PUT:admin | 401 UNAUTHORIZED
+  UD-23 PUT none -> 401 UNAUTHORIZED
+PASS UD-23:PUT:none | 401 UNAUTHORIZED
+  UD-23 DELETE admin -> 401 UNAUTHORIZED
+PASS UD-23:DELETE:admin | 401 UNAUTHORIZED
+  UD-23 DELETE none -> 401 UNAUTHORIZED
+PASS UD-23:DELETE:none | 401 UNAUTHORIZED
+  UD-23 PATCH admin -> 401 UNAUTHORIZED
+PASS UD-23:PATCH:admin | 401 UNAUTHORIZED
+  UD-23 PATCH none -> 401 UNAUTHORIZED
+PASS UD-23:PATCH:none | 401 UNAUTHORIZED
+deeper:
+   -8a6e-041eafe68457/roles admin 401 UNAUTHORIZED
+   -8a6e-041eafe68457/roles none 401 UNAUTHORIZED
+   64-8a6e-041eafe68457/x/y admin 401 UNAUTHORIZED
+   64-8a6e-041eafe68457/x/y none 401 UNAUTHORIZED
+   /api/v1/users/search/x admin 401 UNAUTHORIZED
+   /api/v1/users/search/x none 401 UNAUTHORIZED
+post-state: 63|62|2026-12-28 07:37:57.643148+00 2026-12-20 10:11:12+00
+FAILS: []

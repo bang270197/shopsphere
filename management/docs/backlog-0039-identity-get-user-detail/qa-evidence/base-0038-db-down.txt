@@ -1,0 +1,3 @@
+warm GET /users -> 200
+BASELINE(0038, HEAD) DB stopped GET /users call 0 -> 500 INTERNAL_SERVER_ERROR 0.0s
+BASELINE(0038, HEAD) DB stopped GET /users call 1 -> 503 SERVICE_UNAVAILABLE 30.0s

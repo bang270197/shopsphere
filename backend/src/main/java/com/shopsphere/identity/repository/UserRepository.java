@@ -17,6 +17,13 @@ import org.springframework.data.repository.query.Param;
  */
 public interface UserRepository extends JpaRepository<User, UUID> {
 
+    /**
+     * Tìm tài khoản theo id, <b>loại tài khoản đã xóa mềm</b> (ticket 0039): điều kiện {@code deleted_at IS NULL} nằm tường
+     * minh trong tên phương thức, thêm một lớp phòng thủ bên cạnh {@code @SQLRestriction} trên {@link User}. Không lọc
+     * theo {@code status}: {@code LOCKED} và {@code DISABLED} vẫn được trả. Truy vấn đọc thường, không khóa.
+     */
+    Optional<User> findByIdAndDeletedAtIsNull(UUID id);
+
     /** Tìm tài khoản chưa xóa theo email, không phân biệt hoa/thường. */
     Optional<User> findByEmailIgnoreCaseAndDeletedAtIsNull(String email);
 

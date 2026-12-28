@@ -27,8 +27,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Bảo mật nền: stateless, mở health, đăng ký, đăng nhập và sinh CAPTCHA; đăng xuất, {@code GET /auth/me}, đổi mật khẩu và {@code GET /users} (kèm quyền
- * {@code user:read}) yêu cầu access token Bearer (bộ xác thực tối thiểu, ADR 0020, 0021, 0022, 0024, chỉ áp cho bốn đường dẫn này); từ chối mọi thứ còn lại cho tới khi có ticket xác thực (lát 4); 401/403 dạng bao.
+ * Bảo mật nền: stateless, mở health, đăng ký, đăng nhập và sinh CAPTCHA; đăng xuất, {@code GET /auth/me}, đổi mật khẩu và {@code GET /users} và {@code GET /users/{id}} (kèm quyền
+ * {@code user:read}) yêu cầu access token Bearer (bộ xác thực tối thiểu, ADR 0020, 0021, 0022, 0024, 0025, chỉ áp cho các đường dẫn này); từ chối mọi thứ còn lại cho tới khi có ticket xác thực (lát 4); 401/403 dạng bao.
  */
 @Configuration
 @EnableMethodSecurity
@@ -45,6 +45,9 @@ public class SecurityConfig {
 
     /** Danh sách user: chỉ GET, cần Bearer và quyền {@code user:read} trong claim {@code perms} (ticket 0038, ADR 0024 điểm 1). */
     private static final String USERS_PATH = "/api/v1/users";
+
+    /** Chi tiết user: đúng một đoạn sau {@code /users}, chỉ GET, cùng quyền {@code user:read} (ticket 0039, ADR 0025 điểm 3). */
+    private static final String USER_DETAIL_PATH = "/api/v1/users/*";
 
     /** Mã quyền xem danh sách user (khớp {@code PermissionCode.USER_READ}; {@code common} không phụ thuộc module identity). */
     private static final String USER_READ_AUTHORITY = "user:read";
@@ -86,13 +89,16 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, CHANGE_PASSWORD_PATH).authenticated()
                         // Danh sách user (ticket 0038): quyền kiểm bằng claim perms, không tra DB; thiếu quyền → 403 FORBIDDEN dạng bao.
                         .requestMatchers(HttpMethod.GET, USERS_PATH).hasAuthority(USER_READ_AUTHORITY)
+                        // Chi tiết user (ticket 0039): cùng quyền user:read; 403 đến trước kiểm UUID và tra DB (ADR 0025 điểm 3).
+                        .requestMatchers(HttpMethod.GET, USER_DETAIL_PATH).hasAuthority(USER_READ_AUTHORITY)
                         .anyRequest().denyAll())
                 .addFilterBefore(new BearerAuthenticationFilter(verifier,
                         new OrRequestMatcher(
                                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, LOGOUT_PATH),
                                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, ME_PATH),
                                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, CHANGE_PASSWORD_PATH),
-                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, USERS_PATH)),
+                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, USERS_PATH),
+                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, USER_DETAIL_PATH)),
                         entryPoint), AuthorizationFilter.class)
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(entryPoint)

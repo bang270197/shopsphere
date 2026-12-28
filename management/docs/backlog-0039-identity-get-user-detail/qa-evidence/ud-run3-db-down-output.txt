@@ -1,0 +1,10 @@
+  call 0 exc TimeoutError 40.0s
+  paused DB call 1 -> 503 SERVICE_UNAVAILABLE 30.1s
+  paused DB call 2 -> 503 SERVICE_UNAVAILABLE 30.0s
+  paused DB call 3 -> 503 SERVICE_UNAVAILABLE 30.0s
+  after unpause 200
+  stopped DB call 0 -> 500 INTERNAL_SERVER_ERROR 0.0s
+  stopped DB call 1 -> 503 SERVICE_UNAVAILABLE 30.0s
+  stopped DB call 2 -> 503 SERVICE_UNAVAILABLE 30.0s
+  stopped DB call 3 -> 503 SERVICE_UNAVAILABLE 30.0s
+  after restart 200

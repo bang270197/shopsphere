@@ -75,6 +75,16 @@ public enum ErrorCode {
             "Tài khoản của bạn không còn hoạt động, vui lòng liên hệ quản trị viên"),
     /** Không tìm thấy tài nguyên hoặc đường dẫn. */
     NOT_FOUND("NOT_FOUND", HttpStatus.NOT_FOUND, "Không tìm thấy tài nguyên yêu cầu"),
+    /**
+     * Chi tiết user: không có tài khoản với id này hoặc đã xóa mềm (ticket 0039, ADR 0025 điểm 1). Đứng sau {@link #NOT_FOUND}
+     * để 404 của framework vẫn quy về {@code NOT_FOUND}. Chỉ người có {@code user:read} thấy mã này (403 đến trước).
+     */
+    USER_NOT_FOUND("USER_NOT_FOUND", HttpStatus.NOT_FOUND, "Không tìm thấy người dùng"),
+    /**
+     * Chi tiết user: {@code id} trên đường dẫn không đúng định dạng UUID (ticket 0039, ADR 0025 điểm 1). Đứng sau
+     * {@link #VALIDATION_ERROR} để 400 của framework vẫn quy về {@code VALIDATION_ERROR}; thông điệp không echo giá trị gửi lên.
+     */
+    INVALID_UUID("INVALID_UUID", HttpStatus.BAD_REQUEST, "Mã người dùng không đúng định dạng UUID"),
     /** Phương thức HTTP không được hỗ trợ cho đường dẫn này. */
     METHOD_NOT_ALLOWED("METHOD_NOT_ALLOWED", HttpStatus.METHOD_NOT_ALLOWED,
             "Phương thức HTTP không được hỗ trợ cho đường dẫn này"),

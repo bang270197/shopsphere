@@ -25,6 +25,7 @@ import com.shopsphere.identity.service.AuthLogoutService;
 import com.shopsphere.identity.service.AuthRegistrationService;
 import com.shopsphere.identity.service.CaptchaService;
 import com.shopsphere.identity.service.JwtTokenService;
+import com.shopsphere.identity.service.UserDetailService;
 import com.shopsphere.identity.service.UserListService;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -60,6 +61,7 @@ class UserListSecurityTest {
     @MockitoBean AuthChangePasswordService changePasswordService;
     @MockitoBean CaptchaService captchaService;
     @MockitoBean UserListService userListService;
+    @MockitoBean UserDetailService userDetailService;
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
@@ -150,8 +152,9 @@ class UserListSecurityTest {
 
         assertThat(mvc.perform(post("/api/v1/users").header(HttpHeaders.AUTHORIZATION, bearer)).andReturn()
                 .getResponse().getStatus()).isIn(401, 403);
-        assertThat(mvc.perform(get("/api/v1/users/" + UUID.randomUUID()).header(HttpHeaders.AUTHORIZATION, bearer))
-                .andReturn().getResponse().getStatus()).isIn(401, 403);
+        // GET /users/{id} đã được mở cho user:read ở ticket 0039; đường dẫn sâu hơn thì vẫn bị từ chối.
+        assertThat(mvc.perform(get("/api/v1/users/" + UUID.randomUUID() + "/roles")
+                .header(HttpHeaders.AUTHORIZATION, bearer)).andReturn().getResponse().getStatus()).isIn(401, 403);
         verify(userListService, never()).list(any());
     }
 
