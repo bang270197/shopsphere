@@ -37,4 +37,11 @@ Backend `java-api`, HTTP thật trên Postgres 16. Mọi request có `X-Client-M
 | UD-26 | P1 | DB lỗi hạ tầng (giả lập ở repository) | Gọi API | `503 SERVICE_UNAVAILABLE` dạng bao; lỗi khác `500` |
 | UD-27 | P1 | — | Quét log ứng dụng sau các ca | Không có token, `Authorization`, giá trị `id` sai trong thông điệp lỗi trả client |
 | UD-28 | P1 | — | Chạy ArchUnit + `ModuleBoundaryTest` | Xanh; 0038 (`GET /users`) không bị hồi quy |
+| UD-30 | P0 | ADMIN (`user:read`) | `POST/PUT/PATCH/DELETE /users/{id}` | `405 METHOD_NOT_ALLOWED` dạng bao, header `Allow: GET`, `Cache-Control: no-store`; dữ liệu không đổi |
+| UD-31 | P0 | Không token / token rác / hết hạn | Method sai trên `/users/{id}` | `401` với mã token như cũ (không `405`, không `Allow`) |
+| UD-32 | P0 | CUSTOMER (không `user:read`) | Method sai trên `/users/{id}` | `403 FORBIDDEN` (không `405`, không `Allow`) |
+| UD-33 | P1 | ADMIN | Method sai + `id` sai định dạng (`POST /users/abc`) | `405` (không `INVALID_UUID`) |
+| UD-34 | P1 | ADMIN | Mọi method trên `/users/{uuid}/roles`, `/users/x/y`, `/users/search/x` | `401`/`403`/`404`, không bao giờ `405` (không lộ route) |
+| UD-35 | P0 | Như UD-30..32 | Method sai trên `/users` (0038) | ADMIN `405` + `Allow: GET`; CUSTOMER `403`; không token `401`; không tạo/sửa/xóa user |
+| UD-36 | P1 | ADMIN | Trường hợp lạ `%00`, `;x=1`, `%0A`, `%252d`, `/` cuối | Giữ như cũ (Tomcat 400 HTML hoặc `401` bao); không đổi do bổ sung 405 |
 | UD-29 | P0 | Token ADMIN cũ của user đã bị khóa | Gọi API | Hành vi như ADR 0024 (token còn hạn vẫn `200`); ghi nhận |

@@ -18,6 +18,7 @@ Triển khai đúng design, trừ các mặc định PM chốt (không đổi h�
 7. **`Cache-Control: no-store`** cho cả `200` và lỗi do controller/Spring Security; riêng `400 CLIENT_MESSAGE_ID_INVALID` từ `CorrelationFilter` chưa có (đã ghi ở CANDIDATES từ 0038).
 8. **Bắt buộc `X-Client-Message-Id`** như mọi `/api/**` (ADR 0018); thiếu → 400 `CLIENT_MESSAGE_ID_INVALID` trước 401.
 9. Không migration (cần thì dừng và hỏi); không trả Entity; roles lấy qua truy vấn sẵn có của 0038.
+10. **Bổ sung sau QA (Owner chốt 2026-12-28):** (a) method sai trên `/api/v1/users` và `/api/v1/users/{id}` trả `405 METHOD_NOT_ALLOWED` dạng bao kèm header `Allow`, không còn `401` do `denyAll`; thứ tự: không token → 401, thiếu `user:read` → 403, rồi mới 405 (người chưa xác thực/không quyền không biết route tồn tại); (b) lỗi `500` thay vì `503` khi DB dừng thật (QA F-1) được chấp nhận như 0033/0034/0038, không sửa.
 
 ## Consequences
 - Đổi quyền hoặc vô hiệu hóa/xóa một ADMIN chỉ có hiệu lực sau khi access token hết hạn (tối đa 15 phút), cùng mức ADR 0024.

@@ -59,13 +59,16 @@
 | 401 | `UNSUPPORTED_TOKEN_TYPE` | refresh token dùng làm Bearer, hoặc thiếu `roles`/`perms` |
 | 403 | `FORBIDDEN` | token hợp lệ nhưng `perms` thiếu `user:read`; đến trước 400/404 |
 | 400 | `INVALID_UUID` (mới) | `id` sai định dạng; không echo giá trị |
+| 405 | `METHOD_NOT_ALLOWED` | method khác `GET` trên `/users/{id}` (và `/users`) khi token hợp lệ **và** có `user:read`; kèm header `Allow: GET`, `Cache-Control: no-store`; không chạm dữ liệu (ADR 0025 điểm 10a) |
 | 404 | `USER_NOT_FOUND` (mới) | không có user hoặc đã xóa mềm (cùng một phản hồi) |
 | 500 | `INTERNAL_SERVER_ERROR` | lỗi bất ngờ |
 | 503 | `SERVICE_UNAVAILABLE` | DB tạm thời không khả dụng |
 
   **Không có `429`** (hoãn sang ticket 0036; `TOO_MANY_REQUESTS` đã khai báo nhưng chưa dùng).
 - **Idempotency / side effects:** GET thuần đọc, an toàn gọi lại.
-- **Các method khác** (`POST/PUT/PATCH/DELETE` trên `/users/{id}`) và đường dẫn sâu hơn (`/users/{id}/x`) vẫn `denyAll`: thực tế nhận `401 UNAUTHORIZED` (không phải `405`), không đổi dữ liệu; chọn mặc định an toàn của cấu hình hiện có (ADR 0025).
+- **Các method khác** (`POST/PUT/PATCH/DELETE`, ...) trên `/users/{id}` và `/users` (ADR 0025 điểm 10a, Owner chốt 2026-12-28): thứ tự **401 → 403 → 405**. Không token / token sai → mã `401` của token như cũ; token hợp lệ nhưng thiếu `user:read` → `403 FORBIDDEN`; đủ `user:read` → `405 METHOD_NOT_ALLOWED` dạng bao, `Allow: GET`, `Cache-Control: no-store`. `SecurityConfig` mở **mọi method** cho hai matcher `/api/v1/users` và `/api/v1/users/*` bằng `hasAuthority("user:read")` (cả bộ lọc Bearer áp cho mọi method), rồi Spring MVC ném `HttpRequestMethodNotSupportedException` (controller chỉ có `GET`) và `GlobalExceptionHandler` đổi sang `405` dạng bao; người chưa xác thực hay không có quyền không biết route tồn tại. Không có handler ghi nên dữ liệu không đổi. `ErrorCode.METHOD_NOT_ALLOWED` đã có sẵn (không thêm mã mới).
+- **Đường dẫn sâu hơn** (`/users/{id}/roles`, `/users/x/y`, `/users/search/x`) vẫn `denyAll`: `401`/`403`, không bao giờ `405` (không lộ route).
+- **Ghi nhận phụ:** `HEAD`/`OPTIONS` (không preflight CORS) trên hai đường dẫn này nay đi tiếp tới MVC sau khi qua `401`/`403` như `GET`; không ghi dữ liệu.
 
 ## Sequence diagram
 
@@ -85,7 +88,7 @@ sequenceDiagram
   B->>B: verifyClaims: chữ ký, iss, aud, exp, sub, perms (sai: 401)
   B->>S: Authentication(userId, authorities = perms)
   S->>S: hasAuthority(user:read)? (không: 403 FORBIDDEN)
-  S->>C: tiếp
+  S->>C: tiếp (mọi method; method không phải GET: MVC ném HttpRequestMethodNotSupportedException -> 405 METHOD_NOT_ALLOWED + Allow: GET, không vào controller)
   C->>C: MDC userId; StrictUuid.parse(id) (sai: 400 INVALID_UUID)
   C->>V: getById(uuid) [@PreAuthorize user:read]
   V->>R: read(uuid)
@@ -170,14 +173,17 @@ Tất cả test tích hợp chạy HTTP thật (`RealHttp`) trên Postgres 16 (T
 | — | `userId` MDC được dọn (kể cả sau 404, 400, 401) | `UserDetailMdcCleanupIntegrationTest:51 userIdIsClearedAfterEveryDetailRequest` | pass |
 | — | quyền khai báo khớp `PermissionCode.USER_READ`; transaction chỉ đọc | `UserDetailServiceTest:77 preAuthorizeMatchesPermissionCode`, `UserDetailReaderTest:86 readIsReadOnlyTransactional` | pass |
 | — | hai `ErrorCode` mới (400, 404, tiếng Việt, thứ tự) | `UserDetailErrorCodeTest:14, :25, :36` | pass |
+| UD-30..33 | method sai: có `user:read` → 405 + `Allow: GET` + bao + no-store; không token → 401; thiếu quyền → 403; id sai + method sai → 405 | `UserDetailSecurityTest wrongMethodWithUserReadIs405WithAllow`, `wrongMethodWithoutTokenIs401`, `wrongMethodWithoutUserReadIs403`, `wrongMethodWithMalformedIdIs405`; `UserDetailApiIntegrationTest otherMethodsAreDeniedAndDataUnchanged` | pass |
+| UD-34 | đường dẫn sâu hơn không lộ 405 (mọi method) | `UserDetailSecurityTest deeperPathsAreDeniedNever405` | pass |
+| UD-35 | `/users` (0038): 405 + `Allow: GET` / 403 / 401 | `UserListSecurityTest wrongMethodsFollow401Then403Then405`, `UserListApiIntegrationTest otherMethodsAndSubPathsAreDenied` | pass |
 | UD-28 | kiến trúc: module boundary, controller extends `BaseController`; 0038 không hồi quy | `ModuleBoundaryTest` (3), `ControllerRulesTest` (4), `UserListApiIntegrationTest`, `UserListSecurityTest`, `SecurityEnvelopeTest` | pass |
 
 ## Compatibility & migration
-Không đổi endpoint cũ, không migration. `SecurityConfig` thêm matcher `GET /api/v1/users/*` (một đoạn) vào bộ lọc Bearer và `hasAuthority("user:read")`; đường dẫn sâu hơn và method khác vẫn `denyAll`. `UserController` thêm một method và một dependency (`UserDetailService`); test slice `@WebMvcTest` cần `@MockitoBean UserDetailService` (đã thêm vào `SecurityEnvelopeTest`, `UserListSecurityTest`). Test hồi quy 0038 sửa một điểm: `UserListSecurityTest.otherMethodsAreStillDenied` trước đây khẳng định `GET /users/{uuid}` bị từ chối; nay `GET /users/{uuid}/roles` (sâu hơn) thay thế.
+Không đổi endpoint cũ, không migration. `SecurityConfig` thêm matcher `/api/v1/users/*` (một đoạn) vào bộ lọc Bearer và `hasAuthority("user:read")`; từ bổ sung 405 (2026-12-28) matcher của `/users` và `/users/*` áp cho **mọi method** (method sai → 405 + `Allow: GET` thay cho 401); đường dẫn sâu hơn vẫn `denyAll`. `UserController` thêm một method và một dependency (`UserDetailService`); test slice `@WebMvcTest` cần `@MockitoBean UserDetailService` (đã thêm vào `SecurityEnvelopeTest`, `UserListSecurityTest`). Test hồi quy 0038 sửa một điểm: `UserListSecurityTest.otherMethodsAreStillDenied` trước đây khẳng định `GET /users/{uuid}` bị từ chối; nay `GET /users/{uuid}/roles` (sâu hơn) thay thế.
 
 ## Assumptions & open questions
 1. **Audience:** `AccessTokenVerifier` đã kiểm `aud` (ADR 0020), nên điểm "audience" của design được thỏa; không cần thêm (ADR 0025 điểm 4 không phát sinh). Không thêm vào `CANDIDATES.md`.
-2. **`405` vs `401`:** method khác trên `/users/{id}` nhận `401 UNAUTHORIZED` (do `denyAll` cho đường dẫn/method chưa mở), không phải `405`; giữ mặc định an toàn của cấu hình hiện có, không đổi hợp đồng.
+2. **`405` vs `401` (đã giải quyết):** Owner chốt 2026-12-28 (ADR 0025 điểm 10a): method sai trả `405 METHOD_NOT_ALLOWED` + `Allow: GET` khi đủ quyền, thứ tự 401 → 403 → 405. Điểm 10b: `500` thay vì `503` khi DB dừng thật (QA F-1) được chấp nhận, không sửa.
 3. **`id` thô bị từ chối ở container:** `%00` và vài dạng mã hóa lạ bị Tomcat trả trang HTML `400` (không có bao, không có `X-Request-Id`); thuộc giới hạn container, ghi lại, không sửa.
 4. **Log truy cập:** `CorrelationFilter` ghi đường dẫn thô của mọi request, nên `id` sai (do người gọi đã qua xác thực `user:read` gửi) xuất hiện ở dòng truy cập `GET /api/v1/users/<id> -> 400`; hành vi chung của mọi endpoint, ngoài phạm vi. Thông điệp lỗi trả client và mọi logger khác không chứa giá trị đó.
 5. **MDC trong log lỗi:** `userId` chỉ có trên các dòng log trong lúc controller chạy (service); dòng `GlobalExceptionHandler` cho 400/404 được ghi sau khi controller dọn MDC nên không mang `userId` (cùng mẫu 0038).

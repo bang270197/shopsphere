@@ -367,7 +367,13 @@ class UserListApiIntegrationTest {
     void otherMethodsAndSubPathsAreDenied() throws Exception {
         for (String method : new String[] {"POST", "PUT", "DELETE", "PATCH"}) {
             Response r = RealHttp.send(port, method, USERS, bearer(adminToken()), method.equals("DELETE") ? null : "{}");
-            assertThat(r.status()).as(method).isIn(401, 403, 405);
+            assertThat(r.status()).as(method).isEqualTo(405);
+            assertThat(r.header("Allow")).isEqualTo("GET");
+            assertThat(json(r).path("error").path("code").asText()).isEqualTo("METHOD_NOT_ALLOWED");
+            assertThat(RealHttp.send(port, method, USERS, Map.of(), method.equals("DELETE") ? null : "{}").status())
+                    .as(method + " no token").isEqualTo(401);
+            assertThat(RealHttp.send(port, method, USERS, bearer(jwtTokens.issue(UUID.randomUUID(), List.of("CUSTOMER"), List.of()).value()),
+                    method.equals("DELETE") ? null : "{}").status()).as(method + " customer").isEqualTo(403);
         }
         Response sub = RealHttp.send(port, "GET", USERS + "/" + UUID.randomUUID(), bearer(adminToken()), null);
         assertThat(sub.status()).isIn(401, 403, 404);

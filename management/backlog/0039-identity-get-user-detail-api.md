@@ -1,6 +1,6 @@
 # Backlog 0039: Identity — API chi tiết user `GET /api/v1/users/{id}`
 
-**Status:** Awaiting Owner  ·  **Priority:** High  ·  **Surfaces:** java-api  ·  **Doc tier:** Full  ·  **Doc lead:** java-api  ·  **Test cases:** [docs/backlog-0039-identity-get-user-detail/test-cases.md](../docs/backlog-0039-identity-get-user-detail/test-cases.md)  ·  **Opened:** 2026-12-28
+**Status:** Closed  ·  **Priority:** High  ·  **Surfaces:** java-api  ·  **Doc tier:** Full  ·  **Doc lead:** java-api  ·  **Test cases:** [docs/backlog-0039-identity-get-user-detail/test-cases.md](../docs/backlog-0039-identity-get-user-detail/test-cases.md)  ·  **Opened:** 2026-12-28
 **Epic:** ShopSphere Identity & RBAC (nhóm quản lý user, API thứ hai sau 0038). **Phụ thuộc:** 0038 (đã đóng; dùng lại quyền `user:read` theo claim `perms`, `UserController`, `RoleRepository`).
 
 ## Context / problem
@@ -52,4 +52,20 @@ Theo design + ADR 0025. Tóm tắt:
 6. **UD-17:** `400 CLIENT_MESSAGE_ID_INVALID` không có `no-store` (đúng ADR 0025 điểm 7, đã ở `CANDIDATES.md` từ 0038).
 7. **UD-26:** 503 kiểm bằng giả lập lỗi ở repository (spy), chưa dừng container thật.
 
+**Bổ sung sau QA (Owner chốt 2026-12-28, ADR 0025 điểm 10; ADR không sửa):**
+- **Quyết định 1 (405):** method sai trên `/api/v1/users` và `/api/v1/users/{id}` trả `405 METHOD_NOT_ALLOWED` dạng bao kèm `Allow: GET`, `Cache-Control: no-store`, thay cho `401` do `denyAll`. Thứ tự 401 (không token) → 403 (thiếu `user:read`) → 405 (đủ quyền). Làm: `SecurityConfig` mở mọi method cho hai matcher bằng `hasAuthority("user:read")` và bộ lọc Bearer áp cho mọi method; Spring MVC ném `HttpRequestMethodNotSupportedException`, `GlobalExceptionHandler` có sẵn đổi sang 405 dạng bao (`ErrorCode.METHOD_NOT_ALLOWED` đã tồn tại, không thêm mã, `ErrorCodeTest` không đổi). Đường dẫn sâu hơn vẫn 401/403, không 405. Test mới UD-30..UD-36 (test-cases.md); sửa `UserDetailSecurityTest`, `UserListSecurityTest`, hai test tích hợp; doc, README, coding-conventions đã cập nhật. Điểm lệch 2 ở trên được thay bởi quyết định này.
+- **Quyết định 2 (500 vs 503):** `500` thay vì `503` khi DB dừng thật (QA F-1) được chấp nhận như 0033/0034/0038, không sửa.
+- Kiểm chứng: `sh ./mvnw -B clean verify` (bản sao rsync): `Tests run: 1294, Failures: 0, Errors: 0, Skipped: 0` · `BUILD SUCCESS` (trước đó 1290). Chạy thật (profile dev, Postgres thật): ADMIN `POST /users/{id}` và `DELETE /users` → `405` + `Allow: GET`; CUSTOMER `POST` → `403`; không token `POST` → `401 MISSING_ACCESS_TOKEN`; ADMIN `POST /users/{id}/roles` → `401`.
+- Ghi nhận phụ: `HEAD`/`OPTIONS` (không preflight) trên hai đường dẫn này nay đi qua 401/403 rồi tới MVC như `GET`; không ghi dữ liệu.
+
 **Harness delta:** None.
+
+**Tổng kết đóng (PM, 2026-12-28):**
+- **Files changed:** xem commit của 0039 (mã `common/security`, `common/api/StrictUuid`, `common/error`, module `identity`, test, tài liệu) và commit bổ sung 405.
+- **Verified via:** `sh ./mvnw -B clean verify` xanh, **1294 test**, 0 lỗi (1290 trước bổ sung 405); `qa` chạy 3 lần (1290) + 1 lần hồi quy (1294); HTTP thật trên Postgres 16.
+- **Evidence:** `docs/backlog-0039-identity-get-user-detail/qa-evidence/`; V1–V4 không đổi.
+- **Docs:** `docs/backlog-0039-identity-get-user-detail/` (`use-case.md`, `api-design-java-api.md`, `test-cases.md` UD-01..36).
+- **QA:** PASS 29/29 (UD-01..29) + hồi quy 405 (UD-23 cập nhật, UD-30..36) PASS; mutation 18 + 8 mutant, chỉ M10 (thứ tự `roles`) và W3a (header `Allow` thứ hai, P3) sống ngoài nhóm tương đương; `qa-report.md`.
+- **Owner chốt 2026-12-28 (ADR 0025 điểm 10):** method sai → 405 (đã làm); 500 thay vì 503 khi DB dừng thật chấp nhận (F-1). Tác dụng phụ ghi nhận: `HEAD`/`OPTIONS` có `user:read` đi như GET, QA đánh giá rủi ro thấp.
+- **Việc làm sau:** `CANDIDATES.md` mục 0039; thêm: test `getHeaders("Allow")` kiểm mọi giá trị (QA F-9, P3).
+- **Harness-delta:** none (gợi ý cho brief `qa`: mô tả refresh token là chuỗi opaque 43 ký tự, không phải JWT `typ`; thêm bước dừng DB thật vào case lỗi hạ tầng; dùng `docker exec -i` khi pipe SQL; seed lại dùng đúng mốc thời gian của script) — áp dụng khi viết brief `qa` kế tiếp.

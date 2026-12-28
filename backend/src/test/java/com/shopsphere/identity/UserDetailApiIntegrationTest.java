@@ -458,7 +458,14 @@ class UserDetailApiIntegrationTest {
         for (String method : new String[] {"POST", "PUT", "PATCH", "DELETE"}) {
             Response r = RealHttp.send(port, method, USERS + id, bearer(adminToken()),
                     method.equals("DELETE") ? null : "{}");
-            assertThat(r.status()).as(method).isIn(401, 403, 405);
+            assertThat(r.status()).as(method).isEqualTo(405);
+            assertThat(r.header("Allow")).isEqualTo("GET");
+            assertThat(json(r).path("error").path("code").asText()).isEqualTo("METHOD_NOT_ALLOWED");
+            // Không token → 401, thiếu user:read → 403 (thứ tự 401 → 403 → 405).
+            assertThat(RealHttp.send(port, method, USERS + id, Map.of(), method.equals("DELETE") ? null : "{}")
+                    .status()).as(method + " no token").isEqualTo(401);
+            assertThat(RealHttp.send(port, method, USERS + id, bearer(customerToken()),
+                    method.equals("DELETE") ? null : "{}").status()).as(method + " customer").isEqualTo(403);
         }
         assertThat(RealHttp.send(port, "GET", USERS + id + "/roles", bearer(adminToken()), null).status())
                 .isIn(401, 403, 404);

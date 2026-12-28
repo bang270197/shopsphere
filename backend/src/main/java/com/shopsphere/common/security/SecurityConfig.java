@@ -87,18 +87,20 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, ME_PATH).authenticated()
                         // Đổi mật khẩu (ticket 0034): chỉ POST; trạng thái tài khoản và mật khẩu hiện tại do service kiểm.
                         .requestMatchers(HttpMethod.POST, CHANGE_PASSWORD_PATH).authenticated()
-                        // Danh sách user (ticket 0038): quyền kiểm bằng claim perms, không tra DB; thiếu quyền → 403 FORBIDDEN dạng bao.
-                        .requestMatchers(HttpMethod.GET, USERS_PATH).hasAuthority(USER_READ_AUTHORITY)
-                        // Chi tiết user (ticket 0039): cùng quyền user:read; 403 đến trước kiểm UUID và tra DB (ADR 0025 điểm 3).
-                        .requestMatchers(HttpMethod.GET, USER_DETAIL_PATH).hasAuthority(USER_READ_AUTHORITY)
+                        // Danh sách user (ticket 0038) và chi tiết user (ticket 0039): quyền kiểm bằng claim perms, không tra DB;
+                        // thiếu quyền → 403 FORBIDDEN dạng bao, 403 đến trước kiểm UUID và tra DB (ADR 0025 điểm 3).
+                        // Mọi method (không chỉ GET) đều phải qua Bearer + user:read, rồi Spring MVC mới trả 405 + Allow cho method
+                        // không có handler (ADR 0025 điểm 10): không token → 401, thiếu quyền → 403, đủ quyền → 405. Controller chỉ
+                        // có GET nên không method ghi nào chạm tới dữ liệu. Đường dẫn sâu hơn không khớp hai mẫu này → denyAll.
+                        .requestMatchers(USERS_PATH, USER_DETAIL_PATH).hasAuthority(USER_READ_AUTHORITY)
                         .anyRequest().denyAll())
                 .addFilterBefore(new BearerAuthenticationFilter(verifier,
                         new OrRequestMatcher(
                                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, LOGOUT_PATH),
                                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, ME_PATH),
                                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, CHANGE_PASSWORD_PATH),
-                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, USERS_PATH),
-                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, USER_DETAIL_PATH)),
+                                PathPatternRequestMatcher.withDefaults().matcher(USERS_PATH),
+                                PathPatternRequestMatcher.withDefaults().matcher(USER_DETAIL_PATH)),
                         entryPoint), AuthorizationFilter.class)
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(entryPoint)

@@ -206,18 +206,72 @@ class UserDetailSecurityTest {
         verify(userDetailService).getById(target);
     }
 
-    /** UD-23: POST/PUT/PATCH/DELETE trên /users/{id} và đường dẫn sâu hơn không bao giờ chạm service và không phải 200. */
-    @Test
-    void otherMethodsAndDeeperPathsAreDenied() throws Exception {
-        String bearer = bearer(List.of("user:read"));
-        for (var method : new org.springframework.http.HttpMethod[] {org.springframework.http.HttpMethod.POST,
-                org.springframework.http.HttpMethod.PUT, org.springframework.http.HttpMethod.PATCH,
-                org.springframework.http.HttpMethod.DELETE}) {
-            MvcResult r = mvc.perform(withHeader(MockMvcRequestBuilders.request(method, "/api/v1/users/" + target),
-                    "/api/v1/").header(HttpHeaders.AUTHORIZATION, bearer)).andReturn();
-            assertThat(r.getResponse().getStatus()).as(method.name()).isIn(401, 403, 405);
+    private MvcResult callMethod(org.springframework.http.HttpMethod method, String path, String authorization)
+            throws Exception {
+        var request = withHeader(MockMvcRequestBuilders.request(method, path), "/api/v1/");
+        if (authorization != null) {
+            request = request.header(HttpHeaders.AUTHORIZATION, authorization);
         }
-        assertThat(call(target + "/roles", bearer).getResponse().getStatus()).isIn(401, 403, 404);
+        return mvc.perform(request).andReturn();
+    }
+
+    private static final org.springframework.http.HttpMethod[] WRONG_METHODS = {org.springframework.http.HttpMethod.POST,
+            org.springframework.http.HttpMethod.PUT, org.springframework.http.HttpMethod.PATCH,
+            org.springframework.http.HttpMethod.DELETE};
+
+    /** UD-30: có user:read + method sai trên /users/{id} → 405 METHOD_NOT_ALLOWED dạng bao, Allow: GET, no-store, service không được gọi. */
+    @Test
+    void wrongMethodWithUserReadIs405WithAllow() throws Exception {
+        for (var method : WRONG_METHODS) {
+            MvcResult r = callMethod(method, "/api/v1/users/" + target, bearer(List.of("user:read")));
+            assertError(r, 405, ErrorCode.METHOD_NOT_ALLOWED);
+            assertThat(r.getResponse().getHeader("Allow")).as(method.name()).isEqualTo("GET");
+        }
+        verify(userDetailService, never()).getById(any());
+    }
+
+    /** UD-31: không token + method sai → 401 (các mã token như cũ), không lộ 405. */
+    @Test
+    void wrongMethodWithoutTokenIs401() throws Exception {
+        for (var method : WRONG_METHODS) {
+            MvcResult none = callMethod(method, "/api/v1/users/" + target, null);
+            assertError(none, 401, ErrorCode.MISSING_ACCESS_TOKEN);
+            assertThat(none.getResponse().getHeader("Allow")).isNull();
+            assertError(callMethod(method, "/api/v1/users/" + target, "Bearer abc.def.ghi"), 401,
+                    ErrorCode.INVALID_ACCESS_TOKEN);
+        }
+    }
+
+    /** UD-32: có token nhưng thiếu user:read + method sai → 403 FORBIDDEN, không có Allow. */
+    @Test
+    void wrongMethodWithoutUserReadIs403() throws Exception {
+        for (var method : WRONG_METHODS) {
+            MvcResult r = callMethod(method, "/api/v1/users/" + target, bearer(List.of("product:read")));
+            assertError(r, 403, ErrorCode.FORBIDDEN);
+            assertThat(r.getResponse().getHeader("Allow")).isNull();
+        }
+    }
+
+    /** UD-33: id sai định dạng + method sai → 405 (method đến trước kiểm UUID vì không có handler). */
+    @Test
+    void wrongMethodWithMalformedIdIs405() throws Exception {
+        assertError(callMethod(org.springframework.http.HttpMethod.POST, "/api/v1/users/abc", bearer(List.of("user:read"))),
+                405, ErrorCode.METHOD_NOT_ALLOWED);
+    }
+
+    /** UD-23, UD-34: đường dẫn sâu hơn không lộ 405 dù method nào, và không bao giờ chạm service. */
+    @Test
+    void deeperPathsAreDeniedNever405() throws Exception {
+        String bearer = bearer(List.of("user:read"));
+        for (var method : new org.springframework.http.HttpMethod[] {org.springframework.http.HttpMethod.GET,
+                org.springframework.http.HttpMethod.POST, org.springframework.http.HttpMethod.PUT,
+                org.springframework.http.HttpMethod.PATCH, org.springframework.http.HttpMethod.DELETE}) {
+            for (String path : new String[] {"/api/v1/users/" + target + "/roles", "/api/v1/users/x/y",
+                    "/api/v1/users/search/x"}) {
+                assertThat(callMethod(method, path, bearer).getResponse().getStatus()).as(method + " " + path)
+                        .isIn(401, 403, 404);
+            }
+        }
         verify(userDetailService, never()).getById(any());
     }
 }

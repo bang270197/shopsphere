@@ -7,7 +7,7 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static com.shopsphere.support.TestClientMessageId.get;
-import static com.shopsphere.support.TestClientMessageId.post;
+import static com.shopsphere.support.TestClientMessageId.withHeader;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -41,6 +41,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.MvcResult;
 
 /**
@@ -145,16 +146,33 @@ class UserListSecurityTest {
         verify(userListService).list(any());
     }
 
-    /** Các method khác trên /users vẫn bị từ chối (không có API ghi); POST không qua bộ xác thực Bearer nên là 401. */
+    /** UD-35: có user:read + method sai trên /users → 405 METHOD_NOT_ALLOWED dạng bao, Allow: GET, no-store; thiếu quyền → 403; không token → 401. */
     @Test
-    void otherMethodsAreStillDenied() throws Exception {
-        String bearer = "Bearer " + token(List.of("user:read"));
-
-        assertThat(mvc.perform(post("/api/v1/users").header(HttpHeaders.AUTHORIZATION, bearer)).andReturn()
-                .getResponse().getStatus()).isIn(401, 403);
-        // GET /users/{id} đã được mở cho user:read ở ticket 0039; đường dẫn sâu hơn thì vẫn bị từ chối.
+    void wrongMethodsFollow401Then403Then405() throws Exception {
+        String ok = "Bearer " + token(List.of("user:read"));
+        String noPerm = "Bearer " + token(List.of("product:read"));
+        for (var method : new org.springframework.http.HttpMethod[] {org.springframework.http.HttpMethod.POST,
+                org.springframework.http.HttpMethod.PUT, org.springframework.http.HttpMethod.PATCH,
+                org.springframework.http.HttpMethod.DELETE}) {
+            var allowed = mvc.perform(withHeader(MockMvcRequestBuilders.request(method, "/api/v1/users"), "/api/v1/")
+                    .header(HttpHeaders.AUTHORIZATION, ok)).andReturn().getResponse();
+            assertThat(allowed.getStatus()).as(method.name()).isEqualTo(405);
+            assertThat(allowed.getHeader("Allow")).isEqualTo("GET");
+            assertThat(allowed.getHeader("Cache-Control")).contains("no-store");
+            assertThat(allowed.getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
+                    .contains("\"METHOD_NOT_ALLOWED\"");
+            var forbidden = mvc.perform(withHeader(MockMvcRequestBuilders.request(method, "/api/v1/users"), "/api/v1/")
+                    .header(HttpHeaders.AUTHORIZATION, noPerm)).andReturn().getResponse();
+            assertThat(forbidden.getStatus()).as(method.name()).isEqualTo(403);
+            assertThat(forbidden.getHeader("Allow")).isNull();
+            var anonymous = mvc.perform(withHeader(MockMvcRequestBuilders.request(method, "/api/v1/users"), "/api/v1/"))
+                    .andReturn().getResponse();
+            assertThat(anonymous.getStatus()).as(method.name()).isEqualTo(401);
+            assertThat(anonymous.getHeader("Allow")).isNull();
+        }
+        // Đường dẫn sâu hơn vẫn bị chặn như cũ (GET /users/{id} đã mở ở 0039; /roles thì không).
         assertThat(mvc.perform(get("/api/v1/users/" + UUID.randomUUID() + "/roles")
-                .header(HttpHeaders.AUTHORIZATION, bearer)).andReturn().getResponse().getStatus()).isIn(401, 403);
+                .header(HttpHeaders.AUTHORIZATION, ok)).andReturn().getResponse().getStatus()).isIn(401, 403);
         verify(userListService, never()).list(any());
     }
 

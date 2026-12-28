@@ -9,6 +9,7 @@ ADMIN cần xem chi tiết một tài khoản (đã biết `id`, thường từ 
 - **ADMIN**: có `user:read` trong token; xem chi tiết một user.
 - **STAFF / CUSTOMER / token thiếu quyền**: gọi thử, phải nhận 403 bất kể `id` đúng, sai hay không có thật.
 - **Người chưa đăng nhập hoặc token hỏng**: 401 với mã token cụ thể.
+- **Gọi sai method** (`POST/PUT/PATCH/DELETE` trên `/users/{id}` hoặc `/users`; ADR 0025 điểm 10a): không token → 401; có token nhưng thiếu `user:read` → 403; đủ `user:read` → `405 METHOD_NOT_ALLOWED` kèm `Allow: GET`. Đường dẫn sâu hơn không bao giờ ra 405.
 - **Kẻ có token ADMIN bị đánh cắp**: dò từng `id` không giới hạn tốc độ cho tới khi có rate limiting (ticket 0036).
 
 ## Use cases
@@ -47,6 +48,7 @@ flowchart TD
   D -- không --> E3[403 FORBIDDEN]
   D -- có --> F{id đúng 8-4-4-4-12 hex?}
   F -- không --> E4[400 INVALID_UUID]
+  D -- có, nhưng method khác GET --> E6[405 METHOD_NOT_ALLOWED + Allow: GET]
   F -- có --> G{User chưa xóa mềm?}
   G -- không --> E5[404 USER_NOT_FOUND]
   G -- có --> H[Lấy vai trò hiệu lực, map UserDetailResponse]

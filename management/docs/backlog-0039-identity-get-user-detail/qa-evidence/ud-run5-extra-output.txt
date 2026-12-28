@@ -1,0 +1,23 @@
+PASS UD-31 opaque refresh-shaped POST | 401 UNSUPPORTED_TOKEN_TYPE allow=None
+PASS UD-35 opaque POST /users | 401 UNSUPPORTED_TOKEN_TYPE
+PASS UD-31 opaque refresh-shaped PUT | 401 UNSUPPORTED_TOKEN_TYPE allow=None
+PASS UD-35 opaque PUT /users | 401 UNSUPPORTED_TOKEN_TYPE
+PASS UD-31 opaque refresh-shaped PATCH | 401 UNSUPPORTED_TOKEN_TYPE allow=None
+PASS UD-35 opaque PATCH /users | 401 UNSUPPORTED_TOKEN_TYPE
+PASS UD-31 opaque refresh-shaped DELETE | 401 UNSUPPORTED_TOKEN_TYPE allow=None
+PASS UD-35 opaque DELETE /users | 401 UNSUPPORTED_TOKEN_TYPE
+PASS 0038 admin GET list | 200 total=None
+PASS 0038 anon GET list | 401
+PASS 0038 cust GET list | 403
+PASS 0038 expired GET list | 401
+PASS 0038 filters | 200 ['customer02']
+PASS 0038 page=-1 | 400 VALIDATION_ERROR
+PASS 0038 no msg id | 400
+PASS UD-22 no msg id | 400
+PASS 405 w/o msg id -> 400 first | 400
+PASS 405 w/o msg id anon -> 400 first | 400
+PASS health open | 200
+PASS auth/me anon 401 | 401
+info auth/me POST admin -> 401 UNAUTHORIZED None
+info auth/login GET anon -> 401 UNAUTHORIZED None
+TOTAL 20 FAIL 0
