@@ -29,7 +29,7 @@ Environment variables: `SPRING_PROFILES_ACTIVE` (default `dev`), `SERVER_PORT`, 
 ## Conventions worth knowing
 - Controllers declare paths **without** a prefix; every `@RestController` is served under `/api/v1` automatically (`ApiPrefixConfig`, ADR 0015). `/actuator/**` is unchanged and not wrapped.
 - Every response under `/api/v1` is wrapped in `ApiResponse`: success `{ "success": true, "data": ..., "timestamp": ... }`. The API only returns JSON and ignores the request `Accept` header; `Instant` values are ISO-8601 UTC with `Z`, truncated to milliseconds.
-- Everything except `/actuator/health`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/captcha`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` and `POST /api/v1/auth/change-password` (the last three need a Bearer access token) is denied until a feature ticket opens it.
+- Everything except `/actuator/health`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/captcha`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` and `POST /api/v1/auth/change-password` (these three need a Bearer access token) and `GET /api/v1/users` (Bearer token with permission `user:read`) is denied until a feature ticket opens it.
 - Errors always use `{ "success": false, "error": { "code", "message", "details" }, "timestamp": ... }` with the HTTP status of the `ErrorCode`; services throw `ApiException(ErrorCode)`.
 - Cross-module use goes only through a module's `api` package (enforced by `ModuleBoundaryTest`).
 - Flyway: `src/main/resources/db/migration`. The order module's schema is named `orders` (`order` is a reserved SQL word); the Java package stays `com.shopsphere.order`.
@@ -82,6 +82,15 @@ curl -i -X POST http://127.0.0.1:8081/api/v1/auth/change-password \
   -H "Authorization: Bearer $ACCESS_TOKEN" -H 'Content-Type: application/json' -H "X-Client-Message-Id: $ID" \
   -d '{"currentPassword":"StrongPass123","newPassword":"NewPassword456","confirmNewPassword":"NewPassword456"}'
 # 200 {"success":true,"data":{"message":"Đổi mật khẩu thành công","passwordChangedAt":"...","revokedSessions":3},...} + Set-Cookie: refresh_token=; Max-Age=0; ...
+```
+
+## List users (ticket 0038, ADR 0024)
+`GET /api/v1/users?page&size&keyword&status&role` lists accounts for an ADMIN. It needs `Authorization: Bearer <access token>` whose `perms` claim contains `user:read` (the permission is read from the token, not the database, so a permission change applies once the old token expires, at most 15 minutes). `page` is 0-based (default 0), `size` 1..100 (default 20); `keyword` matches username or email (contains, case-insensitive, trimmed, at most 100 characters after trimming else `400 VALIDATION_ERROR`, `%` `_` `\` are literal); `status` is `ACTIVE|LOCKED|DISABLED` (the `users.status` column) and `role` is `ADMIN|STAFF|CUSTOMER`, exact upper case; a bad value or a non-integer `page`/`size` gives `400 VALIDATION_ERROR`; empty `status`/`role`/`keyword` mean no filter. Order is fixed `createdAt DESC, id DESC` (a client `sort` is ignored). Soft-deleted users never appear; `roles` lists only live roles. `200`: `data.items[{id, username, email, status, roles[], createdAt, lastLoginAt|null}]` and `data.pagination{page,size,totalElements,totalPages,hasNext,hasPrevious}` with `Cache-Control: no-store`; a page past the last one is `200` with `items: []`. `401` token codes, `403 FORBIDDEN` (token without `user:read`), `503` when the database is temporarily unavailable. `429` is deferred (ticket 0036).
+```shell
+ID="admin01-$(date -u +%Y%m%d%H%M%S)000"   # macOS: seconds + 000 for the milliseconds
+curl -i "http://127.0.0.1:8081/api/v1/users?page=0&size=20&keyword=customer&status=ACTIVE&role=CUSTOMER" \
+  -H "Authorization: Bearer $ADMIN_ACCESS_TOKEN" -H "X-Client-Message-Id: $ID"
+# 200 {"success":true,"data":{"items":[{"id":"...","username":"customer01","email":"...","status":"ACTIVE","roles":["CUSTOMER"],"createdAt":"...","lastLoginAt":null}],"pagination":{"page":0,"size":20,"totalElements":1,"totalPages":1,"hasNext":false,"hasPrevious":false}},...}
 ```
 
 ## Logging and request correlation (ADR 0018)

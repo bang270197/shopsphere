@@ -1,0 +1,4 @@
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.472 s -- in com.shopsphere.ModuleBoundaryTest
+[INFO] Tests run: 1204, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:39 min

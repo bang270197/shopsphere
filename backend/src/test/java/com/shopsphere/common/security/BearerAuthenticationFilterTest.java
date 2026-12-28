@@ -58,7 +58,7 @@ class BearerAuthenticationFilterTest {
             filter.doFilter(request, response, chain);
             assertThat(response.getStatus()).isEqualTo(200);
         }
-        verify(verifier, never()).verify(anyString());
+        verify(verifier, never()).verifyClaims(anyString());
         verify(entryPoint, never()).commence(any(), any(), any());
     }
 
@@ -66,7 +66,7 @@ class BearerAuthenticationFilterTest {
     @Test
     void validTokenSetsUserIdPrincipalDuringChain() throws Exception {
         UUID userId = UUID.randomUUID();
-        when(verifier.verify("tok.en.value")).thenReturn(userId);
+        when(verifier.verifyClaims("tok.en.value")).thenReturn(new AccessTokenClaims(userId, java.util.Set.of()));
         AtomicReference<Authentication> seen = new AtomicReference<>();
         FilterChain chain = (req, res) -> seen.set(SecurityContextHolder.getContext().getAuthentication());
 
@@ -90,7 +90,7 @@ class BearerAuthenticationFilterTest {
         verify(entryPoint, org.mockito.Mockito.times(5)).commence(any(), any(), captor.capture());
         assertThat(captor.getAllValues()).allSatisfy(e -> assertThat(((AccessTokenException) e).getErrorCode())
                 .isEqualTo(ErrorCode.MISSING_ACCESS_TOKEN));
-        verify(verifier, never()).verify(anyString());
+        verify(verifier, never()).verifyClaims(anyString());
         verify(chain, never()).doFilter(any(), any());
     }
 
@@ -98,7 +98,7 @@ class BearerAuthenticationFilterTest {
     @Test
     void rejectedTokenGoesToEntryPointAndIsNeverLogged() throws Exception {
         String secretToken = "super.secret.token";
-        when(verifier.verify(secretToken)).thenThrow(new AccessTokenException(ErrorCode.ACCESS_TOKEN_EXPIRED));
+        when(verifier.verifyClaims(secretToken)).thenThrow(new AccessTokenException(ErrorCode.ACCESS_TOKEN_EXPIRED));
         FilterChain chain = mock(FilterChain.class);
 
         try (LogCapture logs = new LogCapture()) {
@@ -114,5 +114,20 @@ class BearerAuthenticationFilterTest {
         assertThat(captor.getValue().getMessage()).doesNotContain(secretToken);
         verify(chain, never()).doFilter(any(), any());
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    }
+
+    /** Ticket 0038: các quyền trong claim {@code perms} trở thành authority của Authentication (để kiểm {@code user:read}). */
+    @Test
+    void permissionsBecomeAuthorities() throws Exception {
+        UUID userId = UUID.randomUUID();
+        when(verifier.verifyClaims("tok.en.value"))
+                .thenReturn(new AccessTokenClaims(userId, java.util.Set.of("user:read", "role:manage")));
+        AtomicReference<Authentication> seen = new AtomicReference<>();
+        FilterChain chain = (req, res) -> seen.set(SecurityContextHolder.getContext().getAuthentication());
+
+        filter.doFilter(post("/api/v1/auth/logout", "Bearer tok.en.value"), new MockHttpServletResponse(), chain);
+
+        assertThat(seen.get().getAuthorities()).extracting(Object::toString)
+                .containsExactlyInAnyOrder("user:read", "role:manage");
     }
 }

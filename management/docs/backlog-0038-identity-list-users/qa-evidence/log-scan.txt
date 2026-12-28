@@ -1,0 +1,7 @@
+app.log lines:     1070
+eyJ: 0
+garbage: 0
+Authorization: 12 (only class names AuthorizationManager/AuthorizationFilter in stack traces; header values: 0)
+qa38_dev_signing: 0
+FAKEHASH: 0
+'Bearer' matches are only class names (BearerAuthenticationFilter)

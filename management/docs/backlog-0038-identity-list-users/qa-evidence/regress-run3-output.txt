@@ -1,0 +1,38 @@
+PASS UL-35a | 100 chars -> 200
+PASS UL-35b | 100 + spaces -> 200
+PASS UL-35c | trim still works ['customer01']
+PASS UL-35d | 100 code points (200 UTF-16 units) -> 200
+PASS UL-36d | 101 code points -> 400
+PASS UL-36 101 | 400 VALIDATION_ERROR details={"keyword": "D\u1eef li\u1ec7u kh\u00f4ng h\u1ee3p l\u1ec7"} echo=False
+PASS UL-36 101+spaces | 400 VALIDATION_ERROR details={"keyword": "D\u1eef li\u1ec7u kh\u00f4ng h\u1ee3p l\u1ec7"} echo=False
+PASS UL-36 101 mixed | 400 VALIDATION_ERROR details={"keyword": "D\u1eef li\u1ec7u kh\u00f4ng h\u1ee3p l\u1ec7"} echo=False
+PASS UL-36e | 5000 chars -> 400
+UL-37 observed 400 <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title
+PASS UL-38 status= | 200 total=61
+PASS UL-38 role= | 200 total=61
+PASS UL-38 keyword= | 200 total=61
+PASS UL-38 status=%20&role=%20&keyword=%20 | 200 total=61
+PASS UL-38 status=%20%09&role=&keyword=%20%20%20 | 200 total=61
+PASS REG 403-before-400 page=-1 | 403
+PASS REG 403-before-400 size=500&status=foo | 403
+PASS REG 403-before-400 keyword=aaaaaaaaaaaa | 403
+PASS REG 401 | 401 MISSING_ACCESS_TOKEN
+PASS REG 401 before 400 | 401
+PASS REG expired | 401 ACCESS_TOKEN_EXPIRED
+PASS REG no cmid | 400 CLIENT_MESSAGE_ID_INVALID
+PASS REG default page | 200 {'page': 0, 'size': 20, 'totalElements': 61, 'totalPages': 4, 'hasNext': True, 'hasPrevious': False}
+PASS REG beyond | 200
+PASS REG size101 | 400
+PASS REG pageabc | 400
+PASS REG paging 61 unique | 61/61
+PASS REG status | ['customer02']
+PASS REG status case | 400
+PASS REG role | ['multi01', 'staff01']
+PASS REG role bad | 400
+PASS REG keyword ci | ['customer01']
+PASS REG keyword escape | ['a_b']
+PASS REG NUL | 400
+PASS REG combo | {'page': 1, 'size': 10, 'totalElements': 45, 'totalPages': 5, 'hasNext': True, 'hasPrevious': True}
+PASS REG 100ok + page bad | 400
+FAILS: []
+35 cases

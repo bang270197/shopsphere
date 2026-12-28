@@ -88,3 +88,10 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - **Kiểm thử Refresh vs Change Password** (design mục 9.2) khi làm API refresh (lát 6b).
 - **Ánh xạ 503 sau khi DB dừng đột ngột** (QA-01 của 0033, CP-23 của 0034): `JpaSystemException` "Unable to rollback" không được ánh xạ; chung cho login, logout, `/me`, đổi mật khẩu → mở một ticket sửa chung (SQLState 57P01, 08xxx).
 - **Khóa do đăng nhập sai để status LOCKED đến lần đăng nhập kế tiếp** (mở khóa lười, chỉ ở login): user hết hạn khóa vẫn bị 403 ở `/me` và đổi mật khẩu cho tới khi đăng nhập lại; cân nhắc khi làm lát 4 (`@PreAuthorize`).
+
+## Ghi lại từ ticket 0038 (danh sách user `GET /api/v1/users`, ADR 0024; Owner chốt 2026-12-28: làm sau)
+- **Chỉ mục hiệu năng cho danh sách user:** tìm `keyword` dạng `lower(col) like '%kw%'` không dùng được chỉ mục B-tree hiện có; chưa có chỉ mục `(created_at desc, id desc)` cho sắp xếp cố định. Bảng nhỏ không sao; khi dữ liệu lớn mở một ticket thêm `pg_trgm` (GIN) và chỉ mục sắp xếp (cần migration, Owner duyệt).
+- **Ánh xạ 503 sau khi DB dừng đột ngột** (QA-03 của 0038): lỗi `500` thay vì `503` khi truy vấn bị ngắt giữa chừng (SQLSTATE 57P01); chấp nhận như 0033, gộp vào ticket sửa chung ở mục 0033/0034.
+- **`400 CLIENT_MESSAGE_ID_INVALID` không có `Cache-Control`** (QA-02, kế thừa từ `CorrelationFilter`).
+- **Rate limiting 429 cho `GET /users`:** gộp vào ticket 0036.
+- **Đăng nhập thật qua CAPTCHA chưa thử qua HTTP** trong QA 0038 (token tự ký bằng khóa dev); chỉ có test tích hợp của `java-api` phủ.

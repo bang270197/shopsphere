@@ -6,11 +6,10 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.List;
-import java.util.UUID;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -22,7 +21,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * {@code POST /api/v1/auth/logout}, {@code GET /api/v1/auth/me} (ticket 0033) và {@code POST /api/v1/auth/change-password}
  * (ticket 0034)); mọi request khác đi qua nguyên vẹn nên login/register vẫn công khai kể cả khi mang
  * header {@code Authorization} rác. Token hợp lệ → đặt {@code Authentication} mang {@code userId} (UUID, claim {@code sub})
- * vào {@code SecurityContext}, không có quyền nào (phân quyền là việc của lát 4). Token thiếu hoặc sai → gọi thẳng
+ * vào {@code SecurityContext} cùng các quyền trong claim {@code perms} làm authority (ticket 0038: kiểm {@code user:read} bằng chữ ký token, không tra DB; ADR 0024 điểm 1). Token thiếu hoặc sai → gọi thẳng
  * {@link AuthenticationEntryPoint} với {@link AccessTokenException} để trả 401 dạng bao đúng mã. Không tra DB. Không phải
  * Spring bean (tránh bị đăng ký thêm ở servlet container ngoài chuỗi bảo mật); {@code SecurityConfig} tự dựng.
  * Chuỗi token không bao giờ được ghi log.
@@ -54,9 +53,9 @@ public class BearerAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        UUID userId;
+        AccessTokenClaims claims;
         try {
-            userId = verifier.verify(bearerToken(request));
+            claims = verifier.verifyClaims(bearerToken(request));
         } catch (AccessTokenException e) {
             SecurityContextHolder.clearContext();
             // Chỉ ghi mã lỗi: không bao giờ ghi header Authorization hay token (conventions mục 8).
@@ -65,7 +64,8 @@ public class BearerAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
         SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(userId, null, List.of()));
+        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(claims.userId(), null,
+                claims.permissions().stream().map(SimpleGrantedAuthority::new).toList()));
         SecurityContextHolder.setContext(context);
         chain.doFilter(request, response);
     }

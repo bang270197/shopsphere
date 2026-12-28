@@ -27,8 +27,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Bảo mật nền: stateless, mở health, đăng ký, đăng nhập và sinh CAPTCHA; đăng xuất, {@code GET /auth/me} và đổi mật khẩu yêu cầu access
- * token Bearer (bộ xác thực tối thiểu, ADR 0020, 0021, 0022, chỉ áp cho ba đường dẫn này); từ chối mọi thứ còn lại cho tới khi có ticket xác thực (lát 4); 401/403 dạng bao.
+ * Bảo mật nền: stateless, mở health, đăng ký, đăng nhập và sinh CAPTCHA; đăng xuất, {@code GET /auth/me}, đổi mật khẩu và {@code GET /users} (kèm quyền
+ * {@code user:read}) yêu cầu access token Bearer (bộ xác thực tối thiểu, ADR 0020, 0021, 0022, 0024, chỉ áp cho bốn đường dẫn này); từ chối mọi thứ còn lại cho tới khi có ticket xác thực (lát 4); 401/403 dạng bao.
  */
 @Configuration
 @EnableMethodSecurity
@@ -42,6 +42,12 @@ public class SecurityConfig {
 
     /** Đường dẫn đổi mật khẩu: cùng cơ chế Bearer với đăng xuất, chỉ POST (ticket 0034, ADR 0022 điểm 5). */
     private static final String CHANGE_PASSWORD_PATH = "/api/v1/auth/change-password";
+
+    /** Danh sách user: chỉ GET, cần Bearer và quyền {@code user:read} trong claim {@code perms} (ticket 0038, ADR 0024 điểm 1). */
+    private static final String USERS_PATH = "/api/v1/users";
+
+    /** Mã quyền xem danh sách user (khớp {@code PermissionCode.USER_READ}; {@code common} không phụ thuộc module identity). */
+    private static final String USER_READ_AUTHORITY = "user:read";
 
     /** Bộ kiểm access token dùng chung cấu hình {@code app.jwt.*} và đồng hồ với {@code JwtTokenService}. */
     @Bean
@@ -78,12 +84,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, ME_PATH).authenticated()
                         // Đổi mật khẩu (ticket 0034): chỉ POST; trạng thái tài khoản và mật khẩu hiện tại do service kiểm.
                         .requestMatchers(HttpMethod.POST, CHANGE_PASSWORD_PATH).authenticated()
+                        // Danh sách user (ticket 0038): quyền kiểm bằng claim perms, không tra DB; thiếu quyền → 403 FORBIDDEN dạng bao.
+                        .requestMatchers(HttpMethod.GET, USERS_PATH).hasAuthority(USER_READ_AUTHORITY)
                         .anyRequest().denyAll())
                 .addFilterBefore(new BearerAuthenticationFilter(verifier,
                         new OrRequestMatcher(
                                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, LOGOUT_PATH),
                                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, ME_PATH),
-                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, CHANGE_PASSWORD_PATH)),
+                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, CHANGE_PASSWORD_PATH),
+                                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, USERS_PATH)),
                         entryPoint), AuthorizationFilter.class)
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(entryPoint)

@@ -1,6 +1,7 @@
 package com.shopsphere.identity.repository;
 
 import com.shopsphere.identity.domain.Role;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,4 +29,18 @@ public interface RoleRepository extends JpaRepository<Role, UUID> {
             order by r.code
             """)
     List<String> findEffectiveCodesByUserId(@Param("userId") UUID userId);
+
+    /**
+     * Vai trò hiệu lực của nhiều người dùng trong <b>một</b> truy vấn (ticket 0038, tránh N+1): chỉ liên kết
+     * {@code user_roles} chưa thu hồi với vai trò chưa xóa mềm, sắp theo mã. Người dùng không có vai trò không có dòng
+     * nào; {@code userIds} không được rỗng.
+     */
+    @Query("""
+            select new com.shopsphere.identity.repository.UserRoleCode(ur.userId, r.code)
+            from UserRole ur, Role r
+            where ur.userId in :userIds and ur.deletedAt is null
+              and r.id = ur.roleId and r.deletedAt is null
+            order by r.code
+            """)
+    List<UserRoleCode> findEffectiveCodesByUserIds(@Param("userIds") Collection<UUID> userIds);
 }

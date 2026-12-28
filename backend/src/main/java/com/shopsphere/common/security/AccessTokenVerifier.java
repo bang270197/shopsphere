@@ -6,7 +6,10 @@ import com.shopsphere.common.error.ErrorCode;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import javax.crypto.spec.SecretKeySpec;
@@ -69,6 +72,17 @@ public class AccessTokenVerifier {
      * @throws AccessTokenException mang mã 401 phù hợp; không bao giờ chứa chuỗi token
      */
     public UUID verify(String token) {
+        return verifyClaims(token).userId();
+    }
+
+    /**
+     * Kiểm token như {@link #verify(String)} và trả thêm các quyền trong claim {@code perms} (ticket 0038, ADR 0024
+     * điểm 1). Claim {@code perms} không phải danh sách chuỗi → {@code INVALID_ACCESS_TOKEN}.
+     *
+     * @param token chuỗi token sau {@code Bearer }, không rỗng
+     * @throws AccessTokenException mang mã 401 phù hợp; không bao giờ chứa chuỗi token
+     */
+    public AccessTokenClaims verifyClaims(String token) {
         if (REFRESH_TOKEN_SHAPE.matcher(token).matches()) {
             throw new AccessTokenException(ErrorCode.UNSUPPORTED_TOKEN_TYPE);
         }
@@ -84,7 +98,23 @@ public class AccessTokenVerifier {
         if (jwt.getClaim("roles") == null || jwt.getClaim("perms") == null) {
             throw new AccessTokenException(ErrorCode.UNSUPPORTED_TOKEN_TYPE);
         }
-        return UUID.fromString(jwt.getSubject()); // sub đã được validator xác nhận là UUID
+        return new AccessTokenClaims(UUID.fromString(jwt.getSubject()), permissionsOf(jwt)); // sub đã được validator xác nhận là UUID
+    }
+
+    /** Đọc claim {@code perms}: phải là danh sách toàn chuỗi, ngược lại token bị coi là không hợp lệ. */
+    private static Set<String> permissionsOf(Jwt jwt) {
+        Object claim = jwt.getClaim("perms");
+        if (!(claim instanceof Collection<?> values)) {
+            throw new AccessTokenException(ErrorCode.INVALID_ACCESS_TOKEN);
+        }
+        Set<String> permissions = new HashSet<>();
+        for (Object value : values) {
+            if (!(value instanceof String code)) {
+                throw new AccessTokenException(ErrorCode.INVALID_ACCESS_TOKEN);
+            }
+            permissions.add(code);
+        }
+        return permissions;
     }
 
     /** Kiểm {@code exp}, {@code nbf}, {@code iss}, {@code aud}, {@code sub}; gom đủ lỗi để biết "chỉ hết hạn" hay không. */

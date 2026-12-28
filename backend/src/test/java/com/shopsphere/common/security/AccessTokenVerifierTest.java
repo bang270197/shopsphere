@@ -175,4 +175,31 @@ class AccessTokenVerifierTest {
         assertThatThrownBy(() -> new AccessTokenVerifier(props("short", "i", "a"), clock))
                 .isInstanceOf(IllegalStateException.class).hasMessageNotContaining("short");
     }
+
+    /** Ticket 0038: {@code verifyClaims} trả userId và tập quyền từ claim {@code perms} (không trùng lặp, giữ nguyên chuỗi). */
+    @Test
+    void verifyClaimsReturnsUserIdAndPermissions() {
+        String token = issuer.issue(userId, List.of("ADMIN"), List.of("user:read", "role:manage", "user:read")).value();
+
+        AccessTokenClaims claims = verifier.verifyClaims(token);
+
+        assertThat(claims.userId()).isEqualTo(userId);
+        assertThat(claims.permissions()).containsExactlyInAnyOrder("user:read", "role:manage");
+    }
+
+    /** Token không có quyền nào cho ra tập quyền rỗng (không null). */
+    @Test
+    void verifyClaimsWithEmptyPermsIsEmptySet() {
+        assertThat(verifier.verifyClaims(issuer.issue(userId, List.of("CUSTOMER"), List.of()).value()).permissions())
+                .isEmpty();
+    }
+
+    /** {@code perms} sai kiểu (chuỗi, số) hoặc phần tử không phải chuỗi → INVALID_ACCESS_TOKEN, không ném lỗi khác. */
+    @Test
+    void malformedPermsClaimIsInvalid() {
+        assertThat(codeOf(jwt(SECRET, validClaims().claim("perms", "user:read")))).isEqualTo(ErrorCode.INVALID_ACCESS_TOKEN);
+        assertThat(codeOf(jwt(SECRET, validClaims().claim("perms", 5)))).isEqualTo(ErrorCode.INVALID_ACCESS_TOKEN);
+        assertThat(codeOf(jwt(SECRET, validClaims().claim("perms", List.of("user:read", 7)))))
+                .isEqualTo(ErrorCode.INVALID_ACCESS_TOKEN);
+    }
 }

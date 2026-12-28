@@ -1,0 +1,4 @@
+M-A_101 exit 1; [ERROR] Tests run: 64, Failures: 2, Errors: 0, Skipped: 0
+M-B_99 exit 1; [ERROR] Tests run: 64, Failures: 2, Errors: 0, Skipped: 0
+M-C_nocap exit 1; [ERROR] Tests run: 64, Failures: 2, Errors: 0, Skipped: 0
+M-0_control exit 0; [INFO] Tests run: 64, Failures: 0, Errors: 0, Skipped: 0
