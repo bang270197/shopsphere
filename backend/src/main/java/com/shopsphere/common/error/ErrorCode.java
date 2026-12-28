@@ -99,6 +99,25 @@ public enum ErrorCode {
             "Header X-Client-Message-Id là bắt buộc và phải có dạng <tiền tố>-<yyyyMMddHHmmssSSS theo UTC>, "
                     + "ví dụ anonymous-20261223071904105"),
 
+    /**
+     * Body của {@code PATCH /users/{id}} không đọc được: JSON hỏng, dữ liệu thừa, khóa trùng hoặc không phải object
+     * (ví dụ mảng) (ticket 0040, ADR 0026 điểm 7). Thông điệp không chứa lại nội dung đã gửi.
+     */
+    INVALID_REQUEST("INVALID_REQUEST", HttpStatus.BAD_REQUEST, "Nội dung yêu cầu không đọc được hoặc không phải một đối tượng JSON"),
+    /** {@code PATCH /users/{id}} không có body hoặc body {@code {}}: không có gì để cập nhật (ticket 0040, ADR 0026 điểm 7). */
+    EMPTY_UPDATE_REQUEST("EMPTY_UPDATE_REQUEST", HttpStatus.BAD_REQUEST,
+            "Cần gửi ít nhất một trường cần cập nhật (username, email hoặc status)"),
+    /** Body có trường không được hỗ trợ (roles, password, id...): cả yêu cầu bị từ chối (ticket 0040, ADR 0026 điểm 7). */
+    UNSUPPORTED_FIELD("UNSUPPORTED_FIELD", HttpStatus.BAD_REQUEST, "Yêu cầu chứa trường không được hỗ trợ"),
+    /** ADMIN cập nhật chính tài khoản của mình qua API quản trị (ticket 0040, ADR 0026 điểm 4). */
+    SELF_UPDATE_NOT_ALLOWED("SELF_UPDATE_NOT_ALLOWED", HttpStatus.FORBIDDEN,
+            "Không thể tự cập nhật tài khoản của chính mình qua API quản trị"),
+    /** Thao tác sẽ đưa số ADMIN đang hoạt động về 0 (ticket 0040, ADR 0026 điểm 9). */
+    LAST_ACTIVE_ADMIN_PROTECTED("LAST_ACTIVE_ADMIN_PROTECTED", HttpStatus.CONFLICT,
+            "Không thể khóa hoặc vô hiệu hóa quản trị viên đang hoạt động cuối cùng"),
+    /** Khai báo sẵn, chưa dùng: mọi chuyển đổi giữa ACTIVE, LOCKED, DISABLED đều được phép (ADR 0026 điểm 5). */
+    INVALID_STATUS_TRANSITION("INVALID_STATUS_TRANSITION", HttpStatus.CONFLICT, "Không được chuyển sang trạng thái này"),
+
     // Mã thông điệp theo trường: dùng làm message của constraint (conventions mục 5) và hiện trong error.details,
     // không bao giờ là error.code của một response (error.code của lỗi validation luôn là VALIDATION_ERROR).
 
@@ -131,7 +150,12 @@ public enum ErrorCode {
                     + "dấu tách dòng hay ký tự Unicode không hợp lệ"),
     /** Số điện thoại sai định dạng. */
     PHONE_INVALID("PHONE_INVALID", HttpStatus.BAD_REQUEST,
-            "Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0");
+            "Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0"),
+    /** Cập nhật user (ticket 0040): username theo hợp đồng {@code ^[A-Za-z0-9_.]{4,50}$}, khác quy tắc đăng ký nên có mã riêng. */
+    UPDATE_USERNAME_INVALID("UPDATE_USERNAME_INVALID", HttpStatus.BAD_REQUEST,
+            "Tên đăng nhập gồm 4 đến 50 ký tự là chữ cái không dấu, chữ số, dấu gạch dưới hoặc dấu chấm"),
+    /** Cập nhật user (ticket 0040): trạng thái chỉ nhận đúng chữ hoa ACTIVE, LOCKED hoặc DISABLED. */
+    STATUS_INVALID("STATUS_INVALID", HttpStatus.BAD_REQUEST, "Trạng thái phải là ACTIVE, LOCKED hoặc DISABLED");
 
     /** Mã chuỗi ổn định trả về trong {@code error.code} (luôn trùng tên enum). */
     private final String code;

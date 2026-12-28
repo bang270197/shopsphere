@@ -27,6 +27,7 @@ import com.shopsphere.identity.service.CaptchaService;
 import com.shopsphere.identity.service.JwtTokenService;
 import com.shopsphere.identity.service.UserDetailService;
 import com.shopsphere.identity.service.UserListService;
+import com.shopsphere.identity.service.UserUpdateService;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
@@ -67,6 +68,7 @@ class UserDetailSecurityTest {
     @MockitoBean CaptchaService captchaService;
     @MockitoBean UserListService userListService;
     @MockitoBean UserDetailService userDetailService;
+    @MockitoBean UserUpdateService userUpdateService;
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
@@ -215,9 +217,9 @@ class UserDetailSecurityTest {
         return mvc.perform(request).andReturn();
     }
 
+    /** PATCH đã có handler từ ticket 0040 (quyền {@code user:update}, xem {@code UserUpdateSecurityTest}) nên không còn là method sai. */
     private static final org.springframework.http.HttpMethod[] WRONG_METHODS = {org.springframework.http.HttpMethod.POST,
-            org.springframework.http.HttpMethod.PUT, org.springframework.http.HttpMethod.PATCH,
-            org.springframework.http.HttpMethod.DELETE};
+            org.springframework.http.HttpMethod.PUT, org.springframework.http.HttpMethod.DELETE};
 
     /** UD-30: có user:read + method sai trên /users/{id} → 405 METHOD_NOT_ALLOWED dạng bao, Allow: GET, no-store, service không được gọi. */
     @Test
@@ -225,7 +227,8 @@ class UserDetailSecurityTest {
         for (var method : WRONG_METHODS) {
             MvcResult r = callMethod(method, "/api/v1/users/" + target, bearer(List.of("user:read")));
             assertError(r, 405, ErrorCode.METHOD_NOT_ALLOWED);
-            assertThat(r.getResponse().getHeader("Allow")).as(method.name()).isEqualTo("GET");
+            // Từ ticket 0040 route /users/{id} còn có PATCH nên Allow liệt kê cả hai method có handler.
+            assertThat(r.getResponse().getHeader("Allow")).as(method.name()).contains("GET").contains("PATCH");
         }
         verify(userDetailService, never()).getById(any());
     }

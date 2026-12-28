@@ -6,12 +6,17 @@ import com.shopsphere.common.api.BaseController;
 import com.shopsphere.common.api.PagedResponse;
 import com.shopsphere.common.api.StrictIntegerEditor;
 import com.shopsphere.common.api.StrictUuid;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.shopsphere.common.logging.CorrelationKeys;
+import com.shopsphere.identity.dto.ClientContext;
+import com.shopsphere.identity.dto.UpdateUserRequest;
 import com.shopsphere.identity.dto.UserDetailResponse;
 import com.shopsphere.identity.dto.UserListItemResponse;
 import com.shopsphere.identity.dto.UserListQuery;
 import com.shopsphere.identity.service.UserDetailService;
 import com.shopsphere.identity.service.UserListService;
+import com.shopsphere.identity.service.UserUpdateService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.AccessLevel;
@@ -21,17 +26,21 @@ import lombok.extern.log4j.Log4j2;
 import org.apache.logging.log4j.ThreadContext;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Quản lý tài khoản người dùng cho ADMIN: danh sách (ticket 0038, ADR 0024) và chi tiết (ticket 0039, ADR 0025). Đường dẫn khai báo không có
+ * Quản lý tài khoản người dùng cho ADMIN: danh sách (ticket 0038, ADR 0024), chi tiết (ticket 0039, ADR 0025) và cập nhật
+ * (ticket 0040, ADR 0026). Đường dẫn khai báo không có
  * tiền tố; {@code ApiPrefixConfig} thêm {@code /api/v1}. Controller chỉ nhận request và gọi service (ADR 0010).
  */
 @Log4j2
@@ -44,6 +53,8 @@ public class UserController extends BaseController {
 
     UserListService userListService;
     UserDetailService userDetailService;
+    UserUpdateService userUpdateService;
+    ObjectMapper objectMapper;
 
     /** page/size chỉ nhận số thập phân ASCII (không {@code 0x1}, {@code +1}); sai thì 400 VALIDATION_ERROR (ticket 0038). */
     @InitBinder
@@ -91,5 +102,38 @@ public class UserController extends BaseController {
         } finally {
             ThreadContext.remove(CorrelationKeys.MDC_USER_ID);
         }
+    }
+
+    /**
+     * Cập nhật {@code username}, {@code email}, {@code status} của một user (PATCH: trường vắng giữ nguyên). Cần access token
+     * Bearer có quyền {@code user:update} (kiểm ở {@code SecurityConfig} bằng claim {@code perms}, độc lập với {@code user:read};
+     * thiếu quyền → 403 trước cả kiểm {@code id} và body). Thứ tự lỗi: {@code INVALID_UUID} → body ({@code EMPTY_UPDATE_REQUEST},
+     * {@code INVALID_REQUEST}, {@code UNSUPPORTED_FIELD}, {@code VALIDATION_ERROR}) → {@code USER_NOT_FOUND} →
+     * {@code SELF_UPDATE_NOT_ALLOWED} → trùng ({@code 409}) → {@code LAST_ACTIVE_ADMIN_PROTECTED}. Body đọc dưới dạng byte
+     * thô để tự phân biệt vắng/{@code null}/rỗng ({@link UpdateUserRequest#parse}); {@code Content-Type} khác JSON → 415.
+     * Phản hồi là chi tiết user như {@code GET /users/{id}}, luôn {@code Cache-Control: no-store}. Người gọi lấy từ {@code sub}
+     * (không từ client) và được đặt vào MDC trước khi xử lý, dọn trong {@code finally}.
+     */
+    @PatchMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApiResponse<UserDetailResponse>> update(@PathVariable("id") String id,
+            @RequestBody(required = false) byte[] body, @AuthenticationPrincipal(errorOnInvalidType = true) UUID userId,
+            HttpServletRequest http) {
+        try {
+            ThreadContext.put(CorrelationKeys.MDC_USER_ID, userId.toString());
+            UUID targetId = StrictUuid.parse(id);
+            UpdateUserRequest request = UpdateUserRequest.parse(body, objectMapper);
+            UserDetailResponse data = userUpdateService.update(userId, targetId, request, clientOf(http));
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue())
+                    .body(success(data).getBody());
+        } finally {
+            ThreadContext.remove(CorrelationKeys.MDC_USER_ID);
+        }
+    }
+
+    /** Thông tin client cho nhật ký bảo mật: địa chỉ socket, User-Agent và {@code clientMessageId} do bộ lọc đặt. */
+    private static ClientContext clientOf(HttpServletRequest http) {
+        String clientMessageId = (String) http.getAttribute(CorrelationKeys.CLIENT_MESSAGE_ID_ATTRIBUTE);
+        return new ClientContext(http.getRemoteAddr(), http.getHeader("User-Agent"), clientMessageId);
     }
 }

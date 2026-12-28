@@ -1,0 +1,38 @@
+log lines: 4198
+bearer                 hits=0 
+authorization          hits=28 e.g. 	at org.springframework.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor.proceed(AuthorizationManagerBeforeMethodInterceptor.java:268) ~[spring-security-core-6.5.11.jar!/:6.5.11]
+JWT eyJ                hits=0 
+email-ish @qa40.test   hits=0 
+new emails             hits=0 
+password               hits=4 e.g.   Where: PL/pgSQL function qa_fail() line 1 at RAISE] [update identity.users set birth_date=?,deleted_at=?,email=?,failed_login_attempts=?,full_name=?,gender=?,last_login_at=?,locked_until=?,password_changed_at=?,passwor
+Qa40Test               hits=0 
+token-like 43          hits=27 e.g. 	at org.springframework.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor.proceed(AuthorizationManagerBeforeMethodInterceptor.java:268) ~[spring-security-core-6.5.11.jar!/:6.5.11]
+refresh_token          hits=4 e.g. org.springframework.orm.jpa.JpaSystemException: JDBC exception executing SQL [update identity.refresh_tokens set revoked_at = ? where user_id = ? and revoked_at is null and expires_at > ? returning family_id] [ERROR: qa 
+secret                 hits=0 
+$2a                    hits=0 
+usernames in db: 334 ; usernames appearing in log lines: [('abcd', 2), ('1234', 1), ('0000', 6), ('admin', 4), ('____', 2), ('system', 13), ('support', 125)]
+emails appearing in log: 0
+sample update-related log lines:
+   2026-12-28T09:12:15.132Z INFO  [a80b6c1e-163c-4ddd-845f-76a4c575cc2b] [invalid-a80b6c1e-163c-4ddd-845f-76a4c575cc2b] com.shopsphere.common.logging.CorrelationFilter - PATCH /api/v1/users/94e4bbfa-9cf0-4c9b-bbe8-8055eb93b30f -> 400 in 1 ms
+   2026-12-28T09:12:19.789Z INFO  [ad95bbb8-a619-4f87-91e3-32c8a41565ca] [qa40-20261228091219633] com.shopsphere.identity.service.UserUpdateService - Cập nhật user: targetId=2d0aa74e-ea4f-43f4-ba95-055cd673973c, fields=UpdateUserRequest[email], status=ACTIVE user
+   2026-12-28T09:12:19.797Z INFO  [ad95bbb8-a619-4f87-91e3-32c8a41565ca] [qa40-20261228091219633] com.shopsphere.common.logging.CorrelationFilter - PATCH /api/v1/users/2d0aa74e-ea4f-43f4-ba95-055cd673973c -> 200 in 160 ms
+   2026-12-28T09:13:40.881Z INFO  [bf230386-09ca-4f7e-ac44-400408104f76] [qa40-20261228091340869] com.shopsphere.identity.service.UserUpdateService - Cập nhật user: targetId=46cb3a29-5c94-4848-83d4-4471c0b94cbf, fields=UpdateUserRequest[email], status=ACTIVE user
+   2026-12-28T09:13:40.883Z INFO  [bf230386-09ca-4f7e-ac44-400408104f76] [qa40-20261228091340869] com.shopsphere.common.logging.CorrelationFilter - PATCH /api/v1/users/46cb3a29-5c94-4848-83d4-4471c0b94cbf -> 200 in 8 ms
+   2026-12-28T09:13:40.972Z INFO  [7fa3a0a0-617f-44f6-bd4e-c7ed7652fa95] [qa40-20261228091340964] com.shopsphere.identity.service.UserUpdateService - Cập nhật user: targetId=48eb8363-c6f3-4ea7-b0a9-ef590ea30e6e, fields=UpdateUserRequest[username], status=ACTIVE u
+levels: {'ERROR': 6, 'WARN': 599, 'INFO': 1906, 'DEBUG': 9}
+ERROR lines sample:
+   2026-12-28T09:14:13.124Z ERROR [02bcc52f-4cdd-44f7-82d5-fbbf9e8e0905] [qa40-20261228091413113] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+   2026-12-28T09:14:13.410Z ERROR [07db68d2-3e28-4fee-bbdd-e2f184447b10] [qa40-20261228091413403] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+   2026-12-28T09:14:13.416Z ERROR [7f3656dc-10c3-4087-afd8-9dd15922e5d1] [qa40-20261228091413411] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+   2026-12-28T09:14:13.700Z ERROR [64c24a47-f5e1-4dca-bd73-a0d4247f95dd] [qa40-20261228091413695] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+   2026-12-28T09:16:04.227Z ERROR [aafc7329-7c38-4a5d-a3e3-f6b52fb866e3] [qa40-20261228091604223] org.springframework.transaction.interceptor.TransactionInterceptor - Application exception overridden by rollback exception userId=687a0701-3a14-42c4-b199-e919bfa9c9
+   2026-12-28T09:16:04.227Z ERROR [aafc7329-7c38-4a5d-a3e3-f6b52fb866e3] [qa40-20261228091604223] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+  count 6
+   2026-12-28T09:14:13.124Z ERROR [02bcc52f-4cdd-44f7-82d5-fbbf9e8e0905] [qa40-20261228091413113] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+   2026-12-28T09:14:13.410Z ERROR [07db68d2-3e28-4fee-bbdd-e2f184447b10] [qa40-20261228091413403] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+   2026-12-28T09:14:13.416Z ERROR [7f3656dc-10c3-4087-afd8-9dd15922e5d1] [qa40-20261228091413411] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+   2026-12-28T09:14:13.700Z ERROR [64c24a47-f5e1-4dca-bd73-a0d4247f95dd] [qa40-20261228091413695] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+audit metadata scan: password=0 token=0 hash=0 bearer=0
+audit metadata distinct keys: after,clientMessageId,role,reason,before,field,revokedSessions,source
+event types: ACCOUNT_ACTIVATED|5 ; ACCOUNT_DISABLED|169 ; ACCOUNT_LOCKED|286 ; EMAIL_CHANGED|79 ; LOGIN_FAILED|3 ; LOGIN_SUCCESS|3 ; USERNAME_CHANGED|98 ; USER_REGISTERED|2
+description col sample: Quản trị viên đổi email ; Quản trị viên đổi tên đăng nhập ; Quản trị viên đổi trạng thái tài khoản

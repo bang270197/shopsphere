@@ -181,6 +181,42 @@ class UserBehaviorTest {
         assertThat(user.canLogin(NOW)).isFalse();
     }
 
+    /** Ticket 0040 (ADR 0026 điểm 5, 6): khóa tay luôn không có lockedUntil, kể cả khi đang còn mốc khóa tạm cũ; không tự mở sau 15 phút. */
+    @Test
+    void manualLockClearsLockedUntilSoItNeverAutoUnlocks() {
+        User user = newUser();
+        user.recordFailedAttempt(NOW, 1, LOCK_FOR);
+        assertThat(user.getLockedUntil()).isNotNull();
+
+        user.lock();
+
+        assertThat(user.getStatus()).isEqualTo(UserStatus.LOCKED);
+        assertThat(user.getLockedUntil()).isNull();
+        assertThat(user.unlockIfExpired(NOW.plus(LOCK_FOR).plusSeconds(1))).isFalse();
+        assertThat(user.getStatus()).isEqualTo(UserStatus.LOCKED);
+    }
+
+    /** Ticket 0040: changeUsername/changeEmail đặt giá trị mới (giữ nguyên hoa/thường), không đụng trường khác, và từ chối rỗng. */
+    @Test
+    void changeUsernameAndEmail() {
+        User user = newUser();
+        UserStatus status = user.getStatus();
+
+        user.changeUsername("New_Name.01");
+        user.changeEmail("New.Mail@Example.com");
+
+        assertThat(user.getUsername()).isEqualTo("New_Name.01");
+        assertThat(user.getEmail()).isEqualTo("New.Mail@Example.com");
+        assertThat(user.getStatus()).isEqualTo(status);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> user.changeUsername("  "))
+                .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> user.changeEmail(""))
+                .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> user.changeUsername(null))
+                .isInstanceOf(NullPointerException.class);
+        assertThat(user.getUsername()).isEqualTo("New_Name.01");
+    }
+
     /** TC-20: activate mở khóa: ACTIVE, xóa lockedUntil và bộ đếm. */
     @Test
     void activateUnlocksAndResetsCounters() {

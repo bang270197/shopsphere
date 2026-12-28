@@ -10,7 +10,7 @@ Nguồn sự thật: migration `src/main/resources/db/migration/V2__identity_rba
 
 Mô hình RBAC: **quyền gắn vào vai trò, người dùng chỉ được gán vai trò**. Quyền hiệu lực của một người = hợp quyền của mọi vai trò họ đang có, tính trên các bản ghi chưa xóa mềm (mục 6).
 
-*Cập nhật lần cuối: 2026-12-25 (ticket 0034: không đổi schema, đổi mật khẩu cập nhật `users` và thu hồi `refresh_tokens`, ghi `PASSWORD_CHANGED`; ticket 0032: không đổi schema, đăng xuất thu hồi `refresh_tokens` hàng loạt và ghi `LOGOUT`; trước đó 2026-12-24 ticket 0031: ghi chú dùng `refresh_tokens`/sự kiện đăng nhập, truy vấn đăng nhập, không đổi schema; trước đó 2026-12-23 ticket 0028: không đổi schema, thêm 2 truy vấn native kiểm trùng gồm cả bản ghi đã xóa mềm và luồng đăng ký ghi 3 bản ghi trong một transaction; trước đó ticket 0027: `V4` — unique `username`/`email` không điều kiện và không tái dùng, `username` `varchar(50)`, `USER_REGISTERED`; trước đó 2026-12-22 ticket 0026: bảng `refresh_tokens` (V3), `@SQLRestriction`, 22 loại sự kiện, quyền chỉ-ADMIN, chiến lược JWT).*
+*Cập nhật lần cuối: 2026-12-28 (ticket 0040: không đổi schema, `PATCH /users/{id}` thêm hai loại sự kiện `USERNAME_CHANGED`, `EMAIL_CHANGED`, khóa advisory bảo vệ ADMIN cuối; 2026-12-25 ticket 0034: không đổi schema, đổi mật khẩu cập nhật `users` và thu hồi `refresh_tokens`, ghi `PASSWORD_CHANGED`; ticket 0032: không đổi schema, đăng xuất thu hồi `refresh_tokens` hàng loạt và ghi `LOGOUT`; trước đó 2026-12-24 ticket 0031: ghi chú dùng `refresh_tokens`/sự kiện đăng nhập, truy vấn đăng nhập, không đổi schema; trước đó 2026-12-23 ticket 0028: không đổi schema, thêm 2 truy vấn native kiểm trùng gồm cả bản ghi đã xóa mềm và luồng đăng ký ghi 3 bản ghi trong một transaction; trước đó ticket 0027: `V4` — unique `username`/`email` không điều kiện và không tái dùng, `username` `varchar(50)`, `USER_REGISTERED`; trước đó 2026-12-22 ticket 0026: bảng `refresh_tokens` (V3), `@SQLRestriction`, 22 loại sự kiện, quyền chỉ-ADMIN, chiến lược JWT).*
 
 ## 1. Sơ đồ quan hệ (ER)
 
@@ -301,9 +301,9 @@ Khi thêm quyền mới, migration của module đó phải thêm dòng `permiss
 
 **Quyền chỉ-ADMIN (ADR 0013 nguyên tắc 1):** `role:manage` và `permission:manage` (`PermissionCode.isAdminOnly() == true`); service từ chối gán chúng cho bất kỳ vai trò nào khác `ADMIN`. Entity chỉ cung cấp cờ, việc chặn nằm ở service (lát quản trị).
 
-## 5. Loại sự kiện bảo mật (`event_type`) — 22 giá trị
+## 5. Loại sự kiện bảo mật (`event_type`) — 24 giá trị
 
-10 giá trị của Design v1.0, `USER_REGISTERED` (ADR 0011, đổi tên từ `REGISTERED` bởi ADR 0015) và 11 giá trị bổ sung theo ADR 0013 (nguyên tắc 6). DB không check `event_type` nên mở rộng không đổi schema.
+10 giá trị của Design v1.0, `USER_REGISTERED` (ADR 0011, đổi tên từ `REGISTERED` bởi ADR 0015), 11 giá trị bổ sung theo ADR 0013 (nguyên tắc 6) và `USERNAME_CHANGED`, `EMAIL_CHANGED` (ticket 0040, ADR 0026). DB không check `event_type` nên mở rộng không đổi schema.
 
 | Giá trị | Ý nghĩa |
 |---|---|
@@ -329,8 +329,10 @@ Khi thêm quyền mới, migration của module đó phải thêm dòng `permiss
 | `ACCESS_DENIED` | Truy cập bị từ chối (ghi bằng transaction độc lập) |
 | `TOKEN_REFRESHED` | Làm mới token thành công |
 | `TOKEN_REUSE_DETECTED` | Phát hiện dùng lại refresh token đã thay thế, cả chuỗi bị thu hồi |
+| `USERNAME_CHANGED` | ADMIN đổi tên đăng nhập của người dùng (ticket 0040, ADR 0026); `metadata` có `before`/`after` |
+| `EMAIL_CHANGED` | ADMIN đổi email của người dùng (ticket 0040, ADR 0026); `metadata` có `before`/`after` |
 
-Quy tắc: không ghi mật khẩu, access/refresh token, `phone`, `email` hay thông tin xác thực nhạy cảm vào `description` hoặc `metadata`.
+Quy tắc: không ghi mật khẩu, access/refresh token, `phone`, `email` hay thông tin xác thực nhạy cảm vào `description` hoặc `metadata`. **Ngoại lệ có chủ đích (ADR 0026 điểm 10):** `USERNAME_CHANGED` và `EMAIL_CHANGED` ghi giá trị trước/sau của đúng trường đã đổi (`metadata.before`, `metadata.after`) để truy vết thay đổi do ADMIN; email vẫn **không bao giờ** vào log ứng dụng. `ACCOUNT_LOCKED`/`ACCOUNT_DISABLED`/`ACCOUNT_ACTIVATED` do ADMIN đổi trạng thái ghi `metadata` `{field: "status", before, after, source: "ADMIN_MANUAL", clientMessageId}` (kèm `revokedSessions` khi khóa/vô hiệu hóa).
 
 ## 6. Quy tắc nghiệp vụ gắn với dữ liệu
 
@@ -352,7 +354,7 @@ Quy ước: hằng số tập cố định là `enum`, lưu bằng `@Enumerated(
 | `UserStatus` | `users.status` | `ACTIVE`, `LOCKED`, `DISABLED` | check `ck_users_status` |
 | `Gender` | `users.gender` | `MALE`, `FEMALE`, `OTHER` | check `ck_users_gender`; null được |
 | `SecurityEventResult` | `user_security_events.result` | `SUCCESS`, `FAILURE` | check `ck_user_security_events_result` |
-| `SecurityEventType` | `user_security_events.event_type` | 22 giá trị mục 5 | DB không check |
+| `SecurityEventType` | `user_security_events.event_type` | 24 giá trị mục 5 | DB không check |
 | `SystemRole` | `roles.code` (3 dòng seed) | `CUSTOMER`, `STAFF`, `ADMIN` | `getCode()`, `matches()`, `fromCode()`; `Role.code` vẫn `String` vì vai trò có thể tạo động; `Role.isSystemAdmin()` dùng `SystemRole.ADMIN.matches(code)` |
 | `PermissionCode` | `permissions.code` (12 dòng seed) | 12 mã mục 4 | `getCode()` = `resource:action`, `getResource()`, `getAction()`, `isAdminOnly()` (đúng với `ROLE_MANAGE`, `PERMISSION_MANAGE`); `Permission.code` vẫn `String` |
 
@@ -454,6 +456,7 @@ Entity không có setter; thời điểm hiện tại do người gọi truyền
 - Phần entity/schema của chiến lược này (bảng, repository thu hồi, cờ) nằm ở ticket 0026; ký/đọc JWT, băm, xoay vòng, thu hồi hàng loạt khi đổi quyền là việc của các lát service/API sau.
 
 ## 11. Ghi chú thay đổi
+- **2026-12-28 (ticket 0040, ADR 0026):** không đổi schema (V1–V4 nguyên vẹn, không migration). `PATCH /users/{id}` khóa dòng `users` (`SELECT ... FOR UPDATE`) rồi, khi một ADMIN ACTIVE bị đưa ra khỏi ACTIVE, lấy khóa advisory transaction `pg_advisory_xact_lock(LastAdminGuard.LOCK_KEY)` và đếm ADMIN ACTIVE khác (user ACTIVE chưa xóa mềm có `user_roles` chưa thu hồi tới `roles.code = 'ADMIN'` chưa xóa mềm); đổi `username`/`email` dựa vào hai unique index `LOWER(...)` của V4 làm chốt cuối (409 theo tên chỉ mục); khóa/vô hiệu hóa thu hồi `refresh_tokens` bằng `revokeActiveReturningFamilies`; thêm hai giá trị `USERNAME_CHANGED`, `EMAIL_CHANGED` vào `SecurityEventType` (24 giá trị; cột `event_type` không có CHECK nên không migration). `User.lock()` nay luôn xóa `locked_until`.
 - **2026-12-25 (ticket 0034, ADR 0022):** không đổi schema (V1–V4 nguyên vẹn, không migration). `POST /auth/change-password` khóa dòng `users` (`SELECT ... FOR UPDATE`, không lọc `deleted_at`) rồi đặt `password_hash` (BCrypt mới), `password_changed_at`, `failed_login_attempts = 0` và `updated_at`; **không** đổi `status`, `locked_until`. Thu hồi mọi `refresh_tokens` của user (`revoked_at IS NULL` và `expires_at > now`, `revokeActiveReturningFamilies`); "phiên" = `family_id`, không có bảng `refresh_sessions` (design gốc lệch, ADR 0022 điểm 1). Ghi một dòng `user_security_events` `PASSWORD_CHANGED` (`result = SUCCESS`, `user_id = actor_user_id`, `metadata = {revokedSessions, reason, clientMessageId}`, IP, user agent; không có mật khẩu/hash/token). Sai mật khẩu hiện tại không ghi gì. Cả ba thay đổi cùng một transaction. `User.changePassword` nay cũng đặt bộ đếm sai về 0.
 - **2026-12-25 (ticket 0032, ADR 0020):** không đổi schema (V1–V4 nguyên vẹn, không migration). `POST /auth/logout` dùng bảng sẵn có. "Phiên" = một `family_id` của `refresh_tokens` (không có bảng `refresh_sessions`). Đăng xuất thu hồi mọi token của user (`user_id` = `sub` của access token) có `revoked_at IS NULL` **và** `expires_at > now` bằng một câu `UPDATE ... RETURNING family_id` (`RefreshTokenRepository.revokeActiveReturningFamilies`, native; chỉ mục `ix_refresh_tokens_user_id`); token đã thu hồi giữ nguyên mốc cũ, token đã hết hạn không bị chạm. `revokedSessions` = số `family_id` khác nhau trong tập trả về. Cùng transaction ghi một dòng `user_security_events`: `event_type = LOGOUT`, `result = SUCCESS`, `user_id` = `actor_user_id` = `sub`, `ip_address` (`getRemoteAddr()` cắt 45), `user_agent` (cắt 500), `description`, `metadata {scope: ALL_DEVICES, revokedSessions, reason: LOGOUT_ALL, clientMessageId}`; luôn ghi kể cả khi `revokedSessions = 0` (mỗi lần gọi một dòng). `user_id` của sự kiện không có FK nên token hợp lệ của user không tồn tại vẫn ghi được. Không có cột `status`/`revocation_reason` (lý do nằm trong metadata).
 - **2026-12-24 (ticket 0031, ADR 0019):** không đổi schema (V1–V4 nguyên vẹn). `POST /auth/login` dùng bảng sẵn có: `users` (`failed_login_attempts`, `locked_until`, `status`, `last_login_at`; khóa 5 lần sai = `status LOCKED`, `failed_login_attempts = 5`, `locked_until = now + 15 phút`, mở khóa lazy đưa về `ACTIVE`/0/NULL), `refresh_tokens` (mỗi lần đăng nhập thành công **một** dòng mới: `family_id` mới, `token_hash` = SHA-256 hex của chuỗi 256 bit sinh bằng `SecureRandom`, `expires_at = now + 7 ngày`, `ip_address` từ `getRemoteAddr()` cắt 45, `user_agent` cắt 500) và `user_security_events` (`LOGIN_SUCCESS`, `LOGIN_FAILED`, `ACCOUNT_LOCKED`, `ACCOUNT_UNLOCKED`; `metadata` có `reason` = `BAD_PASSWORD`/`DISABLED`/`LOCKED`, `failedAttempts`, `lockMinutes`, `clientMessageId`; identifier không tồn tại **không** được ghi). Repository mới: `UserRepository.findByIdentifier` (`LOWER(username)` hoặc `LOWER(email)`, xóa mềm do `@SQLRestriction`), `findByIdForUpdate` (`PESSIMISTIC_WRITE`), `RoleRepository.findEffectiveCodesByUserId`. `User` thêm `recordFailedAttempt`, `unlockIfExpired`, `isLockedOut`; `recordLoginFailure` (ticket 0027, reset bộ đếm khi khóa, không đổi `status`) giữ nguyên nhưng API đăng nhập không dùng.

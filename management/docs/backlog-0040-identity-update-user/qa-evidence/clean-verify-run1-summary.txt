@@ -1,0 +1,11 @@
+[INFO] Running com.shopsphere.architecture.ControllerRulesTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.274 s -- in com.shopsphere.architecture.ControllerRulesTest
+[INFO] Running com.shopsphere.architecture.UserHardDeleteRuleTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.349 s -- in com.shopsphere.architecture.UserHardDeleteRuleTest
+[INFO] Running com.shopsphere.architecture.LoggingRulesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.182 s -- in com.shopsphere.architecture.LoggingRulesTest
+[INFO] Running com.shopsphere.ModuleBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.475 s -- in com.shopsphere.ModuleBoundaryTest
+[INFO] Tests run: 1497, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:55 min

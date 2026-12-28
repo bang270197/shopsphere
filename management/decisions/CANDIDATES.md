@@ -102,3 +102,13 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - **Đường dẫn lạ ra 401 thay vì 400/405:** `;x=1`, `%0A`, `%252d`, dấu `/` cuối, và method sai trên `/users/{id}` ra `401 UNAUTHORIZED` (qua `/error` + `denyAll`); `%00`, `%2F` ra HTML 400 của Tomcat. Không lộ dữ liệu. `/api/v1/users/` (đoạn rỗng) nay là 404 cho ADMIN.
 - **Test pin thứ tự `roles`** (QA M10): chưa test nào khóa thứ tự; rủi ro thấp.
 - **Test `Allow` kiểm mọi giá trị** (QA F-9, P3, ticket 0039): test hiện chỉ đọc giá trị đầu của header `Allow`; dùng `getHeaders("Allow")`. `Allow` của 405 là `GET`, của OPTIONS là `GET,HEAD,OPTIONS` (vô hại).
+
+## Ghi lại từ ticket 0040 (cập nhật user `PATCH /users/{id}`, ADR 0026; làm sau)
+- **Đồng nhất quy tắc username giữa PATCH và đăng ký** (QA F1, cần Owner quyết): PATCH theo regex design nên nhận `admin`, `root`, `system`, `support`, `Administrator`, `_abc`, `____`, `....` mà đăng ký từ chối; nguy cơ mạo danh/chiếm tên. Đề xuất dùng chung một bộ quy tắc (tên dành riêng + ký tự đầu/cuối).
+- **Rate limiting 429 cho `PATCH /users/{id}`** (QA F2): một token khóa/vô hiệu hàng trăm tài khoản không bị giới hạn; token ADMIN đã bị vô hiệu vẫn dùng được tới `exp` (tối đa 15 phút). Gộp vào 0036; cân nhắc thêm thu hồi access token ngay cho API nhạy cảm.
+- **Đường dẫn lạ ra 401** (QA F3, kế thừa 0039): `/users/{id}/`, `/users/{id}/roles`, `;x=1`, `//users` ra `401 UNAUTHORIZED` kể cả với token ADMIN hợp lệ.
+- **503 khi DB dừng/tạm dừng** (QA F4): `docker stop` ra 500 (chấp nhận, ADR 0026 điểm 12); `docker pause` có request treo hơn 60 giây (Hikari timeout); gộp vào ticket sửa chung ánh xạ 503 + rút ngắn timeout.
+- **Khóa tay khi đăng nhập trả 401 chung, không 423** (QA F5): chủ ý (ADR 0019 chỉ lộ 423 cho khóa có hạn); xem lại nếu frontend cần thông báo "tài khoản bị khóa".
+- **Chưa có `/auth/refresh`**: thu hồi refresh token mới kiểm được ở DB; thêm test hồi quy khi làm API refresh (lát 6b).
+- **Thứ tự khóa bắt buộc cho API gỡ vai trò ADMIN / xóa mềm user sau này:** khóa dòng user đích trước, advisory lock sau, dùng chung `LastAdminGuard` (coding-conventions mục 10F).
+- **Brief `qa` cho ticket backend:** thêm fault injection bằng trigger Postgres để chứng minh rollback; kiểm khung đua bằng mutant bỏ khóa; đăng nhập thật cần đọc ảnh CAPTCHA (dùng Read), script không giải được.

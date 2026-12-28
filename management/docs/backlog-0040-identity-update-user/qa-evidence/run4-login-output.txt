@@ -1,0 +1,12 @@
+lock user active refresh tokens (real, from login): 1
+before: qa40lock|qa40lock@qa40.test|ACTIVE|3|2026-12-27 09:17:56.893849+00|2026-12-28 09:17:25.88896+00
+PATCH LOCKED -> 200 LOCKED | row: qa40lock|qa40lock@qa40.test|LOCKED|3|NULL|2026-12-28 09:17:56.928434+00 | active tokens: 0 | events: ['USER_REGISTERED', 'LOGIN_SUCCESS', 'ACCOUNT_LOCKED']
+login while manual-locked (captcha b): (401, 'INVALID_CREDENTIALS', '', None)
+row after 'time passes': qa40lock|qa40lock@qa40.test|LOCKED|3|NULL|2026-12-28 08:17:56.928434+00 login again (captcha e): (401, 'INVALID_CREDENTIALS', '', None)
+failed_login_attempts after rejected logins: 3 status LOCKED
+auto-locked login (captcha c): (423, 'ACCOUNT_TEMPORARILY_LOCKED', '', None)
+PATCH ACTIVE -> 200 ACTIVE | row: qa40unlock|qa40unlock@qa40.test|ACTIVE|0|NULL|2026-12-28 09:17:57.309031+00 | events: ['USER_REGISTERED', 'LOGIN_FAILED', 'ACCOUNT_ACTIVATED']
+login after unlock (captcha d): (200, None, 'refresh_token=eYFOFG') token present: True
+unlock user active refresh tokens now: 1
+reverse: PATCH ACTIVE lock-user -> 200
+login after re-activation (captcha f): (200, None, 'refresh_token=bk2SdO') token present: True

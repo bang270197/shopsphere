@@ -49,6 +49,9 @@ public class SecurityConfig {
     /** Chi tiết user: đúng một đoạn sau {@code /users}, chỉ GET, cùng quyền {@code user:read} (ticket 0039, ADR 0025 điểm 3). */
     private static final String USER_DETAIL_PATH = "/api/v1/users/*";
 
+    /** Mã quyền cập nhật user (khớp {@code PermissionCode.USER_UPDATE}), áp cho {@code PATCH /users/{id}} (ticket 0040, ADR 0026 điểm 3). */
+    private static final String USER_UPDATE_AUTHORITY = "user:update";
+
     /** Mã quyền xem danh sách user (khớp {@code PermissionCode.USER_READ}; {@code common} không phụ thuộc module identity). */
     private static final String USER_READ_AUTHORITY = "user:read";
 
@@ -92,6 +95,9 @@ public class SecurityConfig {
                         // Mọi method (không chỉ GET) đều phải qua Bearer + user:read, rồi Spring MVC mới trả 405 + Allow cho method
                         // không có handler (ADR 0025 điểm 10): không token → 401, thiếu quyền → 403, đủ quyền → 405. Controller chỉ
                         // có GET nên không method ghi nào chạm tới dữ liệu. Đường dẫn sâu hơn không khớp hai mẫu này → denyAll.
+                        // PATCH /users/{id} (ticket 0040) cần user:update (độc lập với user:read) và phải khai báo TRƯỚC dòng chung
+                        // bên dưới; thiếu quyền → 403 FORBIDDEN dạng bao, đến trước kiểm UUID, body và tra DB.
+                        .requestMatchers(HttpMethod.PATCH, USER_DETAIL_PATH).hasAuthority(USER_UPDATE_AUTHORITY)
                         .requestMatchers(USERS_PATH, USER_DETAIL_PATH).hasAuthority(USER_READ_AUTHORITY)
                         .anyRequest().denyAll())
                 .addFilterBefore(new BearerAuthenticationFilter(verifier,

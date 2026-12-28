@@ -202,14 +202,37 @@ public class User extends SoftDeletableAuditableEntity {
         this.failedLoginAttempts = 0;
     }
 
+    /**
+     * Đổi tên đăng nhập (ticket 0040). Entity không chuẩn hóa và không kiểm trùng: service đã cắt khoảng trắng, kiểm định
+     * dạng và độ duy nhất (chỉ mục {@code ux_users_username_lower} là chốt cuối). Không được rỗng.
+     */
+    public void changeUsername(@NonNull String newUsername) {
+        if (newUsername.isBlank()) {
+            throw new IllegalArgumentException("Tên đăng nhập không được rỗng");
+        }
+        this.username = newUsername;
+    }
+
+    /** Đổi email (ticket 0040); cùng nguyên tắc với {@link #changeUsername}: chuẩn hóa và kiểm trùng thuộc service. */
+    public void changeEmail(@NonNull String newEmail) {
+        if (newEmail.isBlank()) {
+            throw new IllegalArgumentException("Email không được rỗng");
+        }
+        this.email = newEmail;
+    }
+
     /** Vô hiệu hóa tài khoản ({@code DISABLED}). */
     public void disable() {
         this.status = UserStatus.DISABLED;
     }
 
-    /** ADMIN khóa thủ công tài khoản ({@code LOCKED}); khác với khóa tạm do đăng nhập sai. */
+    /**
+     * ADMIN khóa thủ công tài khoản ({@code LOCKED}); khác với khóa tạm do đăng nhập sai. Luôn xóa {@code lockedUntil}
+     * (ticket 0040, ADR 0026) để khóa tay không bao giờ tự mở khi mốc cũ còn sót lại; bộ đếm sai giữ nguyên.
+     */
     public void lock() {
         this.status = UserStatus.LOCKED;
+        this.lockedUntil = null;
     }
 
     /** Kích hoạt hoặc mở khóa: {@code ACTIVE}, xóa khóa tạm và bộ đếm đăng nhập sai. */

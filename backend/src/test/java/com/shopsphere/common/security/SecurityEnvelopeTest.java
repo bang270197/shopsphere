@@ -24,6 +24,7 @@ import com.shopsphere.identity.service.AuthLogoutService;
 import com.shopsphere.identity.service.AuthRegistrationService;
 import com.shopsphere.identity.service.CaptchaService;
 import com.shopsphere.identity.service.UserDetailService;
+import com.shopsphere.identity.service.UserUpdateService;
 import com.shopsphere.identity.service.UserListService;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -72,6 +73,10 @@ class SecurityEnvelopeTest {
     /** Và service chi tiết user (ticket 0039); chi tiết bảo mật của endpoint này ở {@code UserDetailSecurityTest}. */
     @MockitoBean
     UserDetailService userDetailService;
+
+    /** Và service cập nhật user (ticket 0040); chi tiết bảo mật của endpoint này ở {@code UserUpdateSecurityTest}. */
+    @MockitoBean
+    UserUpdateService userUpdateService;
 
     @Autowired
     MockMvc mvc;

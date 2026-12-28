@@ -1,0 +1,45 @@
+PASS RG-38 GET /users admin | 200 keys=['items', 'pagination']
+   list sample: {"success":true,"data":{"items":[{"id":"1f87fcf4-670d-4d04-bcb5-9a86d2623e39","username":"rg_748bc71","email":"rg_748bc71@qa40.test","status":"ACTIVE","roles":["STAFF"],"createdAt":"2026-12-28T09:18:25.600Z","lastLoginAt":null},{"id":"ec96f04f-86cd-428f-929f-5c582d8da282","username":"rg_6362931","em
+PASS RG-38 GET /users none | 401 MISSING_ACCESS_TOKEN
+PASS RG-38 GET /users cust | 403 FORBIDDEN
+PASS RG-38 GET /users updonly | 403 FORBIDDEN
+PASS RG-38 GET /users readonly | 200 None
+PASS RG-38 GET /users admin | 200 None
+PASS RG-38 filter status=LOCKED | 200
+PASS RG-38 bad status -> 400 | 400 VALIDATION_ERROR
+   search sample 200 {"success":true,"data":{"items":[{"id":"1f87fcf4-670d-4d04-bcb5-9a86d2623e39","username":"rg_748bc71","email":"rg_748bc71@qa40.test","status":"ACTIVE","roles":["STAFF"],"createdAt":"2026-12-28T09:18:2
+PASS RG-39 GET detail 200 | 200
+PASS RG-39 GET abc 400 | 400 INVALID_UUID
+PASS RG-39 GET unknown 404 | 404
+PASS RG-39 GET soft-deleted 404 | 404
+PASS RG-39 GET cust 403 | 403
+PASS RG-39 GET none 401 | 401
+PASS RG-38 POST /users none | 401 allow=None
+PASS RG-38 POST /users cust | 403 allow=None
+PASS RG-38 POST /users admin | 405 allow=GET
+PASS RG-38 PUT /users none | 401 allow=None
+PASS RG-38 PUT /users cust | 403 allow=None
+PASS RG-38 PUT /users admin | 405 allow=GET
+PASS RG-38 DELETE /users none | 401 allow=None
+PASS RG-38 DELETE /users cust | 403 allow=None
+PASS RG-38 DELETE /users admin | 405 allow=GET
+PASS RG-38 PATCH /users none | 401 allow=None
+PASS RG-38 PATCH /users cust | 403 allow=None
+PASS RG-38 PATCH /users admin | 405 allow=GET
+   PATCH pi/v1/users/ -> 404 NOT_FOUND None
+   PATCH a86d2623e39/ -> 401 UNAUTHORIZED None
+   PATCH 623e39/roles -> 401 UNAUTHORIZED None
+   PATCH 86d2623e39/x -> 401 UNAUTHORIZED None
+   username '_abc': PATCH->409 USERNAME_ALREADY_EXISTS | REGISTER->400 VALIDATION_ERROR
+   username 'admin': PATCH->200 None | REGISTER->400 VALIDATION_ERROR
+   username 'root': PATCH->200 None | REGISTER->400 VALIDATION_ERROR
+   username 'Administrator': PATCH->200 None | REGISTER->400 VALIDATION_ERROR
+   username 'system': PATCH->200 None | REGISTER->400 VALIDATION_ERROR
+   username 'superuser': PATCH->200 None | REGISTER->409 USERNAME_ALREADY_EXISTS
+   username 'support': PATCH->200 None | REGISTER->400 VALIDATION_ERROR
+   username 'abcd': PATCH->200 None | REGISTER->409 USERNAME_ALREADY_EXISTS
+   username '0000': PATCH->200 None | REGISTER->409 USERNAME_ALREADY_EXISTS
+   username '....': PATCH->200 None | REGISTER->400 VALIDATION_ERROR
+   username '____': PATCH->200 None | REGISTER->400 VALIDATION_ERROR
+
+26 PASS / 0 FAIL

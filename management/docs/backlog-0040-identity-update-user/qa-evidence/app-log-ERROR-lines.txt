@@ -1,0 +1,6 @@
+2026-12-28T09:14:13.124Z ERROR [02bcc52f-4cdd-44f7-82d5-fbbf9e8e0905] [qa40-20261228091413113] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+2026-12-28T09:14:13.410Z ERROR [07db68d2-3e28-4fee-bbdd-e2f184447b10] [qa40-20261228091413403] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+2026-12-28T09:14:13.416Z ERROR [7f3656dc-10c3-4087-afd8-9dd15922e5d1] [qa40-20261228091413411] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+2026-12-28T09:14:13.700Z ERROR [64c24a47-f5e1-4dca-bd73-a0d4247f95dd] [qa40-20261228091413695] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+2026-12-28T09:16:04.227Z ERROR [aafc7329-7c38-4a5d-a3e3-f6b52fb866e3] [qa40-20261228091604223] org.springframework.transaction.interceptor.TransactionInterceptor - Application exception overridden by rollback exception userId=687a0701-3a14-42c4-b199-e919bfa9c9bb
+2026-12-28T09:16:04.227Z ERROR [aafc7329-7c38-4a5d-a3e3-f6b52fb866e3] [qa40-20261228091604223] com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi

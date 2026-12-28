@@ -1,0 +1,12 @@
+PASS UU-40 race same username (40 rounds) | fails=[] dist={((200, None), (409, 'USERNAME_ALREADY_EXISTS')): 40}
+PASS UU-40 race same email (40 rounds) | fails=[] dist={((200, None), (409, 'EMAIL_ALREADY_EXISTS')): 40}
+PASS UU-40b 6 parallel same username x15 | fails=[]
+FAIL UU-38 2 ADMIN lock each other (LOCKED) x40 | bad=[(0, [(200, None), (200, None)], 0), (1, [(200, None), (200, None)], 0), (2, [(200, None), (200, None)], 0)] dist={((200, None), (200, None)): 40}
+FAIL UU-38 2 ADMIN lock each other (DISABLED) x40 | bad=[(0, [(200, None), (200, None)], 0), (1, [(200, None), (200, None)], 0), (2, [(200, None), (200, None)], 0)] dist={((200, None), (200, None)): 40}
+FAIL UU-38b 3 ADMIN cyclic lock x40 (expect 2x200,1x409, 1 ADMIN left) | bad=[(0, [(200, None), (200, None), (200, None)], 0), (1, [(200, None), (200, None), (200, None)], 0), (2, [(200, None), (200, None), (200, None)], 0)] dist={((200, None), (200, None), (200, None)): 40}
+FAIL UU-38c 3 external callers lock/disable all 3 ADMIN x40 | bad=[(0, [(200, None), (200, None), (200, None)], 0), (1, [(200, None), (200, None), (200, None)], 0), (2, [(200, None), (200, None), (200, None)], 0)] dist={((200, None), (200, None), (200, None)): 40}
+FAIL UU-38d 5 ADMIN, 10 threads x20 (invariant >=1 ADMIN ACTIVE, no 500) | bad=[(0, Counter({(200, None): 10}), 0), (1, Counter({(200, None): 10}), 0), (2, Counter({(200, None): 10}), 0)] (200s,activeAdmins) dist={(10, 0): 20}
+PASS UU-38e mixed email/username/lock on 2 ADMIN x20 | bad=[]
+tokens/state sanity: active ADMIN= 1
+
+4 PASS / 5 FAIL

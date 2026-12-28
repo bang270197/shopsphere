@@ -91,4 +91,41 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      */
     @Query(value = "select * from identity.users where id = :id for update", nativeQuery = true)
     Optional<User> findByIdIncludingDeletedForUpdate(@Param("id") UUID id);
+
+    /**
+     * Username đã bị <b>user khác</b> dùng chưa, kể cả đã xóa mềm, không phân biệt hoa/thường (ticket 0040). Như
+     * {@link #existsUsernameIncludingDeleted(String)} nhưng loại trừ chính user đang cập nhật nên đổi cách viết hoa/thường
+     * username của chính mình không bị coi là trùng. Native vì {@code @SQLRestriction} làm JPQL không thấy dòng đã xóa mềm.
+     */
+    @Query(value = "select exists (select 1 from identity.users where lower(username) = lower(:username) and id <> :excludeId)",
+            nativeQuery = true)
+    boolean existsUsernameIncludingDeletedExcluding(@Param("username") String username, @Param("excludeId") UUID excludeId);
+
+    /** Như {@link #existsUsernameIncludingDeletedExcluding(String, UUID)} nhưng cho email (ticket 0040). */
+    @Query(value = "select exists (select 1 from identity.users where lower(email) = lower(:email) and id <> :excludeId)",
+            nativeQuery = true)
+    boolean existsEmailIncludingDeletedExcluding(@Param("email") String email, @Param("excludeId") UUID excludeId);
+
+    /**
+     * Số ADMIN đang hoạt động, <b>không tính</b> user {@code excludeId} (ticket 0040, ADR 0026 điểm 9, design 4.4): user
+     * {@code status = ACTIVE}, chưa xóa mềm, có liên kết {@code user_roles} chưa thu hồi tới vai trò {@code ADMIN} chưa xóa mềm.
+     * Truy vấn đọc không khóa: người gọi phải đã giữ khóa {@link #lockAdminInvariant(long)} thì kết quả mới đáng tin.
+     */
+    @Query(value = """
+            select count(*) from identity.users u
+            where u.status = 'ACTIVE' and u.deleted_at is null and u.id <> :excludeId
+              and exists (select 1 from identity.user_roles ur
+                          join identity.roles r on r.id = ur.role_id
+                          where ur.user_id = u.id and ur.deleted_at is null
+                            and r.deleted_at is null and r.code = 'ADMIN')
+            """, nativeQuery = true)
+    long countActiveAdminsExcluding(@Param("excludeId") UUID excludeId);
+
+    /**
+     * Lấy khóa advisory <b>theo transaction</b> ({@code pg_advisory_xact_lock}) dùng chung để tuần tự hóa mọi thao tác có thể
+     * làm giảm số ADMIN hoạt động; tự nhả khi commit/rollback. Chặn tới khi giành được khóa. Phải gọi trong transaction.
+     * Trả 1 (giá trị giả: hàm của Postgres trả {@code void}).
+     */
+    @Query(value = "select 1 from (select pg_advisory_xact_lock(:key)) as locked", nativeQuery = true)
+    int lockAdminInvariant(@Param("key") long key);
 }

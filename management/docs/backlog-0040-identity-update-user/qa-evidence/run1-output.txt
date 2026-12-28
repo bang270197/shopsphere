@@ -1,0 +1,61 @@
+PASS UU-01 | 200 no-store=True events=[('EMAIL_CHANGED', '5c0d6a68-76db-4288-9046-40ca22a73872', '{"after": "New.Email@Example.com", "field": "email", "before": "qa_895a2c1@qa40.test", "source": "ADMIN_MANUAL", "clientMessageId": "qa40-20261228091340869"}')]
+PASS UU-02 | 200 [('USERNAME_CHANGED', '5c0d6a68-76db-4288-9046-40ca22a73872', '{"after": "nn_d432b33", "field": "username", "before": "qa_1369922", "source": "ADMIN_MANUAL", "clientMessageId": "qa40-20261228091340964"}')]
+PASS UU-03 | 200 [('USERNAME_CHANGED', '5c0d6a68-76db-4288-9046-40ca22a73872', '{"after": "nn_34be6a5", "field": "username", "before": "qa_066bcf4", "source": "ADMIN_MANUAL", "clientMessageId": "qa40-20261228091341084"}'), ('EMAIL_CHANGED', '5c0d6a68-76db-4288-9046-40ca22a73872', '{"after": "nn_34be6a5@x.test", "field": "email", "before": "qa_066bcf4@qa40.test", "source": "ADMIN_MANUAL", "clientMessageId": "qa40-20261228091341084"}'), ('ACCOUNT_LOCKED', '5c0d6a68-76db-4288-9046-40ca22a73872', '{"after": "LOCKED", "field": "status", "before": "ACTIVE", "source": "ADMIN_MANUAL", "clientMessageId": "qa40-20261228091341084", "revokedSessions": 2}')]
+PASS UU-04 | 401 MISSING_ACCESS_TOKEN nostore=True
+PASS UU-05 | [(401, 'INVALID_ACCESS_TOKEN'), (401, 'ACCESS_TOKEN_EXPIRED'), (401, 'UNSUPPORTED_TOKEN_TYPE'), (401, 'INVALID_ACCESS_TOKEN')]
+PASS UU-06 | [('cust', 403, 'FORBIDDEN', True), ('readonly', 403, 'FORBIDDEN', True)]
+PASS UU-07 | [(403, 'FORBIDDEN'), (403, 'FORBIDDEN'), (403, 'FORBIDDEN'), (403, 'FORBIDDEN'), (403, 'FORBIDDEN'), (403, 'FORBIDDEN')]
+PASS UU-08 | [(403, 'SELF_UPDATE_NOT_ALLOWED'), (403, 'SELF_UPDATE_NOT_ALLOWED'), (403, 'SELF_UPDATE_NOT_ALLOWED'), (403, 'SELF_UPDATE_NOT_ALLOWED')]
+PASS UU-09 | [('abc', 400, 'INVALID_UUID'), ('123', 400, 'INVALID_UUID'), ('550e8400-e29', 400, 'INVALID_UUID'), ('550e8400e29b', 400, 'INVALID_UUID'), (' 698fb97c-c5', 400, 'INVALID_UUID'), ('698FB97C-C52', 400, 'INVALID_UUID')]
+PASS UU-10 | 404 USER_NOT_FOUND 404 USER_NOT_FOUND
+PASS UU-11 | 404 USER_NOT_FOUND same-msg-as-random=True
+PASS UU-12 | 200
+PASS UU-13 | [('{"email":null}', 400, 'VALIDATION_ERROR', {'email': 'Trường này là bắt buộc'}), ('{"username":null}', 400, 'VALIDATION_ERROR', {'username': 'Trường này là bắt buộc'}), ('{"status":null}', 400, 'VALIDATION_ERROR', {'status': 'Trường này là bắt buộc'}), ('{"email":null,"username":"ok_3', 400, 'VALIDATION_ERROR', {'email': 'Trường này là bắt buộc'})]
+PASS UU-14 | [('{"email": ""}', 400, 'VALIDATION_ERROR'), ('{"email": "   "}', 400, 'VALIDATION_ERROR'), ('{"username": ""}', 400, 'VALIDATION_ERROR'), ('{"username": "    "}', 400, 'VALIDATION_ERROR'), ('{"status": ""}', 400, 'VALIDATION_ERROR'), ('{"status": "  "}', 400, 'VALIDATION_ERROR')]
+PASS UU-15 | [(b'{}', 400, 'EMPTY_UPDATE_REQUEST'), (b'', 400, 'EMPTY_UPDATE_REQUEST'), (b'  {}  ', 400, 'EMPTY_UPDATE_REQUEST'), (b'{ }\n', 400, 'EMPTY_UPDATE_REQUEST'), ('nobody', 400, 'EMPTY_UPDATE_REQUEST')]
+PASS UU-16 | [('[]', 400, 'INVALID_REQUEST'), ('[{"email":"a@b.test"}]', 400, 'INVALID_REQUEST'), ('{broken', 400, 'INVALID_REQUEST'), ('{"email":"a@b.test"', 400, 'INVALID_REQUEST'), ('{"email":"a@b.test"}x', 400, 'INVALID_REQUEST'), ('"str"', 400, 'INVALID_REQUEST'), ('123', 400, 'INVALID_REQUEST'), ('{"email":"a@b.test","email":"c@d.te', 400, 'INVALID_REQUEST'), ('{"status":1}', 400, 'VALIDATION_ERROR'), ('{"email":123}', 400, 'VALIDATION_ERROR'), ('{"username":true}', 400, 'VALIDATION_ERROR'), ('{"email":["a@b.test"]}', 400, 'VALIDATION_ERROR'), ('{"status":{"a":1}}', 400, 'VALIDATION_ERROR')]
+PASS UU-17 | 45 combos; non-conforming=[]
+PASS UU-18 | [('abc', 400, 'VALIDATION_ERROR', True), ('aaaaaaaaaaaaaa', 400, 'VALIDATION_ERROR', True), ('a b', 400, 'VALIDATION_ERROR', True), ('a@b', 400, 'VALIDATION_ERROR', True), ('tên_có_dấu', 400, 'VALIDATION_ERROR', True), ('ab-cd', 400, 'VALIDATION_ERROR', True), ('ab\xa0cd', 400, 'VALIDATION_ERROR', True), ('  abc ', 400, 'VALIDATION_ERROR', True), ('a\tbcd', 400, 'VALIDATION_ERROR', True), ('ａｂｃｄ', 400, 'VALIDATION_ERROR', True), ('сlient1', 400, 'VALIDATION_ERROR', True), ('user+x', 400, 'VALIDATION_ERROR', True), ('user/x', 400, 'VALIDATION_ERROR', True)]
+   UU-18 detail: True []
+   note '  abc ' -> trimmed to 'abc' (3 chars):  [('  abc ', 400, 'VALIDATION_ERROR', True)]
+PASS UU-19 | [('ab_c', 200, True), ('aaaaaaaaaaaaaa', 200, True), ('a.bc', 200, True), ('_abc', 200, True), ('abc_', 200, True), ('.abc', 200, True), ('a..b', 200, True), ('1234', 200, True), ('  tr_89cb7a30 ', 200, True)]
+FAIL UU-20 | invalid=[('bad', 400, 'VALIDATION_ERROR', {'email': 'Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)'}), ('a@', 400, 'VALIDATION_ERROR', {'email': 'Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)'}), ('@b.test', 400, 'VALIDATION_ERROR', {'email': 'Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)'}), ('a b@c.test', 400, 'VALIDATION_ERROR', {'email': 'Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)'}), ('a@b', 400, 'VALIDATION_ERROR', {'email': 'Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)'}), ('xxxxxxxxxxxxxx', 200, None, None), ('a@b.test.', 400, 'VALIDATION_ERROR', {'email': 'Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)'}), ('a..b@c.test', 400, 'VALIDATION_ERROR', {'email': 'Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)'}), ('<a@b.test>', 400, 'VALIDATION_ERROR', {'email': 'Email không hợp lệ (cần có tên miền đầy đủ và tối đa 255 ký tự)'})] ; 255ok=200 256=400 VALIDATION_ERROR trim=200
+PASS UU-21 | [('FOO', 400, 'VALIDATION_ERROR'), ('active', 400, 'VALIDATION_ERROR'), ('Active', 400, 'VALIDATION_ERROR'), ('DELETED', 400, 'VALIDATION_ERROR'), ('deleted_at', 400, 'VALIDATION_ERROR'), ('', 400, 'VALIDATION_ERROR'), ('LOCKED ', 400, 'VALIDATION_ERROR'), ('UNLOCKED', 400, 'VALIDATION_ERROR'), (' ', 400, 'VALIDATION_ERROR'), ('deletedAt', 400, 'UNSUPPORTED_FIELD')]
+PASS UU-22 | [(400, 'VALIDATION_ERROR'), (400, 'VALIDATION_ERROR'), (400, 'VALIDATION_ERROR'), (400, 'VALIDATION_ERROR'), (400, 'UNSUPPORTED_FIELD')]
+PASS UU-23 | [('bob_01', 409, 'USERNAME_ALREADY_EXISTS'), ('BOB_01', 409, 'USERNAME_ALREADY_EXISTS'), ('Bob_01', 409, 'USERNAME_ALREADY_EXISTS'), (' bob_01 ', 409, 'USERNAME_ALREADY_EXISTS')]
+PASS UU-24 | [('A@X.com', 409, 'EMAIL_ALREADY_EXISTS'), ('a@x.com', 409, 'EMAIL_ALREADY_EXISTS'), ('A@x.COM', 409, 'EMAIL_ALREADY_EXISTS')]
+PASS UU-25 | 409 USERNAME_ALREADY_EXISTS / 409 EMAIL_ALREADY_EXISTS
+PASS UU-26 | 200 200 ['USERNAME_CHANGED', 'EMAIL_CHANGED']
+PASS UU-27 | 200 updatedAt=2026-12-20T10:00:00Z events=0
+PASS UU-27b trimmed-equal no-op | 200
+PASS UU-28 | 200 ['EMAIL_CHANGED']
+PASS UU-29 | 200 tokens=0 events=[('ACCOUNT_LOCKED', '5c0d6a68-76db-4288-9046-40ca22a73872', '{"after": "LOCKED", "field": "status", "before": "ACTIVE", "source": "ADMIN_MANUAL", "clientMessageId": "qa40-20261228091343412", "revokedSessions": 3}')]
+PASS UU-30 | 200 tokens=0 events=[('ACCOUNT_DISABLED', '5c0d6a68-76db-4288-9046-40ca22a73872', '{"after": "DISABLED", "field": "status", "before": "ACTIVE", "source": "ADMIN_MANUAL", "clientMessageId": "qa40-20261228091343587", "revokedSessions": 3}')]
+PASS UU-31(api part) | 200 qa_4353cc51|qa_4353cc51@qa40.test|ACTIVE|0|NULL|2026-12-28 09:13:43.693729+00 [('ACCOUNT_ACTIVATED', '5c0d6a68-76db-4288-9046-40ca22a73872', '{"after": "ACTIVE", "field": "status", "before": "LOCKED", "source": "ADMIN_MANUAL", "clientMessageId": "qa40-20261228091343690"}')]
+PASS UU-32(api part) | 200 qa_7998db52|qa_7998db52@qa40.test|ACTIVE|0|NULL|2026-12-28 09:13:43.799009+00
+PASS UU-33(api part) | 200 qa_1b469b53|qa_1b469b53@qa40.test|LOCKED|0|NULL|2026-12-28 09:13:43.879966+00
+PASS UU-33b LOCKED(auto, with locked_until) -> LOCKED no-op | 200 qa_5e6e2654|qa_5e6e2654@qa40.test|LOCKED|5|2099-01-01 00:00:00+00|2026-12-20 10:00:00+00 events=0
+PASS UU-34 | 200 [('ACCOUNT_DISABLED', '5c0d6a68-76db-4288-9046-40ca22a73872', '{"after": "DISABLED", "field": "status", "before": "LOCKED", "source": "ADMIN_MANUAL", "clientMessageId": "qa40-20261228091344065", "revokedSessions": 1}')]
+PASS UU-35 | 200 qa_a016bb56|qa_a016bb56@qa40.test|LOCKED|2|NULL|2026-12-28 09:13:44.15961+00 [('ACCOUNT_LOCKED', '5c0d6a68-76db-4288-9046-40ca22a73872', '{"after": "LOCKED", "field": "status", "before": "DISABLED", "source": "ADMIN_MANUAL", "clientMessageId": "qa40-20261228091344156", "revokedSessions": 0}')]
+PASS UU-36 | [('LOCKED', 409, 'LAST_ACTIVE_ADMIN_PROTECTED'), ('DISABLED', 409, 'LAST_ACTIVE_ADMIN_PROTECTED'), ('combined', 409, 'LAST_ACTIVE_ADMIN_PROTECTED')] tokens=2
+PASS UU-39 | same-status 200; email+username 200 roles=['ADMIN']
+PASS UU-37 | 200 remaining=1
+PASS UU-36b another ADMIN now locked a2 + a1 active, disable a3 -> 200 | 200
+PASS UU-36c a1 last again | 409 LAST_ACTIVE_ADMIN_PROTECTED
+PASS UU-36d non-admin lock ok with 1 admin | 200
+PASS UU-51a dual-role admin (not last) lock | 200
+PASS UU-51 | roles=['ADMIN']
+FAIL UU-43 | bad=[(200, 'password'), (200, 'locked'), (200, 'password')] keys=['createdAt', 'email', 'id', 'lastLoginAt', 'passwordChangedAt', 'roles', 'status', 'updatedAt', 'username']
+PASS UU-45 | 400 CLIENT_MESSAGE_ID_INVALID | no-token 400 | malformed 400
+   UU-46 detail: [('text/plain', 415, 'UNSUPPORTED_MEDIA_TYPE'), ('application/xml', 415, 'UNSUPPORTED_MEDIA_TYPE'), ('application/x-www-form-urlencoded', 415, 'UNSUPPORTED_MEDIA_TYPE'), (None, 415, 'UNSUPPORTED_MEDIA_TYPE'), ('application/json; charset=utf-8', 200, None), ('APPLICATION/JSON', 200, None), ('application/merge-patch+json', 415, 'UNSUPPORTED_MEDIA_TYPE'), ('application/json-patch+json', 415, 'UNSUPPORTED_MEDIA_TYPE')]
+PASS UU-46 | [('text/plain', 415, 'UNSUPPORTED_MEDIA_TYPE'), ('application/xml', 415, 'UNSUPPORTED_MEDIA_TYPE'), ('application/x-www-form-urlencoded', 415, 'UNSUPPORTED_MEDIA_TYPE'), (None, 415, 'UNSUPPORTED_MEDIA_TYPE'), ('application/json; charset=utf-8', 200, None), ('APPLICATION/JSON', 200, None), ('application/merge-patch+json', 415, 'UNSUPPORTED_MEDIA_TYPE'), ('application/json-patch+json', 415, 'UNSUPPORTED_MEDIA_TYPE')]
+   order: no-token+text/plain -> 401 MISSING_ACCESS_TOKEN | cust+text/plain -> 403 FORBIDDEN
+PASS UU-47 | [('PUT', 405, 'METHOD_NOT_ALLOWED', 'GET, PATCH'), ('POST', 405, 'METHOD_NOT_ALLOWED', 'GET, PATCH'), ('DELETE', 405, 'METHOD_NOT_ALLOWED', 'GET, PATCH')] GET readonly=200
+PASS UU-48 | GET 403 FORBIDDEN ; PATCH 200
+   405 order: [('PUT', 'none', 401, 'MISSING_ACCESS_TOKEN'), ('PUT', 'cust', 403, 'FORBIDDEN'), ('PUT', 'readonly', 405, 'METHOD_NOT_ALLOWED'), ('PUT', 'admin', 405, 'METHOD_NOT_ALLOWED'), ('POST', 'none', 401, 'MISSING_ACCESS_TOKEN'), ('POST', 'cust', 403, 'FORBIDDEN'), ('POST', 'readonly', 405, 'METHOD_NOT_ALLOWED'), ('POST', 'admin', 405, 'METHOD_NOT_ALLOWED'), ('DELETE', 'none', 401, 'MISSING_ACCESS_TOKEN'), ('DELETE', 'cust', 403, 'FORBIDDEN'), ('DELETE', 'readonly', 405, 'METHOD_NOT_ALLOWED'), ('DELETE', 'admin', 405, 'METHOD_NOT_ALLOWED')]
+FAIL UU-47b order 401/403/405 (non-GET/PATCH methods; READONLY=user:read only) | [('PUT', 'none', 401), ('PUT', 'cust', 403), ('PUT', 'readonly', 405), ('PUT', 'admin', 405), ('POST', 'none', 401), ('POST', 'cust', 403), ('POST', 'readonly', 405), ('POST', 'admin', 405), ('DELETE', 'none', 401), ('DELETE', 'cust', 403), ('DELETE', 'readonly', 405), ('DELETE', 'admin', 405)]
+PASS UU-52 | [("'ɑbcd'", 400, 'VALIDATION_ERROR'), ("'cаt_1'", 400, 'VALIDATION_ERROR'), ("'ａｂｃｄ'", 400, 'VALIDATION_ERROR'), ("'user\\u200b1'", 400, 'VALIDATION_ERROR'), ("'ÀBCD'", 400, 'VALIDATION_ERROR'), ("' \\xa0abcd'", 400, 'VALIDATION_ERROR'), ("'abc\\x00d'", 400, 'VALIDATION_ERROR'), ("'ab\\ncd'", 400, 'VALIDATION_ERROR'), ("'user!'", 400, 'VALIDATION_ERROR')]
+PASS UU-53 | after DISABLE, still-valid JWT of target -> /auth/me 403 ACCOUNT_NOT_ACTIVE (ADR 0024/0026: stays valid until exp; recorded)
+PASS UU-54 | active refresh tokens=0, revoked=3; no /auth/refresh endpoint -> DB check
+
+51 PASS / 3 FAIL

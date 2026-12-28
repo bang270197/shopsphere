@@ -1,0 +1,29 @@
+PASS UU-20 (boundary rerun) | 255 chars -> 200; 256 chars -> 400 VALIDATION_ERROR
+PASS UU-43 (rescan: keys whitelist + error bodies) | 10 responses, bad=[], cache-control on each=['no-cache, no-store, max-age=0, must-revalidate', 'no-store', 'no-cache, no-store, max-age=0, must-revalidate', 'no-cache, no-store, max-age=0, must-revalidate', 'no-cache, no-store, max-age=0, must-revalidate', 'no-cache, no-store, max-age=0, must-revalidate', 'no-cache, no-store, max-age=0, must-revalidate', 'no-cache, no-store, max-age=0, must-revalidate', 'no-cache, no-store, max-age=0, must-revalidate', None]
+PASS UU-47b | [('PUT', 'none', 401, None), ('PUT', 'cust', 403, None), ('PUT', 'readonly(user:read)', 405, 'GET, PATCH'), ('PUT', 'updonly(user:update only)', 403, None), ('PUT', 'admin', 405, 'GET, PATCH'), ('POST', 'none', 401, None), ('POST', 'cust', 403, None), ('POST', 'readonly(user:read)', 405, 'GET, PATCH'), ('POST', 'updonly(user:update only)', 403, None), ('POST', 'admin', 405, 'GET, PATCH'), ('DELETE', 'none', 401, None), ('DELETE', 'cust', 403, None), ('DELETE', 'readonly(user:read)', 405, 'GET, PATCH'), ('DELETE', 'updonly(user:update only)', 403, None), ('DELETE', 'admin', 405, 'GET, PATCH')]
+PASS UU-41 | event-insert failure -> 500 INTERNAL_SERVER_ERROR; user row unchanged=True tokens active=2 events=0
+PASS UU-42 | token-revoke failure -> 500,500; user row unchanged=True tokens=2 events=0
+PASS UU-41/42 after trigger drop works again | 200
+PASS UU-41b users update failure -> 500, nothing changed | 500 INTERNAL_SERVER_ERROR
+Traceback (most recent call last):
+  File "/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/q40/run2.py", line 51, in <module>
+    t0=time.time(); s,h,j,t=patch(u,{"email":"down@qa40.test"},tok=A); dt=time.time()-t0
+                            ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/q40/q.py", line 35, in patch
+    def patch(uid,body,tok=ADMIN,**kw): return call(P+str(uid),"PATCH",tok=tok,body=body,**kw)
+                                               ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/q40/q.py", line 31, in call
+    r=c.getresponse(); raw=r.read(); hd={k.lower():v for k,v in r.getheaders()}
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1501, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 356, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 312, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socket.py", line 742, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out

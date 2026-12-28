@@ -143,15 +143,15 @@ class IdentityEnumTest {
                 .isEqualTo(UserStatus.values().length);
     }
 
-    /** TC-08 (0026): SecurityEventType có đúng 22 giá trị (10 của v1.0, USER_REGISTERED và 11 giá trị của ADR 0013). */
+    /** TC-08 (0026, 0040): SecurityEventType có đúng 24 giá trị (10 của v1.0, USER_REGISTERED, 11 của ADR 0013 và USERNAME_CHANGED, EMAIL_CHANGED của ADR 0026). */
     @Test
-    void securityEventTypeHasTwentyTwoValues() {
-        assertThat(names(SecurityEventType.class)).hasSize(22).containsExactlyInAnyOrder(
+    void securityEventTypeHasTwentyFourValues() {
+        assertThat(names(SecurityEventType.class)).hasSize(24).containsExactlyInAnyOrder(
                 "LOGIN_SUCCESS", "LOGIN_FAILED", "LOGOUT", "PASSWORD_CHANGED", "PASSWORD_RESET", "ACCOUNT_LOCKED",
                 "ACCOUNT_UNLOCKED", "ACCOUNT_DISABLED", "ROLE_ASSIGNED", "ROLE_REVOKED", "USER_REGISTERED",
                 "ADMIN_BOOTSTRAPPED", "ACCOUNT_ACTIVATED", "ACCOUNT_DELETED", "ROLE_CREATED", "ROLE_UPDATED",
                 "ROLE_DELETED", "ROLE_PERMISSION_GRANTED", "ROLE_PERMISSION_REVOKED", "ACCESS_DENIED",
-                "TOKEN_REFRESHED", "TOKEN_REUSE_DETECTED");
+                "TOKEN_REFRESHED", "TOKEN_REUSE_DETECTED", "USERNAME_CHANGED", "EMAIL_CHANGED");
     }
 
     /** TC-20 (0027): giá trị cũ REGISTERED đã đổi tên thành USER_REGISTERED, không còn tồn tại. */

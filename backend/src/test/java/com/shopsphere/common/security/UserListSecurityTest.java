@@ -27,6 +27,7 @@ import com.shopsphere.identity.service.CaptchaService;
 import com.shopsphere.identity.service.JwtTokenService;
 import com.shopsphere.identity.service.UserDetailService;
 import com.shopsphere.identity.service.UserListService;
+import com.shopsphere.identity.service.UserUpdateService;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.List;
@@ -63,6 +64,7 @@ class UserListSecurityTest {
     @MockitoBean CaptchaService captchaService;
     @MockitoBean UserListService userListService;
     @MockitoBean UserDetailService userDetailService;
+    @MockitoBean UserUpdateService userUpdateService;
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
