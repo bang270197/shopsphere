@@ -1,6 +1,6 @@
 # Backlog 0038: Identity — API danh sách user `GET /api/v1/users`
 
-**Status:** Awaiting Owner  ·  **Priority:** High  ·  **Surfaces:** java-api  ·  **Doc tier:** Full  ·  **Doc lead:** java-api  ·  **Test cases:** [docs/backlog-0038-identity-list-users/test-cases.md](../docs/backlog-0038-identity-list-users/test-cases.md)  ·  **Opened:** 2026-12-28
+**Status:** Closed  ·  **Priority:** High  ·  **Surfaces:** java-api  ·  **Doc tier:** Full  ·  **Doc lead:** java-api  ·  **Test cases:** [docs/backlog-0038-identity-list-users/test-cases.md](../docs/backlog-0038-identity-list-users/test-cases.md)  ·  **Opened:** 2026-12-28
 **Epic:** ShopSphere Identity & RBAC (nhóm chức năng quản lý user, API đầu tiên). **Phụ thuộc:** 0032 (bộ xác thực Bearer), 0035 (đã commit).
 
 ## Context / problem
@@ -29,7 +29,7 @@ Theo design + ADR 0024. Tóm tắt:
 **Quy tắc agent:** không chạy lệnh git ghi; không sửa V1–V4; chỉ dữ liệu giả; build trên bản sao rsync ở scratchpad vì IDE (JDT) ghi đè `backend/target`; Docker Desktop không chạy, dùng socket `~/.kiri/run/docker.sock` (`DOCKER_HOST`) cho Testcontainers; dọn container và tiến trình của mình, không đụng `qa32-pg` và java ở cổng 18081 có sẵn. `X-Client-Message-Id` có dạng `<prefix>-yyyyMMddHHmmssSSS`, không phải UUID.
 
 ## Outcome
-**Trạng thái:** java-api xong, chờ `qa`. **Docs:** [use-case](../docs/backlog-0038-identity-list-users/use-case.md) · [api-design-java-api](../docs/backlog-0038-identity-list-users/api-design-java-api.md); cập nhật `backend/documents/coding-conventions.md` (mục 10B + mục mới 10D: phân trang dùng chung, lọc động, quyền theo claim), `backend/documents/architecture/01-overview.md`, `backend/README.md` (mục List users kèm `curl`), `docs/INDEX.md`.
+**Trạng thái:** Đóng 2026-12-28 (Owner đọc code, commit `a0230e3`). **Docs:** [use-case](../docs/backlog-0038-identity-list-users/use-case.md) · [api-design-java-api](../docs/backlog-0038-identity-list-users/api-design-java-api.md); cập nhật `backend/documents/coding-conventions.md` (mục 10B + mục mới 10D: phân trang dùng chung, lọc động, quyền theo claim), `backend/documents/architecture/01-overview.md`, `backend/README.md` (mục List users kèm `curl`), `docs/INDEX.md`.
 
 **Đã làm (TDD từng lớp):**
 1. Bảo mật: `AccessTokenVerifier.verifyClaims` trả `AccessTokenClaims(userId, perms)` (`verify` giữ nguyên chữ ký; `perms` sai kiểu → `401 INVALID_ACCESS_TOKEN`); `BearerAuthenticationFilter` đặt `perms` làm authority; `SecurityConfig` thêm `GET /api/v1/users` vào matcher và `hasAuthority("user:read")` (403 `FORBIDDEN` dạng bao, đến trước 400); `@PreAuthorize` cùng mã ở service (test canh khớp `PermissionCode.USER_READ`).
@@ -58,4 +58,12 @@ Theo design + ADR 0024. Tóm tắt:
 2. Giữ nguyên: `status`/`role`/`keyword` rỗng hoặc chỉ khoảng trắng = không lọc (200).
 3. QA-03 (500 thay vì 503 khi DB dừng giữa truy vấn) chấp nhận như 0033, không sửa.
 
-**Harness-delta:** none.
+**Tổng kết đóng (PM, 2026-12-28):**
+- **Files changed:** xem commit `a0230e3` (57 file: bảo mật `common/security`, `common/api`, module `identity`, test, tài liệu).
+- **Verified via:** `sh ./mvnw -B clean verify` xanh, **1204 test**, 0 lỗi (sau bổ sung trần `keyword`; 1202 trước đó); `qa` chạy 3 lần liên tiếp + 1 lần hồi quy; HTTP thật trên Postgres 16.
+- **Evidence:** `docs/backlog-0038-identity-list-users/qa-evidence/`; V1–V4 không đổi.
+- **Docs:** `docs/backlog-0038-identity-list-users/` (`use-case.md`, `api-design-java-api.md`, `test-cases.md`).
+- **QA:** PASS 34/34 (UL-01..34) + hồi quy UL-35..38 4/4; mutation 11/17 và 3/3 bị bắt, 6 mutant còn lại tương đương (`@SQLRestriction`); `docs/backlog-0038-identity-list-users/qa-report.md`.
+- **Việc làm sau** (đã ghi `decisions/CANDIDATES.md`, mục 0038): chỉ mục `pg_trgm` + sắp xếp, ánh xạ 503 (57P01), `Cache-Control` cho `CLIENT_MESSAGE_ID_INVALID`, 429 (0036), thử đăng nhập thật qua CAPTCHA bằng HTTP.
+
+**Harness-delta:** none. (Gợi ý của qa — brief qa nên kèm cách tự ký token HS256 bằng khóa dev với claim `roles`/`perms`, và bỏ mutant tương đương do `@SQLRestriction` — chưa đủ để sửa playbook; ghi nhận, áp dụng khi viết brief qa kế tiếp.)
