@@ -13,6 +13,7 @@ import com.shopsphere.identity.dto.UpdateUserRequest;
 import com.shopsphere.identity.dto.UserDetailResponse;
 import com.shopsphere.identity.dto.UserListItemResponse;
 import com.shopsphere.identity.dto.UserListQuery;
+import com.shopsphere.identity.dto.UserUpdateResponse;
 import com.shopsphere.identity.service.UserDetailService;
 import com.shopsphere.identity.service.UserListService;
 import com.shopsphere.identity.service.UserUpdateService;
@@ -40,7 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Quản lý tài khoản người dùng cho ADMIN: danh sách (ticket 0038, ADR 0024), chi tiết (ticket 0039, ADR 0025) và cập nhật
- * (ticket 0040, ADR 0026). Đường dẫn khai báo không có
+ * (ticket 0040, ADR 0026; v2.0 ticket 0041, ADR 0027). Đường dẫn khai báo không có
  * tiền tố; {@code ApiPrefixConfig} thêm {@code /api/v1}. Controller chỉ nhận request và gọi service (ADR 0010).
  */
 @Log4j2
@@ -107,22 +108,26 @@ public class UserController extends BaseController {
     /**
      * Cập nhật {@code username}, {@code email}, {@code status} của một user (PATCH: trường vắng giữ nguyên). Cần access token
      * Bearer có quyền {@code user:update} (kiểm ở {@code SecurityConfig} bằng claim {@code perms}, độc lập với {@code user:read};
-     * thiếu quyền → 403 trước cả kiểm {@code id} và body). Thứ tự lỗi: {@code INVALID_UUID} → body ({@code EMPTY_UPDATE_REQUEST},
-     * {@code INVALID_REQUEST}, {@code UNSUPPORTED_FIELD}, {@code VALIDATION_ERROR}) → {@code USER_NOT_FOUND} →
-     * {@code SELF_UPDATE_NOT_ALLOWED} → trùng ({@code 409}) → {@code LAST_ACTIVE_ADMIN_PROTECTED}. Body đọc dưới dạng byte
-     * thô để tự phân biệt vắng/{@code null}/rỗng ({@link UpdateUserRequest#parse}); {@code Content-Type} khác JSON → 415.
-     * Phản hồi là chi tiết user như {@code GET /users/{id}}, luôn {@code Cache-Control: no-store}. Người gọi lấy từ {@code sub}
-     * (không từ client) và được đặt vào MDC trước khi xử lý, dọn trong {@code finally}.
+     * thiếu quyền → 403 trước cả kiểm {@code id} và body; không kiểm thêm role ADMIN, ADR 0027 điểm 4). Thứ tự lỗi (ticket 0041,
+     * ADR 0027 điểm 3): 401 → 403 {@code FORBIDDEN} → {@code INVALID_UUID} → {@code USER_NOT_FOUND} →
+     * {@code SELF_UPDATE_NOT_ALLOWED} → body ({@code INVALID_REQUEST}, {@code UNSUPPORTED_FIELD}, {@code VALIDATION_ERROR}) →
+     * trùng ({@code 409}) → {@code LAST_ACTIVE_ADMIN_PROTECTED}; vì vậy body sai gửi tới chính mình hay user không tồn tại ra
+     * 403/404, không phải 400. Body đọc dưới dạng byte thô để tự phân biệt vắng/{@code null}/rỗng
+     * ({@link UpdateUserRequest#parse}); {@code Content-Type} khác JSON → 415. Phản hồi là kết quả gọn
+     * {@link UserUpdateResponse} (không phải chi tiết user của {@code GET /users/{id}}), luôn {@code Cache-Control: no-store}.
+     * Người gọi lấy từ {@code sub} (không từ client) và được đặt vào MDC trước khi xử lý, dọn trong {@code finally}.
      */
     @PatchMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ApiResponse<UserDetailResponse>> update(@PathVariable("id") String id,
+    public ResponseEntity<ApiResponse<UserUpdateResponse>> update(@PathVariable("id") String id,
             @RequestBody(required = false) byte[] body, @AuthenticationPrincipal(errorOnInvalidType = true) UUID userId,
             HttpServletRequest http) {
         try {
             ThreadContext.put(CorrelationKeys.MDC_USER_ID, userId.toString());
             UUID targetId = StrictUuid.parse(id);
+            // ADR 0027 điểm 3: 404 rồi tự cập nhật (403) đến trước việc đọc/validate body.
+            userUpdateService.requireUpdatable(userId, targetId);
             UpdateUserRequest request = UpdateUserRequest.parse(body, objectMapper);
-            UserDetailResponse data = userUpdateService.update(userId, targetId, request, clientOf(http));
+            UserUpdateResponse data = userUpdateService.update(userId, targetId, request, clientOf(http));
             return ResponseEntity.ok()
                     .header(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue())
                     .body(success(data).getBody());

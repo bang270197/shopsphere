@@ -1,0 +1,2 @@
+DB STOPPED: [('{"email": "dn@qa41.test", "status": "LOCKED"}', 503, 'SERVICE_UNAVAILABLE', 30.0, False), ('{"status": "FOO"}', 503, 'SERVICE_UNAVAILABLE', 30.0, False), ('{}', 503, 'SERVICE_UNAVAILABLE', 30.0, False)]
+AFTER RESTART: 200 None 2 row-before-unchanged-until-ok: True 0|2|2

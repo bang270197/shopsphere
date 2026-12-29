@@ -1,0 +1,36 @@
+PASS UV-01 | 200 keys=['email', 'id', 'revokedSessions', 'status', 'updatedAt', 'username'] rs=0 top=['data', 'success', 'timestamp']
+PASS UV-02 | 5 responses; cache-control=no-store; bad=[]
+PASS UV-03 | 200 rs=3 tokens(active|revoked|total)=0|3|3 event=[('ACCOUNT_LOCKED', '9d42b6e1-9efe-4656-ad05-1ab7c8c9ced4', '{"after": "LOCKED", "field": "status", "before": "ACTIVE", "source": "ADMIN_MANUAL", "clientMessageId": "qa41-20261229021500776", "revokedSessions": 3}')]
+PASS UV-04a (2 active + 1 revoked) | 200 rs=2 tokens=0|3|3
+PASS UV-04b (2 active + 1 expired-not-revoked) | 200 rs=2 tokens(active|revoked|total)=1|2|3  (expired token revoked in DB? see counts)
+PASS UV-05 | 200 rs=0
+PASS UV-06 | [(200, 0, '3|0|3'), (200, 0, '3|0|3'), (200, 0, '3|0|3'), (200, 0, '3|0|3')]
+PASS UV-07 | [('LOCKED', 200, 0, 'ACTIVE', '1|0|1'), ('LOCKED', 'no-token', 200, 0), ('DISABLED', 200, 0, 'ACTIVE', '1|0|1'), ('DISABLED', 'no-token', 200, 0)]
+PASS UV-08 | active no-op: 200 rs=0 updatedAt=2026-12-20T10:00:00Z events=0 tokens=3|0|3 ; LOCKED+stray token no-op: 200 rs=0 tokens=1|0|1 events=0
+PASS UV-09 | 200 rs=2 ['EMAIL_CHANGED', 'ACCOUNT_LOCKED'] tokens=0|2|2
+PASS UV-10 | [('{}', 400, 'INVALID_REQUEST'), ('empty', 400, 'INVALID_REQUEST'), ('spaces', 400, 'INVALID_REQUEST'), ('newline', 400, 'INVALID_REQUEST'), ('{ }', 400, 'INVALID_REQUEST'), ('[]', 400, 'INVALID_REQUEST'), ('null', 400, 'INVALID_REQUEST'), ('broken', 400, 'INVALID_REQUEST'), ('nobody', 400, 'INVALID_REQUEST'), ('tab', 400, 'INVALID_REQUEST')]
+PASS UV-11 | [('empty', 400, 'INVALID_REQUEST'), ('spaces', 400, 'INVALID_REQUEST'), ('newline', 400, 'INVALID_REQUEST'), ('nobody', 400, 'INVALID_REQUEST'), ('tab', 400, 'INVALID_REQUEST')]
+PASS UV-11b `[]`/`null`/broken JSON -> INVALID_REQUEST, data unchanged | [('[]', 400, 'INVALID_REQUEST'), ('null', 400, 'INVALID_REQUEST'), ('broken', 400, 'INVALID_REQUEST')]
+PASS UV-13 | [('{}', 403, 'SELF_UPDATE_NOT_ALLOWED'), ('empty', 403, 'SELF_UPDATE_NOT_ALLOWED'), ('FOO', 403, 'SELF_UPDATE_NOT_ALLOWED'), ('roles', 403, 'SELF_UPDATE_NOT_ALLOWED'), ('[]', 403, 'SELF_UPDATE_NOT_ALLOWED'), ('null', 403, 'SELF_UPDATE_NOT_ALLOWED'), ('broken', 403, 'SELF_UPDATE_NOT_ALLOWED'), ('email-bad', 403, 'SELF_UPDATE_NOT_ALLOWED'), ('valid', 403, 'SELF_UPDATE_NOT_ALLOWED'), ('nobody', 403, 'SELF_UPDATE_NOT_ALLOWED'), ('unsupported+valid', 403, 'SELF_UPDATE_NOT_ALLOWED')]
+PASS UV-14 | [('{}', 404, 'USER_NOT_FOUND', True), ('empty', 404, 'USER_NOT_FOUND', True), ('FOO', 404, 'USER_NOT_FOUND', True), ('roles', 404, 'USER_NOT_FOUND', True), ('[]', 404, 'USER_NOT_FOUND', True), ('null', 404, 'USER_NOT_FOUND', True), ('broken', 404, 'USER_NOT_FOUND', True), ('email-bad', 404, 'USER_NOT_FOUND', True), ('nobody', 404, 'USER_NOT_FOUND', True), ('valid', 404, 'USER_NOT_FOUND', True)]
+PASS UV-14b zero-UUID/uppercase + `{}` | 404 USER_NOT_FOUND / 404 USER_NOT_FOUND
+PASS UV-15 | [('{}', 404, 'USER_NOT_FOUND'), ('empty', 404, 'USER_NOT_FOUND'), ('FOO', 404, 'USER_NOT_FOUND'), ('roles', 404, 'USER_NOT_FOUND'), ('broken', 404, 'USER_NOT_FOUND'), ('valid', 404, 'USER_NOT_FOUND'), ('nobody', 404, 'USER_NOT_FOUND')]
+PASS UV-16 | [('{}', 400, 'INVALID_REQUEST'), ('empty', 400, 'INVALID_REQUEST'), ('nobody', 400, 'INVALID_REQUEST'), ('null', 400, 'INVALID_REQUEST'), ('[]', 400, 'INVALID_REQUEST'), ('broken', 400, 'INVALID_REQUEST'), ('roles', 400, 'UNSUPPORTED_FIELD'), ('password', 400, 'UNSUPPORTED_FIELD'), ('email-bad', 400, 'VALIDATION_ERROR'), ('email-null', 400, 'VALIDATION_ERROR'), ('status-FOO', 400, 'VALIDATION_ERROR'), ('username-short', 400, 'VALIDATION_ERROR'), ('status-int', 400, 'VALIDATION_ERROR'), ('valid+unsupported', 400, 'UNSUPPORTED_FIELD'), ('atomic', 400, 'VALIDATION_ERROR')]
+PASS UV-17 | 28 combos; non-conforming=[]
+PASS UV-18 | 35 combos; non-conforming=[]
+PASS UV-19 | [('expired', 401, 'ACCESS_TOKEN_EXPIRED'), ('garbage', 401, 'INVALID_ACCESS_TOKEN'), ('none', 401, 'MISSING_ACCESS_TOKEN'), ('opaque-43', 401, 'UNSUPPORTED_TOKEN_TYPE'), ('wrong-sig', 401, 'INVALID_ACCESS_TOKEN')]
+PASS UV-20 | STAFF 200 rs=2 ; roles=[] 200 ; CUSTOMER role 200
+PASS UV-21 | 200 rs=4 activeAdmins=1
+PASS UV-22 | [('LOCKED', 409, 'LAST_ACTIVE_ADMIN_PROTECTED', False), ('DISABLED', 409, 'LAST_ACTIVE_ADMIN_PROTECTED', False), ('combo', 409, 'LAST_ACTIVE_ADMIN_PROTECTED', False)] tokens=1 events=0
+PASS UV-23 race x2 threads, 3 tokens, mix=False, one-family=False (15 rounds) | bad=[] dist(n200,total)={(2, 3, 3): 15}
+PASS UV-23 race x3 threads, 3 tokens, mix=False, one-family=False (15 rounds) | bad=[] dist(n200,total)={(3, 3, 3): 15}
+PASS UV-23 race x8 threads, 3 tokens, mix=False, one-family=False (15 rounds) | bad=[] dist(n200,total)={(8, 3, 3): 15}
+PASS UV-23 race x16 threads, 3 tokens, mix=False, one-family=False (15 rounds) | bad=[] dist(n200,total)={(16, 3, 3): 15}
+PASS UV-23 race x6 threads, 3 tokens, mix=True, one-family=False (15 rounds) | bad=[] dist(n200,total)={(6, 3, 3): 15}
+PASS UV-23 race x8 threads, 5 tokens, mix=False, one-family=True (15 rounds) | bad=[] dist(n200,total)={(8, 5, 5): 15}
+PASS UV-23b one request =3, others =0 | [0, 0, 0, 0, 3]
+PASS UV-26 | GET keys=['createdAt', 'email', 'id', 'lastLoginAt', 'passwordChangedAt', 'roles', 'status', 'updatedAt', 'username'] updatedAt eq=True
+PASS UV-29 | [(400, 'CLIENT_MESSAGE_ID_INVALID'), (400, 'CLIENT_MESSAGE_ID_INVALID'), (400, 'CLIENT_MESSAGE_ID_INVALID'), (400, 'CLIENT_MESSAGE_ID_INVALID'), (400, 'CLIENT_MESSAGE_ID_INVALID')]
+   INFO 415 order (text/plain): [('admin', 415, 'UNSUPPORTED_MEDIA_TYPE'), ('admin+abc', 415, 'UNSUPPORTED_MEDIA_TYPE'), ('admin+unknown', 415, 'UNSUPPORTED_MEDIA_TYPE'), ('self', 415, 'UNSUPPORTED_MEDIA_TYPE'), ('cust', 403, 'FORBIDDEN'), ('none', 401, 'MISSING_ACCESS_TOKEN')]
+
+33 PASS / 0 FAIL

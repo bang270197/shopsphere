@@ -95,17 +95,17 @@ class UpdateUserRequestTest {
         assertThat(failure(json).getErrorCode()).isEqualTo(ErrorCode.VALIDATION_ERROR);
     }
 
-    /** UU-15: body vắng, rỗng, chỉ khoảng trắng hoặc {@code {}} → EMPTY_UPDATE_REQUEST. */
+    /** UV-10, UV-11: body vắng, rỗng, chỉ khoảng trắng hoặc {@code {}} → INVALID_REQUEST (ADR 0027 điểm 2). */
     @ParameterizedTest
     @ValueSource(strings = {"", "   ", "{}", " { } "})
     void emptyBodyIsRejected(String json) {
-        assertThat(failure(json).getErrorCode()).isEqualTo(ErrorCode.EMPTY_UPDATE_REQUEST);
+        assertThat(failure(json).getErrorCode()).isEqualTo(ErrorCode.INVALID_REQUEST);
     }
 
-    /** UU-15: không có body (null). */
+    /** UV-11: không có body (null). */
     @Test
     void nullBodyIsEmptyUpdate() {
-        assertThat(failure(null).getErrorCode()).isEqualTo(ErrorCode.EMPTY_UPDATE_REQUEST);
+        assertThat(failure(null).getErrorCode()).isEqualTo(ErrorCode.INVALID_REQUEST);
     }
 
     /** UU-16: mảng, JSON hỏng, giá trị rời, dữ liệu thừa, khóa trùng → INVALID_REQUEST. */

@@ -100,13 +100,12 @@ public enum ErrorCode {
                     + "ví dụ anonymous-20261223071904105"),
 
     /**
-     * Body của {@code PATCH /users/{id}} không đọc được: JSON hỏng, dữ liệu thừa, khóa trùng hoặc không phải object
-     * (ví dụ mảng) (ticket 0040, ADR 0026 điểm 7). Thông điệp không chứa lại nội dung đã gửi.
+     * Body của {@code PATCH /users/{id}} không dùng được: không có body, {@code {}}, JSON hỏng, dữ liệu thừa, khóa trùng hoặc
+     * không phải object (ví dụ mảng) (ticket 0040, ADR 0026 điểm 7; ticket 0041, ADR 0027 điểm 2 gộp cả body rỗng, bỏ mã riêng
+     * cho body rỗng). Thông điệp không chứa lại nội dung đã gửi.
      */
-    INVALID_REQUEST("INVALID_REQUEST", HttpStatus.BAD_REQUEST, "Nội dung yêu cầu không đọc được hoặc không phải một đối tượng JSON"),
-    /** {@code PATCH /users/{id}} không có body hoặc body {@code {}}: không có gì để cập nhật (ticket 0040, ADR 0026 điểm 7). */
-    EMPTY_UPDATE_REQUEST("EMPTY_UPDATE_REQUEST", HttpStatus.BAD_REQUEST,
-            "Cần gửi ít nhất một trường cần cập nhật (username, email hoặc status)"),
+    INVALID_REQUEST("INVALID_REQUEST", HttpStatus.BAD_REQUEST,
+            "Nội dung yêu cầu không hợp lệ: cần một đối tượng JSON đọc được và có ít nhất một trường cần cập nhật"),
     /** Body có trường không được hỗ trợ (roles, password, id...): cả yêu cầu bị từ chối (ticket 0040, ADR 0026 điểm 7). */
     UNSUPPORTED_FIELD("UNSUPPORTED_FIELD", HttpStatus.BAD_REQUEST, "Yêu cầu chứa trường không được hỗ trợ"),
     /** ADMIN cập nhật chính tài khoản của mình qua API quản trị (ticket 0040, ADR 0026 điểm 4). */

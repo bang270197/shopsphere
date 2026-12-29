@@ -18,7 +18,7 @@ import com.shopsphere.common.error.ApiException;
 import com.shopsphere.common.error.ErrorCode;
 import com.shopsphere.identity.domain.UserStatus;
 import com.shopsphere.identity.dto.UpdateUserRequest;
-import com.shopsphere.identity.dto.UserDetailResponse;
+import com.shopsphere.identity.dto.UserUpdateResponse;
 import com.shopsphere.identity.service.AuthChangePasswordService;
 import com.shopsphere.identity.service.AuthCurrentUserService;
 import com.shopsphere.identity.service.AuthLoginService;
@@ -85,9 +85,8 @@ class UserUpdateSecurityTest {
     void setUp() {
         reset(userUpdateService, userDetailService);
         tokens = new JwtTokenService(props, clock);
-        when(userUpdateService.update(any(), any(), any(), any())).thenReturn(new UserDetailResponse(target, "customer01",
-                "new@example.com", UserStatus.ACTIVE, List.of("CUSTOMER"), Instant.parse("2026-12-20T08:30:00Z"),
-                Instant.parse("2026-12-28T09:30:00Z"), null, null));
+        when(userUpdateService.update(any(), any(), any(), any())).thenReturn(new UserUpdateResponse(target, "customer01",
+                "new@example.com", UserStatus.ACTIVE, Instant.parse("2026-12-28T09:30:00Z"), 0));
     }
 
     private String bearer(List<String> perms) {
@@ -185,17 +184,19 @@ class UserUpdateSecurityTest {
         assertError(r, 400, ErrorCode.INVALID_UUID);
         assertThat(r.getResponse().getContentAsString()).doesNotContain("marker-secret-id");
         assertError(patch("550e8400-e29b-41d4-a716-44665544000", ok, "{}"), 400, ErrorCode.INVALID_UUID);
+        verify(userUpdateService, never()).requireUpdatable(any(), any());
         verify(userUpdateService, never()).update(any(), any(), any(), any());
     }
 
-    /** UU-13..17: body sai → mã lỗi đúng (EMPTY_UPDATE_REQUEST, INVALID_REQUEST, UNSUPPORTED_FIELD, VALIDATION_ERROR) và details không echo giá trị. */
+    /** UU-13..17: body sai → mã lỗi đúng (INVALID_REQUEST, UNSUPPORTED_FIELD, VALIDATION_ERROR) và details không echo giá trị. */
     @Test
     void badBodiesMapToContractCodes() throws Exception {
         String ok = bearer(List.of("user:update"));
         String id = target.toString();
 
-        assertError(patch(id, ok, "{}"), 400, ErrorCode.EMPTY_UPDATE_REQUEST);
-        assertError(patch(id, ok, null), 400, ErrorCode.EMPTY_UPDATE_REQUEST);
+        // UV-10, UV-11, UV-12: body {} hoặc không có body → INVALID_REQUEST (không còn mã riêng cho body rỗng).
+        assertError(patch(id, ok, "{}"), 400, ErrorCode.INVALID_REQUEST);
+        assertError(patch(id, ok, null), 400, ErrorCode.INVALID_REQUEST);
         assertError(patch(id, ok, "[]"), 400, ErrorCode.INVALID_REQUEST);
         assertError(patch(id, ok, "{\"email\":"), 400, ErrorCode.INVALID_REQUEST);
         assertError(patch(id, ok, "{\"roles\":[\"ADMIN\"],\"email\":\"a@b.com\"}"), 400, ErrorCode.UNSUPPORTED_FIELD);
@@ -205,6 +206,45 @@ class UserUpdateSecurityTest {
                 .containsExactlyInAnyOrder("email", "username");
         assertThat(validation.getResponse().getContentAsString()).doesNotContain("abc");
         verify(userUpdateService, never()).update(any(), any(), any(), any());
+    }
+
+    /**
+     * UV-13, UV-14: thứ tự ADR 0027 điểm 3. Id không tồn tại + body sai → 404 (kiểm tra trước, body chưa được đọc);
+     * chính mình + body sai → 403 SELF_UPDATE_NOT_ALLOWED; service ghi không được gọi.
+     */
+    @Test
+    void notFoundAndSelfComeBeforeBodyValidation() throws Exception {
+        String ok = bearer(List.of("user:update"));
+        String id = target.toString();
+        org.mockito.Mockito.doThrow(new ApiException(ErrorCode.USER_NOT_FOUND)).when(userUpdateService)
+                .requireUpdatable(any(), eq(target));
+        for (String bad : new String[] {"{}", null, "not json", "[]", "{\"status\":\"FOO\"}", "{\"roles\":[]}"}) {
+            assertError(patch(id, ok, bad), 404, ErrorCode.USER_NOT_FOUND);
+        }
+        org.mockito.Mockito.doThrow(new ApiException(ErrorCode.SELF_UPDATE_NOT_ALLOWED)).when(userUpdateService)
+                .requireUpdatable(any(), eq(target));
+        for (String bad : new String[] {"{}", null, "not json", "{\"status\":\"FOO\"}", "{\"roles\":[]}"}) {
+            assertError(patch(id, ok, bad), 403, ErrorCode.SELF_UPDATE_NOT_ALLOWED);
+        }
+        verify(userUpdateService, never()).update(any(), any(), any(), any());
+    }
+
+    /** UV-16: user đích tồn tại và khác mình: kiểm tra trước qua, body sai → 400 đúng mã; update không được gọi. */
+    @Test
+    void validTargetWithBadBodyIs400() throws Exception {
+        assertError(patch(target.toString(), bearer(List.of("user:update")), "{}"), 400, ErrorCode.INVALID_REQUEST);
+        verify(userUpdateService).requireUpdatable(any(), eq(target));
+        verify(userUpdateService, never()).update(any(), any(), any(), any());
+    }
+
+    /** UV-01: data của 200 gọn đúng sáu khóa, không có trường thừa. */
+    @Test
+    void successDataHasExactlySixKeys() throws Exception {
+        MvcResult r = patch(target.toString(), bearer(List.of("user:update")), "{\"email\":\"new@example.com\"}");
+
+        List<String> names = new java.util.ArrayList<>();
+        body(r).path("data").fieldNames().forEachRemaining(names::add);
+        assertThat(names).containsExactlyInAnyOrder("id", "username", "email", "status", "updatedAt", "revokedSessions");
     }
 
     /** UU-46: Content-Type khác JSON hoặc thiếu → 415 UNSUPPORTED_MEDIA_TYPE dạng bao. */

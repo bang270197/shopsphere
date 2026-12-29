@@ -91,8 +91,8 @@ class UserUpdateApiIntegrationTest {
     private static final Instant T0 = Instant.parse("2026-12-20T08:30:00Z");
     private static final String PASSWORD = "StrongPass123";
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final List<String> FIELDS = List.of("id", "username", "email", "status", "roles", "createdAt",
-            "updatedAt", "lastLoginAt", "passwordChangedAt");
+    /** Response gọn của PATCH (ADR 0027 điểm 1): đúng sáu khóa, không roles/createdAt/lastLoginAt/passwordChangedAt. */
+    private static final List<String> FIELDS = List.of("id", "username", "email", "status", "updatedAt", "revokedSessions");
 
     @Autowired JdbcTemplate jdbc;
     @Autowired MutableClock clock;
@@ -255,10 +255,13 @@ class UserUpdateApiIntegrationTest {
         assertThat(d.path("email").asText()).isEqualTo("New.Mail@Example.com");
         assertThat(d.path("username").asText()).isEqualTo("customer01");
         assertThat(d.path("status").asText()).isEqualTo("ACTIVE");
-        assertThat(d.path("roles").get(0).asText()).isEqualTo("CUSTOMER");
+        assertThat(d.path("revokedSessions").asInt()).isZero();
+        assertThat(d.path("revokedSessions").isInt()).isTrue();
         assertThat(Instant.parse(d.path("updatedAt").asText())).isAfter(T0.plusSeconds(60));
-        assertThat(r.body()).doesNotContain("passwordHash").doesNotContain("failed").doesNotContain("locked")
-                .doesNotContain("deleted").doesNotContain("version").doesNotContain("token").doesNotContain("session");
+        for (String leaked : new String[] {"roles", "createdAt", "lastLoginAt", "passwordChangedAt", "passwordHash", "hash",
+                "failed", "locked", "deleted", "version", "token"}) {
+            assertThat(r.body()).as(leaked).doesNotContain(leaked);
+        }
         List<Map<String, Object>> events = events(id);
         assertThat(events).hasSize(1);
         assertThat(events.get(0).get("event_type")).isEqualTo("EMAIL_CHANGED");
@@ -266,9 +269,13 @@ class UserUpdateApiIntegrationTest {
         assertThat(events.get(0).get("actor_user_id")).isEqualTo(adminId);
         assertThat((String) events.get(0).get("metadata")).contains("customer01@example.com")
                 .contains("New.Mail@Example.com").contains("clientMessageId");
-        // Cùng dữ liệu khi đọc lại bằng GET (một nguồn sự thật).
-        Response get = RealHttp.send(port, "GET", USERS + id, bearer(adminToken), null);
-        assertThat(json(get).path("data")).isEqualTo(d);
+        // UV-26: GET chi tiết vẫn đầy đủ (không đổi 0039) và khớp các trường chung với response gọn.
+        JsonNode got = json(RealHttp.send(port, "GET", USERS + id, bearer(adminToken), null)).path("data");
+        assertThat(got.has("roles")).isTrue();
+        assertThat(got.has("createdAt")).isTrue();
+        for (String common : new String[] {"id", "username", "email", "status", "updatedAt"}) {
+            assertThat(got.path(common)).as(common).isEqualTo(d.path(common));
+        }
     }
 
     /** UU-02: đổi username → 200, USERNAME_CHANGED với trước/sau. */
@@ -360,7 +367,7 @@ class UserUpdateApiIntegrationTest {
         Response r = patchAs(tokenOf(caller), lastAdmin, "{\"email\":\"renamed@example.com\",\"username\":\"only_admin2\"}");
 
         assertThat(r.status()).isEqualTo(200);
-        assertThat(json(r).path("data").path("roles").toString()).isEqualTo("[\"ADMIN\",\"CUSTOMER\"]");
+        assertThat(json(r).path("data").has("roles")).isFalse();
     }
 
     // ---------- xác thực, phân quyền (UU-04..09, 45..48) ----------
@@ -525,11 +532,57 @@ class UserUpdateApiIntegrationTest {
         assertThat(totalEvents()).isZero();
     }
 
-    /** UU-09 + body: id hợp lệ mà body sai đến trước 404 (ADR 0026 điểm 3: lỗi định dạng body trước, rồi tra user đích). */
+    /** UV-14, UV-15: 404 đến trước validate body (ADR 0027 điểm 3): id lạ hoặc user đã xóa mềm + body sai → 404. */
     @Test
-    void bodyValidationComesBeforeUserLookup() throws Exception {
-        assertError(patch(UUID.randomUUID(), "{}"), 400, ErrorCode.EMPTY_UPDATE_REQUEST);
-        assertError(patch(UUID.randomUUID(), "{\"email\":\"bad\"}"), 400, ErrorCode.VALIDATION_ERROR);
+    void userLookupComesBeforeBodyValidation() throws Exception {
+        UUID gone = insert("gone_user", "gone@example.com", "ACTIVE", null, 0, true);
+        for (String bad : new String[] {"{}", "{\"email\":\"bad\"}", "{\"status\":\"FOO\"}", "{\"roles\":[]}", "not json",
+                "[]", null}) {
+            assertError(patch(UUID.randomUUID(), bad), 404, ErrorCode.USER_NOT_FOUND);
+            assertError(patch(gone, bad), 404, ErrorCode.USER_NOT_FOUND);
+        }
+    }
+
+    /** UV-13: chính mình + body sai (hoặc không body) → 403 SELF_UPDATE_NOT_ALLOWED (self trước validate body). */
+    @Test
+    void selfUpdateComesBeforeBodyValidation() throws Exception {
+        Map<String, Object> before = row(adminId);
+        for (String bad : new String[] {"{}", "{\"status\":\"FOO\"}", "{\"roles\":[\"ADMIN\"]}", "{\"email\":null}", "not json",
+                "[]", null}) {
+            assertError(patch(adminId, bad), 403, ErrorCode.SELF_UPDATE_NOT_ALLOWED);
+        }
+        assertThat(row(adminId)).isEqualTo(before);
+        assertThat(totalEvents()).isZero();
+    }
+
+    /** UV-18: id sai định dạng + body sai → 400 INVALID_UUID (UUID trước 404, self và body). */
+    @Test
+    void invalidUuidComesBeforeEverythingButAuth() throws Exception {
+        for (String bad : new String[] {"{}", "{\"status\":\"FOO\"}", "not json", null}) {
+            assertError(patch("abc", bad), 400, ErrorCode.INVALID_UUID);
+        }
+    }
+
+    /** UV-17: người không có user:update + id sai + body sai → 403 FORBIDDEN (403 trước mọi thứ). */
+    @Test
+    void forbiddenBeatsInvalidUuidAndBadBody() throws Exception {
+        String customer = jwtTokens.issue(UUID.randomUUID(), List.of("CUSTOMER"), List.of()).value();
+        String readOnly = jwtTokens.issue(UUID.randomUUID(), List.of("STAFF"), List.of("user:read")).value();
+        for (String token : new String[] {customer, readOnly}) {
+            assertError(patchAs(token, "abc", "{\"status\":\"FOO\"}"), 403, ErrorCode.FORBIDDEN);
+        }
+    }
+
+    /** UV-20: STAFF có user:update nhưng không có role ADMIN vẫn PATCH được (chỉ kiểm permission, ADR 0027 điểm 4). */
+    @Test
+    void permissionAloneIsEnoughNoAdminRoleRequired() throws Exception {
+        UUID id = user("target01");
+        String staff = jwtTokens.issue(UUID.randomUUID(), List.of("STAFF"), List.of("user:update")).value();
+
+        Response r = patchAs(staff, id, "{\"email\":\"staff.changed@example.com\"}");
+
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(json(r).path("data").path("email").asText()).isEqualTo("staff.changed@example.com");
     }
 
     // ---------- body sai (UU-13..22, 52) ----------
@@ -539,7 +592,7 @@ class UserUpdateApiIntegrationTest {
     @CsvSource(delimiter = '|', value = {
             "{\"email\":null}|VALIDATION_ERROR", "{\"username\":null}|VALIDATION_ERROR", "{\"status\":null}|VALIDATION_ERROR",
             "{\"email\":\"\"}|VALIDATION_ERROR", "{\"email\":\"   \"}|VALIDATION_ERROR", "{\"username\":\"\"}|VALIDATION_ERROR",
-            "{}|EMPTY_UPDATE_REQUEST", "[]|INVALID_REQUEST", "{\"email\":|INVALID_REQUEST", "{\"status\":1}|VALIDATION_ERROR",
+            "{}|INVALID_REQUEST", "[]|INVALID_REQUEST", "{\"email\":|INVALID_REQUEST", "{\"status\":1}|VALIDATION_ERROR",
             "{\"roles\":[\"ADMIN\"]}|UNSUPPORTED_FIELD", "{\"password\":\"x\"}|UNSUPPORTED_FIELD", "{\"id\":\"x\"}|UNSUPPORTED_FIELD",
             "{\"passwordHash\":\"x\"}|UNSUPPORTED_FIELD", "{\"deletedAt\":null}|UNSUPPORTED_FIELD",
             "{\"version\":1}|UNSUPPORTED_FIELD", "{\"deleted_at\":\"x\"}|UNSUPPORTED_FIELD",
@@ -560,12 +613,12 @@ class UserUpdateApiIntegrationTest {
         assertThat(totalEvents()).isZero();
     }
 
-    /** UU-15: không có body (không gửi nội dung) → 400 EMPTY_UPDATE_REQUEST. */
+    /** UV-11: không có body (không gửi nội dung) → 400 INVALID_REQUEST (không còn mã riêng cho body rỗng). */
     @Test
-    void absentBodyIsEmptyUpdate() throws Exception {
+    void absentBodyIsInvalidRequest() throws Exception {
         UUID id = user("target01");
 
-        assertError(patch(id, null), 400, ErrorCode.EMPTY_UPDATE_REQUEST);
+        assertError(patch(id, null), 400, ErrorCode.INVALID_REQUEST);
     }
 
     /** UU-18: username sai → details nêu `username`, không echo giá trị gửi lên. */
@@ -670,9 +723,130 @@ class UserUpdateApiIntegrationTest {
 
         assertThat(r.status()).isEqualTo(200);
         assertThat(Instant.parse(json(r).path("data").path("updatedAt").asText())).isEqualTo(T0);
+        assertThat(json(r).path("data").path("revokedSessions").asInt()).isZero(); // UV-08
         assertThat(row(id)).isEqualTo(before);
         assertThat(totalEvents()).isZero();
         assertThat(activeRefreshTokens(id)).isEqualTo(2);
+    }
+
+    /** Thêm một refresh token đã thu hồi hoặc đã hết hạn (không tính là phiên còn hiệu lực). */
+    private void addDeadToken(UUID userId, boolean revoked) {
+        Timestamp past = Timestamp.from(T0.minus(Duration.ofDays(1))); // theo đồng hồ giả của test (T0)
+        jdbc.update("insert into identity.refresh_tokens (user_id, family_id, token_hash, expires_at, created_at, revoked_at) "
+                + "values (?, ?, ?, ?, ?, ?)", userId, UUID.randomUUID(),
+                UUID.randomUUID().toString().replace("-", "") + UUID.randomUUID().toString().replace("-", ""),
+                revoked ? Timestamp.from(Instant.now().plus(Duration.ofDays(7))) : past, Timestamp.from(T0.minus(Duration.ofDays(2))),
+                revoked ? past : null);
+    }
+
+    /** UV-04: 2 token còn hiệu lực + 1 đã thu hồi + 1 đã hết hạn → DISABLED: revokedSessions = 2 (chỉ token chuyển trạng thái). */
+    @Test
+    void revokedSessionsCountsOnlyTokensRevokedByThisRequest() throws Exception {
+        UUID id = user("target01");
+        addRefreshTokens(id, 2);
+        addDeadToken(id, true);
+        addDeadToken(id, false);
+
+        Response r = patch(id, "{\"status\":\"DISABLED\"}");
+
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(json(r).path("data").path("revokedSessions").asInt()).isEqualTo(2);
+        // Chỉ token hết hạn (chưa bị thu hồi) còn nguyên: câu lệnh không đụng token hết hạn hay token đã thu hồi.
+        assertThat(activeRefreshTokens(id)).isEqualTo(1);
+    }
+
+    /** UV-05: user LOCKED không còn token → DISABLED: 200, revokedSessions = 0. */
+    @Test
+    void revokedSessionsIsZeroWhenNoTokensLeft() throws Exception {
+        UUID id = insert("target01", "target01@example.com", "LOCKED", null, 0, false);
+
+        Response r = patch(id, "{\"status\":\"DISABLED\"}");
+
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(json(r).path("data").path("status").asText()).isEqualTo("DISABLED");
+        assertThat(json(r).path("data").path("revokedSessions").asInt()).isZero();
+    }
+
+    /** UV-06: chỉ đổi username/email của user có 3 token → revokedSessions = 0, token còn nguyên. */
+    @Test
+    void identityChangesDoNotRevokeSessions() throws Exception {
+        UUID id = user("target01");
+        addRefreshTokens(id, 3);
+
+        Response r = patch(id, "{\"username\":\"target_two\",\"email\":\"two@example.com\"}");
+
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(json(r).path("data").path("revokedSessions").asInt()).isZero();
+        assertThat(activeRefreshTokens(id)).isEqualTo(3);
+    }
+
+    /** UV-07: mở khóa (LOCKED/DISABLED → ACTIVE) → revokedSessions = 0. */
+    @Test
+    void activatingReportsZeroRevokedSessions() throws Exception {
+        UUID locked = insert("locked_one", "locked1@example.com", "LOCKED", null, 0, false);
+        UUID disabled = insert("disabled_one", "disabled1@example.com", "DISABLED", null, 0, false);
+
+        for (UUID id : new UUID[] {locked, disabled}) {
+            Response r = patch(id, "{\"status\":\"ACTIVE\"}");
+            assertThat(r.status()).isEqualTo(200);
+            assertThat(json(r).path("data").path("revokedSessions").asInt()).isZero();
+        }
+    }
+
+    /** UV-09: đổi email và khóa cùng request, user có 2 token → revokedSessions = 2, updatedAt mới, đủ hai sự kiện. */
+    @Test
+    void emailChangePlusLockReportsRevokedSessions() throws Exception {
+        UUID id = user("target01");
+        addRefreshTokens(id, 2);
+
+        Response r = patch(id, "{\"email\":\"both@example.com\",\"status\":\"LOCKED\"}");
+
+        assertThat(r.status()).isEqualTo(200);
+        JsonNode d = json(r).path("data");
+        assertThat(d.path("revokedSessions").asInt()).isEqualTo(2);
+        assertThat(Instant.parse(d.path("updatedAt").asText())).isAfter(T0.plusSeconds(60));
+        assertThat(eventTypes(id)).containsExactlyInAnyOrder("EMAIL_CHANGED", "ACCOUNT_LOCKED");
+    }
+
+    /** UV-22: ADMIN cuối bị khóa → 409, không thu hồi token, response lỗi không có revokedSessions. */
+    @Test
+    void lastAdminConflictRevokesNothingAndHasNoRevokedSessions() throws Exception {
+        UUID b = admin("admin_b");
+        jdbc.update("update identity.users set status = 'DISABLED' where id = ?", adminId);
+        addRefreshTokens(b, 2);
+
+        Response r = patchAs(tokenOf(UUID.randomUUID()), b, "{\"status\":\"LOCKED\"}");
+
+        assertError(r, 409, ErrorCode.LAST_ACTIVE_ADMIN_PROTECTED);
+        assertThat(r.body()).doesNotContain("revokedSessions");
+        assertThat(activeRefreshTokens(b)).isEqualTo(2);
+    }
+
+    /**
+     * UV-23: hai request song song cùng khóa một user có 3 token: tổng revokedSessions đúng 3 (một request 3, request kia 0),
+     * không thu hồi hai lần; lặp nhiều vòng và cả biến thể LOCKED + DISABLED song song.
+     */
+    @Test
+    void parallelLocksCountEachRevokedTokenOnce() throws Exception {
+        for (int i = 0; i < 12; i++) {
+            UUID id = user("parallel_" + i);
+            addRefreshTokens(id, 3);
+            String second = i % 2 == 0 ? "LOCKED" : "DISABLED";
+
+            List<Response> results = runConcurrently(List.<Callable<Response>>of(
+                    () -> patch(id, "{\"status\":\"LOCKED\"}"), () -> patch(id, "{\"status\":\"" + second + "\"}")));
+
+            assertThat(results).as("vòng " + i).allMatch(r -> r.status() == 200);
+            List<Integer> counts = results.stream().map(r -> {
+                try {
+                    return json(r).path("data").path("revokedSessions").asInt();
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            }).sorted().toList();
+            assertThat(counts).as("vòng " + i).containsExactly(0, 3);
+            assertThat(activeRefreshTokens(id)).isZero();
+        }
     }
 
     /** UU-28: chỉ một trường đổi, các trường khác no-op → chỉ một sự kiện, updatedAt tăng. */
@@ -701,6 +875,7 @@ class UserUpdateApiIntegrationTest {
 
         assertThat(r.status()).isEqualTo(200);
         assertThat(json(r).path("data").path("status").asText()).isEqualTo("LOCKED");
+        assertThat(json(r).path("data").path("revokedSessions").asInt()).isEqualTo(3); // UV-03
         assertThat(activeRefreshTokens(id)).isZero();
         assertThat(activeRefreshTokens(bystander)).isEqualTo(2);
         assertThat(row(id).get("locked_until")).isNull();
@@ -861,8 +1036,10 @@ class UserUpdateApiIntegrationTest {
         UUID b = admin("admin_b");
         addRefreshTokens(b, 1);
 
-        assertThat(patch(b, "{\"status\":\"LOCKED\"}").status()).isEqualTo(200);
+        Response r = patch(b, "{\"status\":\"LOCKED\"}");
 
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(json(r).path("data").path("revokedSessions").asInt()).isEqualTo(1); // UV-21
         assertThat(activeRefreshTokens(b)).isZero();
         assertThat(activeAdmins()).isEqualTo(1);
     }

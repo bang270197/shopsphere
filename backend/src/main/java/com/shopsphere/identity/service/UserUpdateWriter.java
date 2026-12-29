@@ -10,8 +10,8 @@ import com.shopsphere.identity.domain.User;
 import com.shopsphere.identity.domain.UserStatus;
 import com.shopsphere.identity.dto.ClientContext;
 import com.shopsphere.identity.dto.UpdateUserRequest;
-import com.shopsphere.identity.dto.UserDetailResponse;
-import com.shopsphere.identity.mapper.UserDetailMapper;
+import com.shopsphere.identity.dto.UserUpdateResponse;
+import com.shopsphere.identity.mapper.UserUpdateMapper;
 import com.shopsphere.identity.repository.RefreshTokenRepository;
 import com.shopsphere.identity.repository.RoleRepository;
 import com.shopsphere.identity.repository.SecurityEventRepository;
@@ -20,7 +20,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +52,7 @@ public class UserUpdateWriter {
     RefreshTokenRepository refreshTokens;
     SecurityEventRepository securityEvents;
     LastAdminGuard lastAdminGuard;
-    UserDetailMapper mapper;
+    UserUpdateMapper mapper;
     Clock clock;
 
     /**
@@ -63,12 +62,12 @@ public class UserUpdateWriter {
      * @param targetId id user đích
      * @param request  nội dung đã chuẩn hóa và kiểm (có ít nhất một trường)
      * @param client   thông tin client để ghi sự kiện
-     * @return chi tiết user sau cập nhật (vai trò đọc lại từ DB)
+     * @return kết quả gọn: user sau cập nhật và số refresh token bị thu hồi trong request
      * @throws ApiException {@code USER_NOT_FOUND} (404), {@code SELF_UPDATE_NOT_ALLOWED} (403),
      *                      {@code USERNAME_ALREADY_EXISTS}/{@code EMAIL_ALREADY_EXISTS}/{@code LAST_ACTIVE_ADMIN_PROTECTED} (409)
      */
     @Transactional
-    public UserDetailResponse update(UUID actorId, UUID targetId, UpdateUserRequest request, ClientContext client) {
+    public UserUpdateResponse update(UUID actorId, UUID targetId, UpdateUserRequest request, ClientContext client) {
         // findByIdForUpdate chỉ thấy user chưa xóa mềm (@SQLRestriction) nên xóa mềm và không tồn tại cùng 404.
         User user = users.findByIdForUpdate(targetId).orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
         if (actorId.equals(targetId)) {
@@ -80,7 +79,7 @@ public class UserUpdateWriter {
         boolean emailChanged = request.email() != null && !request.email().equals(user.getEmail());
         boolean statusChanged = request.status() != null && request.status() != user.getStatus();
         if (!usernameChanged && !emailChanged && !statusChanged) {
-            return detail(user);
+            return mapper.toUpdateResponse(user, 0);
         }
 
         if (usernameChanged && users.existsUsernameIncludingDeletedExcluding(request.username(), targetId)) {
@@ -117,7 +116,9 @@ public class UserUpdateWriter {
         if (statusChanged && request.status() != UserStatus.ACTIVE) {
             // Cắt về micro giây: đúng độ chính xác của cột timestamptz.
             Instant now = Instant.now(clock).truncatedTo(ChronoUnit.MICROS);
-            revokedSessions = new HashSet<>(refreshTokens.revokeActiveReturningFamilies(targetId, now)).size();
+            // UPDATE ... RETURNING chỉ trả các dòng do chính câu lệnh này chuyển sang thu hồi (dòng đã thu hồi/hết hạn không khớp),
+            // và dòng user đã khóa (FOR UPDATE) nên hai request song song không đếm trùng; đếm token, không đếm family.
+            revokedSessions = refreshTokens.revokeActiveReturningFamilies(targetId, now).size();
         }
 
         List<SecurityEvent> events = new ArrayList<>();
@@ -138,7 +139,7 @@ public class UserUpdateWriter {
                     client, metadata));
         }
         events.forEach(securityEvents::save);
-        return detail(user);
+        return mapper.toUpdateResponse(user, revokedSessions);
     }
 
     /** Áp trạng thái mới bằng hành vi của {@link User}: khóa tay không có {@code lockedUntil}, ACTIVE reset bộ đếm và mốc khóa. */
@@ -185,9 +186,5 @@ public class UserUpdateWriter {
                 .userAgent(ColumnText.truncate(client.userAgent(), ColumnText.MAX_USER_AGENT_LENGTH))
                 .metadata(metadata)
                 .build();
-    }
-
-    private UserDetailResponse detail(User user) {
-        return mapper.toDetail(user, roles.findEffectiveCodesByUserId(user.getId()));
     }
 }

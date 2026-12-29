@@ -1,0 +1,12 @@
+PASS QA-01 TOCTOU: user soft-deleted after pre-read, before locked write | 404 USER_NOT_FOUND events=0 activeTokens=2
+PASS QA-02 TOCTOU: row already LOCKED by other commit -> no-op, rs=0, no event | 200 rs=0 events=0 updatedAt=2026-12-21T00:00:00Z
+PASS QA-03 invalid body does not wait for row lock | 400 VALIDATION_ERROR 1.0s
+PASS UV-25a event-insert failure rollback (3 tokens) | 500 INTERNAL_SERVER_ERROR row-unchanged=True tokens=3|0|3 events=0
+PASS UV-25b token-revoke failure rollback (3 tokens) | 500 INTERNAL_SERVER_ERROR row-unchanged=True tokens=3|0|3 events=0
+PASS UV-25c users-update failure rollback | 500 row-unchanged=True tokens=3|0|3
+PASS UV-25d works again after triggers dropped | 200 rs=3
+PASS QA-05 3 live tokens in ONE family -> revokedSessions counts tokens (3), not families (1) | 200 rs=3 event={"after": "LOCKED", "field": "status", "before": "ACTIVE", "source": "ADMIN_MANUAL", "clientMessageId": "qa41-20261229021911347", "revokedSessions": 3}
+PASS QA-06 two families x1 token -> 2 | 2
+PASS UV-28a user_security_events metadata has no password/hash/token | 807 rows scanned, suspicious=[]
+
+10 PASS / 0 FAIL

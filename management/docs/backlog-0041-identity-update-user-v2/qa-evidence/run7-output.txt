@@ -1,0 +1,31 @@
+('1MB body', 400, 'UNSUPPORTED_FIELD')
+('deep nest', 400, 'INVALID_REQUEST')
+('BOM', 200, None)
+('invalid utf8', 400, 'INVALID_REQUEST')
+('nul in username', 400, 'VALIDATION_ERROR')
+('dup key username', 400, 'INVALID_REQUEST')
+('case-variant key Username', 400, 'UNSUPPORTED_FIELD')
+('nested object value', 400, 'VALIDATION_ERROR')
+('status array', 400, 'VALIDATION_ERROR')
+('float for username', 400, 'VALIDATION_ERROR')
+('trailing garbage', 400, 'INVALID_REQUEST')
+('comment json', 400, 'INVALID_REQUEST')
+('single quotes', 400, 'INVALID_REQUEST')
+('NaN', 400, 'INVALID_REQUEST')
+row unchanged: False events 1
+query+override: 200 None LOCKED
+path 3-92ac-3a785e106d4e/ PATCH 401 UNAUTHORIZED | GET 401 UNAUTHORIZED
+path 73-92AC-3A785E106D4E PATCH 200 None | GET 200 None
+path 92ac-3a785e106d4e%20 PATCH 400 INVALID_UUID | GET 400 INVALID_UUID
+path 73-92ac-3a785e106d4e PATCH 401 UNAUTHORIZED | GET 401 UNAUTHORIZED
+path 2ac-3a785e106d4e;x=1 PATCH 401 UNAUTHORIZED | GET 401 UNAUTHORIZED
+path 73-92ac-3a785e106d4e PATCH 401 UNAUTHORIZED | GET 401 UNAUTHORIZED
+path ac-3a785e106d4e.json PATCH 400 INVALID_UUID | GET 400 INVALID_UUID
+DISABLED admin's still-live token can lock another user: 200 None
+CUSTOMER role with user:update perm: 200
+no roles, perm only: 200
+perm uppercase USER:UPDATE: 403 FORBIDDEN
+perm with trailing space: 403 FORBIDDEN
+perm wildcard: 403 FORBIDDEN
+sub not uuid: 401 INVALID_ACCESS_TOKEN
+GET /users/{id}/ admin: 401 UNAUTHORIZED

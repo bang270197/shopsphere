@@ -61,5 +61,6 @@ What becomes easier. What becomes harder. What we'll need to watch.
 | [0024](0024-list-users-api-contract.md) | Hợp đồng API `GET /users`: quyền `user:read` theo claim `perms`, hoãn rate limiting, lọc `status` theo cột DB | 2026-12-28 |
 | [0025](0025-get-user-detail-api-contract.md) | Hợp đồng API `GET /users/{id}`: mã lỗi mới `INVALID_UUID`/`USER_NOT_FOUND`, hoãn rate limiting, quyền theo claim `perms`, `status` theo cột DB | 2026-12-28 |
 | [0026](0026-update-user-api-contract.md) | Hợp đồng API `PATCH /users/{id}`: mã lỗi mới, bảng `refresh_tokens`, hoãn rate limiting, thứ tự kiểm tra, bảo vệ ADMIN cuối, sự kiện bảo mật | 2026-12-28 |
+| [0027](0027-update-user-api-v2-contract.md) | `PATCH /users/{id}` v2.0: response gọn có `revokedSessions`, body rỗng → `INVALID_REQUEST`, thứ tự 404 → self → validate body, chỉ kiểm permission (thay một phần ADR 0026) | 2026-12-29 |
 
 Tài liệu tham chiếu (không đánh số): [ShopSphere_Identity_Access_Database_Design_v1.0.md](ShopSphere_Identity_Access_Database_Design_v1.0.md) (thiết kế dữ liệu identity) · [ShopSphere_Bootstrap_ADMIN_Design_v1.0.md](ShopSphere_Bootstrap_ADMIN_Design_v1.0.md) (cách tạo ADMIN đầu tiên, xem ADR 0012) · [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md) (phong cách code của dự án tham khảo; bản áp dụng ở `backend/documents/coding-conventions.md`, xem ADR 0010).

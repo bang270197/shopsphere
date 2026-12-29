@@ -112,3 +112,10 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - **Chưa có `/auth/refresh`**: thu hồi refresh token mới kiểm được ở DB; thêm test hồi quy khi làm API refresh (lát 6b).
 - **Thứ tự khóa bắt buộc cho API gỡ vai trò ADMIN / xóa mềm user sau này:** khóa dòng user đích trước, advisory lock sau, dùng chung `LastAdminGuard` (coding-conventions mục 10F).
 - **Brief `qa` cho ticket backend:** thêm fault injection bằng trigger Postgres để chứng minh rollback; kiểm khung đua bằng mutant bỏ khóa; đăng nhập thật cần đọc ảnh CAPTCHA (dùng Read), script không giải được.
+
+## Ghi lại từ ticket 0041 (`PATCH /users/{id}` v2.0, ADR 0027; làm sau)
+- **`revokedSessions` đếm token hay family:** hiện đếm token (hàng). Khi làm `/auth/refresh` (lát 6b) giữ bất biến mỗi family đúng 1 token ACTIVE; nếu thiết kế cho phép nhiều token ACTIVE trong một family thì Owner phải chốt lại "session" là family hay token.
+- **Ca đua mất cập nhật (lost update)** (`qa-evidence/lost.py` của 0041) nên vào bộ ca chuẩn cho mọi API ghi: mutant bỏ khóa dòng chỉ bị bắt bằng ca này. So `Allow` theo tập, không theo chuỗi, trong test case.
+- **415 đến trước `INVALID_UUID`/404/self** với người có `user:update` (Content-Type khác JSON); ADR không nêu, giữ như 0040.
+- **Khi `docker stop` DB, PATCH trả 503 sau ~30 giây** (tốt hơn 500 đã chấp nhận); `docker pause` treo > 60 giây (timeout Hikari). Gộp vào ticket sửa chung ánh xạ 503 + rút ngắn timeout.
+- **Body sai + user vừa bị xóa mềm giữa hai bước** có thể ra `400` thay vì `404` (khe hở chỉ ở thứ tự lỗi, không ảnh hưởng dữ liệu).

@@ -1,900 +1,446 @@
-# ShopSphere – Update User API Design
+# SHOPSPHERE – UPDATE USER API DESIGN
 
+**Version:** 2.0  
 **API:** `PATCH /api/v1/users/{id}`  
-**Version:** 1.0  
-**Status:** Request Contract, Response Contract và Error Contract đã được xác nhận.
+**Module:** Identity & Access  
+**Status:** Consolidated Design
 
 ---
 
-## 1. Overview
+## 1. Mục tiêu
 
-### 1.1. Mục đích
+API cho phép ADMIN cập nhật thông tin cơ bản và trạng thái tài khoản của User.
 
-API cho phép ADMIN cập nhật thông tin của một User trong hệ thống ShopSphere.
+Các trường được phép cập nhật:
 
-### 1.2. Endpoint
+- `username`: Tên đăng nhập.
+- `email`: Địa chỉ email.
+- `status`: Trạng thái tài khoản.
 
-| Thuộc tính | Giá trị |
-|---|---|
-| HTTP Method | PATCH |
-| Endpoint | `/api/v1/users/{id}` |
-| Authentication | Bearer Access Token |
-| Authorization | Permission `user:update` |
-| Content-Type | `application/json` |
-| Success Status | `200 OK` |
+API sử dụng PATCH để chỉ cập nhật những trường được gửi lên. Các trường không được gửi sẽ giữ nguyên giá trị hiện tại.
 
-### 1.3. Phạm vi cập nhật
+Không sử dụng API riêng cho chức năng khóa/mở khóa User.
 
-API chỉ hỗ trợ cập nhật ba trường:
-
-- `username`
-- `email`
-- `status`
-
-Không hỗ trợ cập nhật Role, Permission hoặc Password.
-
-Các API quản lý Role sẽ được thiết kế riêng:
-
-- `PUT /api/v1/users/{id}/roles`: Thay thế danh sách Role.
-- `POST /api/v1/users/{id}/roles`: Gán thêm Role.
-- `DELETE /api/v1/users/{id}/roles/{roleId}`: Gỡ một Role.
-
-Password được xử lý thông qua Change Password hoặc Reset Password API.
-
----
-
-## 2. Authentication & Authorization
-
-### 2.1. Authentication
-
-- Bắt buộc Bearer Access Token.
-- Access Token phải hợp lệ, chưa hết hạn.
-- User ID của người thực hiện lấy từ JWT claim `sub`.
-- Không nhận thông tin người thực hiện từ Request Body.
-
-### 2.2. Authorization
-
-Chỉ User có permission `user:update` mới được gọi API.
-
-Theo RBAC baseline, ADMIN được cấp permission này.
-
-Backend bắt buộc kiểm tra Permission. Không được chỉ dựa vào việc ẩn/hiện chức năng trên Frontend.
-
-### 2.3. Self-update policy
-
-API này phục vụ ADMIN cập nhật User khác, không phải API tự cập nhật tài khoản.
-
-Nếu `{id}` trùng với User ID trong JWT `sub`, trả về:
-
-- HTTP: `403 Forbidden`
-- Error: `SELF_UPDATE_NOT_ALLOWED`
-
----
-
-## 3. Request Contract
-
-### 3.1. Request URL
+## 2. Endpoint
 
 ```http
 PATCH /api/v1/users/{id}
-Authorization: Bearer <access-token>
-Content-Type: application/json
 ```
 
-Trong đó:
+**Authentication:**
+- Bearer Access Token bắt buộc.
+- Chỉ ADMIN có quyền `user:update`.
+- Không cho phép User tự cập nhật thông qua API quản trị này.
 
-- `id`: UUID của User cần cập nhật.
-- Không nhận `userId` của người thực hiện trong Request Body.
+**Path Parameter:**
 
-### 3.2. Request Body
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| id | UUID | Yes | ID của User cần cập nhật |
+
+User mục tiêu phải tồn tại và chưa bị soft-delete.
+
+## 3. Request Contract
+
+### 3.1. Request Body
 
 ```json
 {
-  "username": "customer01_updated",
-  "email": "newemail@example.com",
-  "status": "ACTIVE"
-}
-```
-
-API hỗ trợ cập nhật một hoặc nhiều trường.
-
-**Ví dụ 1 – Chỉ cập nhật Email**
-
-```json
-{
-  "email": "newemail@example.com"
-}
-```
-
-**Ví dụ 2 – Chỉ cập nhật Status**
-
-```json
-{
+  "username": "customer_new",
+  "email": "new@example.com",
   "status": "LOCKED"
 }
 ```
 
-**Ví dụ 3 – Cập nhật Username và Email**
+### 3.2. Field Specification
 
-```json
-{
-  "username": "customer01_new",
-  "email": "newemail@example.com"
-}
-```
-
-### 3.3. Field Specification
-
-| Field | Type | Required | Validation |
+| Field | Type | Required | Description |
 |---|---|---|---|
-| `username` | String | No | 4–50 ký tự, đúng regex, unique |
-| `email` | String | No | Email hợp lệ, tối đa 255 ký tự, unique |
-| `status` | String | No | ACTIVE, LOCKED, DISABLED |
+| username | String | No | Username mới |
+| email | String | No | Email mới |
+| status | String | No | Trạng thái tài khoản mới |
 
-#### Username
+### 3.3. Username Rules
 
-| Tiêu chí | Quy tắc |
+- Độ dài từ 4–50 ký tự.
+- Loại bỏ khoảng trắng đầu và cuối.
+- Không cho phép khoảng trắng bên trong.
+- Chỉ chấp nhận chữ cái, chữ số, dấu gạch dưới `_` và dấu chấm `.`.
+- Không phân biệt chữ hoa và chữ thường khi kiểm tra trùng lặp.
+- Không được trùng với username của User khác.
+- Username thuộc User đã soft-delete vẫn không được phép sử dụng lại.
+
+Nếu username sau khi chuẩn hóa giống username hiện tại thì không thực hiện cập nhật.
+
+### 3.4. Email Rules
+
+- Bắt buộc đúng định dạng email.
+- Độ dài tối đa 255 ký tự.
+- Loại bỏ khoảng trắng đầu và cuối.
+- Không phân biệt chữ hoa và chữ thường khi kiểm tra trùng lặp.
+- Không được trùng với email của User khác.
+- Email thuộc User đã soft-delete vẫn không được phép sử dụng lại.
+- MVP không yêu cầu OTP xác minh email khi ADMIN cập nhật.
+
+Nếu email sau khi chuẩn hóa giống email hiện tại thì không thực hiện cập nhật.
+
+### 3.5. Status Rules
+
+Các giá trị hợp lệ:
+
+| Status | Description |
 |---|---|
-| Minimum length | 4 |
-| Maximum length | 50 |
-| Trim | Có, chỉ đầu/cuối |
-| Khoảng trắng bên trong | Không cho phép |
-| Ký tự hợp lệ | A-Z, a-z, 0-9, `_`, `.` |
-| Case sensitivity | Không phân biệt hoa/thường |
-| Uniqueness | Bắt buộc |
-| Username của User soft-delete | Không được tái sử dụng |
+| ACTIVE | Tài khoản hoạt động |
+| LOCKED | Tài khoản bị khóa |
+| DISABLED | Tài khoản bị vô hiệu hóa |
 
-Regex:
+Quy tắc:
 
-```regex
-^[A-Za-z0-9_.]{4,50}$
-```
+- Chỉ chấp nhận chính xác các giá trị enum trên.
+- Không phân biệt trạng thái bằng chữ thường hoặc các giá trị tự do.
+- Không truyền `null`.
+- Không truyền chuỗi rỗng.
+- Nếu không truyền `status`, giữ nguyên trạng thái hiện tại.
 
-Ví dụ hợp lệ:
+### 3.6. PATCH Semantics
 
-```json
-{
-  "username": "customer_01"
-}
-```
-
-Ví dụ không hợp lệ:
-
-```json
-{
-  "username": "cus"
-}
-```
-
-```json
-{
-  "username": "customer 01"
-}
-```
-
-```json
-{
-  "username": "customer@01"
-}
-```
-
-#### Email
-
-| Tiêu chí | Quy tắc |
+| Trường hợp | Xử lý |
 |---|---|
-| Type | String |
-| Format | Email hợp lệ |
-| Maximum length | 255 |
-| Trim | Có, chỉ đầu/cuối |
-| Case sensitivity | Không phân biệt hoa/thường |
-| Uniqueness | Bắt buộc |
-| Email của User soft-delete | Không được tái sử dụng |
-| OTP verification | Không yêu cầu trong MVP |
+| Không gửi field | Giữ nguyên giá trị |
+| Gửi field có giá trị hợp lệ | Cập nhật field |
+| Gửi field bằng null | Từ chối |
+| Gửi body rỗng `{}` | Từ chối |
+| Gửi body rỗng hoàn toàn | Từ chối |
+| Gửi field không hỗ trợ | Từ chối |
+| Gửi `userId` | Từ chối |
+| Gửi `roles` hoặc `permissions` | Từ chối |
+| Gửi `password` hoặc `passwordHash` | Từ chối |
+| Gửi `failedLoginAttempts` | Từ chối |
+| Gửi `lockedUntil` | Từ chối |
+| Có ít nhất một field không hợp lệ | Từ chối toàn bộ request |
 
-Ví dụ:
-
-```json
-{
-  "email": "newemail@example.com"
-}
-```
-
-#### Status
-
-Chỉ chấp nhận ba giá trị:
-
-```text
-ACTIVE
-LOCKED
-DISABLED
-```
-
-Không cho phép cập nhật trực tiếp:
-
-- `DELETED`
-- `deleted_at`
-
-Soft Delete sẽ được thiết kế thành chức năng riêng.
-
-### 3.4. PATCH Semantics
-
-| Trường hợp | Ví dụ | Xử lý |
-|---|---|---|
-| Không gửi field | Chỉ gửi email | Giữ nguyên field còn lại |
-| Gửi null | `"email": null` | Reject |
-| Chuỗi rỗng | `"email": ""` | Reject |
-| Toàn khoảng trắng | `"email": "   "` | Trim thành rỗng, reject |
-| Giá trị giống hiện tại | Gửi lại email hiện tại | No-op |
-| Empty Object | `{}` | Reject |
-| Empty Body | Không có body | Reject |
-| JSON Array | `[]` | Reject |
-| Field không hỗ trợ | `"roles": ["ADMIN"]` | Reject |
-
-Nguyên tắc:
-
-- Omitted field: giữ nguyên giá trị hiện tại.
-- Null: không có nghĩa là xóa dữ liệu, phải reject.
-- Empty string: reject.
-- Unknown field: reject toàn bộ request.
-- Không được âm thầm bỏ qua field không hỗ trợ.
-
-### 3.5. Unsupported Fields
-
-Các field không được phép cập nhật:
-
-| Field | Lý do |
-|---|---|
-| `roles` | Có API quản lý Role riêng |
-| `permissions` | Quản lý thông qua Role/Permission |
-| `password` | Change Password / Reset Password |
-| `passwordHash` | Dữ liệu nội bộ |
-| `id` | Không được thay đổi định danh |
-| `createdAt` | Dữ liệu hệ thống |
-| `deletedAt` | Soft Delete riêng |
-| `failedLoginAttempts` | Dữ liệu bảo mật |
-| `lockedUntil` | Dữ liệu bảo mật |
-| `version` | Dữ liệu concurrency nội bộ |
-
-Nếu Request chứa field không được hỗ trợ, trả về:
-
-`400 UNSUPPORTED_FIELD`
-
-### 3.6. Atomic Validation
-
-Toàn bộ Request phải được validate trước khi thực hiện cập nhật.
-
-Ví dụ:
-
-```json
-{
-  "username": "new_username",
-  "email": "invalid-email",
-  "status": "ACTIVE"
-}
-```
-
-Vì Email không hợp lệ nên toàn bộ request bị từ chối.
-
-Không được cập nhật riêng Username hoặc Status.
-
-### 3.7. No-op Update
-
-Nếu giá trị sau khi chuẩn hóa giống giá trị hiện tại:
-
-- Không cập nhật field.
-- Không ghi Audit Event tương ứng.
-- Không thay đổi `updated_at`.
-
-Nếu toàn bộ field đều không thay đổi:
-
-- Trả `200 OK`.
-- Trả User Detail hiện tại.
-- Không ghi Audit Event.
-- Giữ nguyên `updatedAt`.
-
----
+Không cho phép client cập nhật các trường nội bộ hoặc thông tin bảo mật.
 
 ## 4. Business Rules
 
-### 4.1. Username và Email
+### 4.1. Update Username
 
-- Username và Email phải unique, không phân biệt hoa/thường.
-- Không cho phép tái sử dụng Username hoặc Email của User đã soft-delete.
-- Kiểm tra uniqueness phải loại trừ chính User đang cập nhật.
-- Database Unique Index là lớp bảo vệ cuối cùng.
-- Nếu phát hiện trùng, trả HTTP 409.
+- Kiểm tra định dạng.
+- Chuẩn hóa username.
+- Kiểm tra trùng lặp.
+- Nếu không thay đổi giá trị thì không cập nhật DB.
+- Nếu thay đổi thì cập nhật `updated_at`.
+- Ghi Audit Event `USERNAME_CHANGED`.
 
-### 4.2. Email Update
+### 4.2. Update Email
 
-Trong MVP:
+- Kiểm tra định dạng.
+- Chuẩn hóa email.
+- Kiểm tra trùng lặp.
+- Nếu không thay đổi giá trị thì không cập nhật DB.
+- Nếu thay đổi thì cập nhật `updated_at`.
+- Ghi Audit Event `EMAIL_CHANGED`.
 
-- ADMIN được phép cập nhật Email trực tiếp.
-- Không yêu cầu OTP xác minh Email.
-- Phải ghi Audit Event khi Email thực sự thay đổi.
+### 4.3. Update Status
 
-### 4.3. Status Update
+ADMIN có thể chuyển đổi giữa ba trạng thái `ACTIVE`, `LOCKED`, `DISABLED`, với các quy tắc sau:
 
-ADMIN được phép chuyển đổi giữa:
+| Current Status | New Status | Business Rule |
+|---|---|---|
+| ACTIVE | LOCKED | Khóa thủ công |
+| ACTIVE | DISABLED | Vô hiệu hóa tài khoản |
+| LOCKED | ACTIVE | Mở khóa tài khoản |
+| DISABLED | ACTIVE | Kích hoạt lại tài khoản |
+| LOCKED | DISABLED | Vô hiệu hóa tài khoản |
+| DISABLED | LOCKED | Khóa thủ công |
 
-```text
-ACTIVE
-LOCKED
-DISABLED
-```
+#### Khi chuyển sang LOCKED
 
-Quy tắc khi thay đổi trạng thái:
+- Đây là thao tác khóa thủ công bởi ADMIN.
+- `locked_until = NULL`.
+- Không tự động mở khóa sau 15 phút.
+- Phân biệt với cơ chế tự khóa do đăng nhập sai.
+- Thu hồi toàn bộ Refresh Sessions đang ACTIVE.
 
-| Transition | Xử lý |
-|---|---|
-| ACTIVE → LOCKED | Thu hồi toàn bộ Refresh Sessions đang ACTIVE |
-| ACTIVE → DISABLED | Thu hồi toàn bộ Refresh Sessions đang ACTIVE |
-| LOCKED → ACTIVE | Reset `failed_login_attempts = 0`, `locked_until = NULL` |
-| DISABLED → ACTIVE | Reset `failed_login_attempts = 0`, `locked_until = NULL` |
-| LOCKED → DISABLED | Thu hồi Refresh Sessions đang ACTIVE nếu còn |
-| DISABLED → LOCKED | Không cho phép tự động mở khóa theo thời gian |
+#### Khi chuyển sang DISABLED
 
-Các trạng thái khác nhau nhưng cùng giá trị hiện tại được xem là No-op.
+- User không được phép đăng nhập.
+- Thu hồi toàn bộ Refresh Sessions đang ACTIVE.
+- Tài khoản chỉ hoạt động trở lại khi ADMIN chuyển về ACTIVE.
 
-**Lưu ý về Manual Lock:**
+#### Khi chuyển sang ACTIVE
 
-Khi ADMIN chủ động chuyển User sang `LOCKED`, cần phân biệt với việc hệ thống tự động khóa sau 5 lần đăng nhập sai:
+- `failed_login_attempts = 0`.
+- `locked_until = NULL`.
+- User có thể đăng nhập lại nếu đáp ứng các điều kiện bảo mật khác.
 
-- Manual Lock: `locked_until = NULL`, không tự động mở khóa.
-- Automatic Lock: `locked_until` có thời điểm hết hạn, theo chính sách Login đã thống nhất.
+#### Automatic Account Locking
 
-Login Service chỉ được tự động mở khóa khi `locked_until IS NOT NULL` và đã hết hạn.
+Cơ chế tự động khóa tài khoản khi đăng nhập sai vẫn thuộc Login Service:
 
-### 4.4. ADMIN Protection
+- Sau 5 lần đăng nhập sai liên tiếp: chuyển sang LOCKED.
+- Thời gian khóa: 15 phút.
+- `locked_until` được thiết lập bằng thời điểm hết hạn khóa.
+- Sau khi hết hạn, Login Service tự động mở khóa và reset bộ đếm.
 
-Không được:
+API cập nhật User không thay đổi cơ chế tự động khóa này.
 
-- Khóa ADMIN cuối cùng còn ACTIVE.
-- Disable ADMIN cuối cùng còn ACTIVE.
-- Xóa mềm ADMIN cuối cùng còn ACTIVE.
-- Tự khóa hoặc tự disable tài khoản ADMIN thông qua API này.
-
-Định nghĩa Active ADMIN:
-
-- User có `status = ACTIVE`.
-- User chưa soft-delete.
-- Có liên kết User–Role đang hoạt động với Role ADMIN.
-- Role ADMIN chưa soft-delete.
-
-Nếu thao tác làm số lượng Active ADMIN giảm xuống 0:
-
-```http
-409 Conflict
-```
-
-```text
-LAST_ACTIVE_ADMIN_PROTECTED
-```
-
-Phải kiểm tra trong transaction và sử dụng cơ chế locking phù hợp để chống race condition.
-
-### 4.5. Access Token và Refresh Session
+### 4.4. Refresh Session Management
 
 Khi User chuyển sang `LOCKED` hoặc `DISABLED`:
 
 - Thu hồi tất cả Refresh Sessions đang ACTIVE.
-- Không thể dùng Refresh Token để cấp Access Token mới.
-- Access Token JWT đã phát hành vẫn có thể sử dụng đến khi hết hạn, tối đa 15 phút, theo trade-off MVP đã chấp nhận.
+- Không cấp lại Access Token hoặc Refresh Token.
+- Thực hiện thu hồi session trong cùng transaction với cập nhật User và ghi Audit.
 
----
+Số lượng session được thu hồi sẽ được trả về trong `revokedSessions`.
 
-## 5. Response Contract
+Access Token JWT đã phát hành vẫn có thể hợp lệ đến khi hết hạn, tối đa 15 phút. Đây là trade-off được chấp nhận trong MVP.
 
-### 5.1. HTTP Status
+### 4.5. No-op Rules
 
-```http
-200 OK
+Nếu giá trị gửi lên giống giá trị hiện tại sau khi chuẩn hóa:
+
+- Không cập nhật giá trị tương ứng.
+- Không ghi Audit Event tương ứng.
+- Không thay đổi `updated_at` nếu toàn bộ request không có thay đổi thực tế.
+
+Nếu toàn bộ request không làm thay đổi dữ liệu:
+
+- Trả về `200 OK`.
+- Không cập nhật Database.
+- Không ghi Audit Event.
+- Không thu hồi lại Refresh Sessions.
+- `revokedSessions = 0`.
+
+Nếu username/email không thay đổi nhưng status có thay đổi thì chỉ xử lý status và ngược lại.
+
+## 5. ADMIN Security Rules
+
+### 5.1. Self-update Protection
+
+- ADMIN không được tự cập nhật tài khoản của chính mình thông qua API này.
+- Nếu `actorUserId = targetUserId`, trả về `403 SELF_UPDATE_NOT_ALLOWED`.
+
+### 5.2. Last Active ADMIN Protection
+
+Không cho phép khóa hoặc vô hiệu hóa ADMIN cuối cùng đang ACTIVE.
+
+Điều kiện xác định ADMIN:
+
+- User có trạng thái ACTIVE.
+- User chưa bị soft-delete.
+- Có liên kết `user_roles` đang hoạt động với Role ADMIN chưa bị soft-delete.
+
+Nếu thao tác làm mất ADMIN cuối cùng đang ACTIVE:
+
+```text
+409 LAST_ACTIVE_ADMIN_PROTECTED
 ```
 
-### 5.2. Response Body
+Việc kiểm tra phải được thực hiện trong transaction và có cơ chế locking để tránh race condition khi nhiều ADMIN thực hiện thao tác đồng thời.
 
-Tái sử dụng cấu trúc User Detail Response của:
+Các API quản lý Role và soft-delete User cũng phải tuân thủ nguyên tắc bảo vệ ADMIN cuối cùng.
 
-`GET /api/v1/users/{id}`
+## 6. Audit Log
+
+Các Event Type:
+
+| Event Type | Trigger |
+|---|---|
+| USERNAME_CHANGED | Username thay đổi |
+| EMAIL_CHANGED | Email thay đổi |
+| ACCOUNT_LOCKED | Status chuyển sang LOCKED |
+| ACCOUNT_DISABLED | Status chuyển sang DISABLED |
+| ACCOUNT_ACTIVATED | Status chuyển sang ACTIVE |
+
+Metadata mẫu:
+
+```json
+{
+  "source": "ADMIN_MANUAL",
+  "oldStatus": "ACTIVE",
+  "newStatus": "LOCKED"
+}
+```
+
+Audit phải ghi nhận:
+
+- `user_id`: User được cập nhật.
+- `actor_user_id`: ADMIN thực hiện.
+- `event_type`: Loại sự kiện.
+- `result`: SUCCESS.
+- `metadata`: Thông tin thay đổi cần thiết.
+- `created_at`: Thời điểm phát sinh.
+
+Không ghi Audit nếu request không tạo ra thay đổi thực tế.
+
+Không lưu Password, Access Token, Refresh Token hoặc thông tin bí mật trong Audit Log.
+
+## 7. Response Contract
+
+### 7.1. Success Response
+
+HTTP Status: `200 OK`
 
 ```json
 {
   "success": true,
   "data": {
     "id": "550e8400-e29b-41d4-a716-446655440000",
-    "username": "customer01_updated",
-    "email": "newemail@example.com",
-    "status": "ACTIVE",
-    "roles": [
-      "CUSTOMER"
-    ],
-    "createdAt": "2026-12-20T08:30:00Z",
+    "username": "customer_new",
+    "email": "new@example.com",
+    "status": "LOCKED",
     "updatedAt": "2026-12-28T09:30:00Z",
-    "lastLoginAt": "2026-12-28T08:30:00Z",
-    "passwordChangedAt": "2026-12-25T08:30:00Z"
+    "revokedSessions": 2
   },
   "timestamp": "2026-12-28T09:30:00Z"
 }
 ```
 
-### 5.3. Response Fields
+### 7.2. Response Fields
 
-| Field | Type | Nullable | Mô tả |
-|---|---|---|---|
-| `id` | UUID | No | User ID |
-| `username` | String | No | Username hiện tại |
-| `email` | String | No | Email hiện tại |
-| `status` | String | No | User Status |
-| `roles` | String[] | No | Danh sách Role |
-| `createdAt` | DateTime | No | Thời điểm tạo |
-| `updatedAt` | DateTime | No | Thời điểm cập nhật |
-| `lastLoginAt` | DateTime | Yes | Lần đăng nhập gần nhất |
-| `passwordChangedAt` | DateTime | Yes | Lần đổi mật khẩu gần nhất |
-| `timestamp` | DateTime | No | Thời điểm tạo Response |
+| Field | Type | Description |
+|---|---|---|
+| id | UUID | ID của User |
+| username | String | Username hiện tại sau cập nhật |
+| email | String | Email hiện tại sau cập nhật |
+| status | String | Trạng thái hiện tại sau cập nhật |
+| updatedAt | DateTime | Thời điểm cập nhật User |
+| revokedSessions | Integer | Số Refresh Sessions được thu hồi |
+| timestamp | DateTime | Thời điểm tạo Response |
 
-Quy tắc:
+Quy tắc `revokedSessions`:
 
-- `roles` lấy từ Database.
-- Chỉ lấy User–Role association đang hoạt động và Role chưa soft-delete.
-- Không có Role trả về `[]`.
-- `lastLoginAt` và `passwordChangedAt` có thể là `null`.
-- Tất cả DateTime sử dụng UTC, ISO-8601.
-- Không trả dữ liệu nhạy cảm.
+- Bằng số session chuyển từ ACTIVE sang REVOKED trong request hiện tại.
+- Bằng `0` nếu không có session cần thu hồi.
+- Bằng `0` nếu request chỉ cập nhật username/email.
+- Bằng `0` nếu request là no-op.
 
-### 5.4. UpdatedAt
+Nếu request là no-op, `updatedAt` giữ nguyên giá trị cũ.
 
-| Trường hợp | Xử lý |
-|---|---|
-| Username thay đổi | Cập nhật |
-| Email thay đổi | Cập nhật |
-| Status thay đổi | Cập nhật |
-| Không có thay đổi thực tế | Giữ nguyên |
-| Request không hợp lệ | Không cập nhật |
+## 8. Error Contract
 
-### 5.5. Security Headers
+| HTTP Status | Error Code | Description |
+|---|---|---|
+| 400 | INVALID_UUID | ID không đúng định dạng UUID |
+| 400 | INVALID_REQUEST | Request không hợp lệ |
+| 400 | VALIDATION_ERROR | Dữ liệu không hợp lệ |
+| 400 | UNSUPPORTED_FIELD | Có field không được hỗ trợ |
+| 401 | MISSING_ACCESS_TOKEN | Thiếu Access Token |
+| 401 | INVALID_ACCESS_TOKEN | Access Token không hợp lệ |
+| 401 | ACCESS_TOKEN_EXPIRED | Access Token hết hạn |
+| 401 | UNSUPPORTED_TOKEN_TYPE | Sai loại Token |
+| 403 | FORBIDDEN | Không có quyền thực hiện |
+| 403 | SELF_UPDATE_NOT_ALLOWED | Không được tự cập nhật qua API quản trị |
+| 404 | USER_NOT_FOUND | User không tồn tại hoặc đã soft-delete |
+| 409 | USERNAME_ALREADY_EXISTS | Username đã tồn tại |
+| 409 | EMAIL_ALREADY_EXISTS | Email đã tồn tại |
+| 409 | LAST_ACTIVE_ADMIN_PROTECTED | Không thể khóa/vô hiệu hóa ADMIN cuối cùng |
+| 429 | TOO_MANY_REQUESTS | Vượt giới hạn request |
+| 500 | INTERNAL_SERVER_ERROR | Lỗi hệ thống |
+| 503 | SERVICE_UNAVAILABLE | Dịch vụ tạm thời không khả dụng |
 
-```http
-Cache-Control: no-store
-Content-Type: application/json
-```
-
-Không trả về:
-
-- `passwordHash`
-- `failedLoginAttempts`
-- `lockedUntil`
-- `deletedAt`
-- `version`
-- Access Token / Refresh Token
-- Audit metadata nội bộ
-
-### 5.6. Transaction Consistency
-
-Chỉ trả Response thành công sau khi:
-
-1. Cập nhật User thành công.
-2. Thu hồi Refresh Sessions thành công nếu cần.
-3. Ghi Audit Event thành công.
-4. Transaction commit thành công.
-
-Nếu một bước thất bại, toàn bộ transaction rollback.
-
----
-
-## 6. Error Contract
-
-### 6.1. Error Response Format
+Error Response Format:
 
 ```json
 {
   "success": false,
   "error": {
-    "code": "USERNAME_ALREADY_EXISTS",
-    "message": "Username already exists."
+    "code": "LAST_ACTIVE_ADMIN_PROTECTED",
+    "message": "Cannot lock or disable the last active administrator."
   },
-  "timestamp": "2026-12-28T10:00:00Z"
+  "timestamp": "2026-12-28T09:30:00Z"
 }
 ```
 
-Với lỗi validation nhiều field, có thể bổ sung `details`:
+## 9. Transaction & Processing Flow
 
-```json
-{
-  "success": false,
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "One or more fields are invalid.",
-    "details": [
-      {
-        "field": "username",
-        "code": "INVALID_FORMAT",
-        "message": "Username must contain 4 to 50 valid characters."
-      },
-      {
-        "field": "status",
-        "code": "INVALID_VALUE",
-        "message": "Status must be ACTIVE, LOCKED or DISABLED."
-      }
-    ]
-  },
-  "timestamp": "2026-12-28T10:00:00Z"
-}
-```
+Toàn bộ thao tác cập nhật User, thu hồi Refresh Sessions và ghi Audit phải nằm trong một transaction.
 
-### 6.2. Request Validation Errors
+Thứ tự xử lý đề xuất:
 
-| HTTP | Error Code | Điều kiện |
-|---|---|---|
-| 400 | `INVALID_UUID` | Path ID không đúng UUID |
-| 400 | `INVALID_REQUEST` | JSON malformed hoặc request không hợp lệ |
-| 400 | `VALIDATION_ERROR` | Username, Email hoặc Status không hợp lệ |
-| 400 | `EMPTY_UPDATE_REQUEST` | Body rỗng hoặc không có field được hỗ trợ |
-| 400 | `UNSUPPORTED_FIELD` | Request chứa field không được hỗ trợ |
-
-### 6.3. Authentication & Authorization Errors
-
-| HTTP | Error Code | Điều kiện |
-|---|---|---|
-| 401 | `MISSING_ACCESS_TOKEN` | Không gửi Access Token |
-| 401 | `INVALID_ACCESS_TOKEN` | Token không hợp lệ |
-| 401 | `ACCESS_TOKEN_EXPIRED` | Token hết hạn |
-| 401 | `UNSUPPORTED_TOKEN_TYPE` | Token không đúng loại |
-| 403 | `FORBIDDEN` | Không có permission `user:update` |
-| 403 | `SELF_UPDATE_NOT_ALLOWED` | ADMIN cập nhật chính mình |
-
-### 6.4. User & Uniqueness Errors
-
-| HTTP | Error Code | Điều kiện |
-|---|---|---|
-| 404 | `USER_NOT_FOUND` | User không tồn tại hoặc đã soft-delete |
-| 409 | `USERNAME_ALREADY_EXISTS` | Username đã được User khác sử dụng |
-| 409 | `EMAIL_ALREADY_EXISTS` | Email đã được User khác sử dụng |
-
-Uniqueness phải bao gồm cả User đã soft-delete.
-
-### 6.5. Business Rule Errors
-
-| HTTP | Error Code | Điều kiện |
-|---|---|---|
-| 409 | `LAST_ACTIVE_ADMIN_PROTECTED` | Không được khóa hoặc disable ADMIN cuối cùng |
-| 409 | `INVALID_STATUS_TRANSITION` | Vi phạm quy tắc chuyển trạng thái |
-| 429 | `TOO_MANY_REQUESTS` | Vượt Rate Limit |
-
-Trong MVP, các trạng thái ACTIVE, LOCKED, DISABLED có thể chuyển đổi theo quyền ADMIN, ngoại trừ các invariant bảo vệ ADMIN và chính sách không tự khóa/disable tài khoản ADMIN.
-
-### 6.6. System Errors
-
-| HTTP | Error Code | Điều kiện |
-|---|---|---|
-| 500 | `INTERNAL_SERVER_ERROR` | Lỗi xử lý nội bộ |
-| 503 | `SERVICE_UNAVAILABLE` | Database hoặc dependency không khả dụng |
-
-Không trả SQL, stack trace, tên bảng hoặc thông tin cấu hình nội bộ.
-
----
-
-## 7. Processing Flow
-
-### 7.1. Tổng quan
-
-1. Nhận PATCH Request.
-2. Spring Security xác thực JWT.
-3. Kiểm tra permission `user:update`.
-4. Validate UUID trong Path.
-5. Kiểm tra target User tồn tại và chưa soft-delete.
-6. Kiểm tra self-update.
-7. Parse và validate toàn bộ Request Body.
-8. Chuẩn hóa Username và Email.
-9. Kiểm tra uniqueness.
-10. Kiểm tra business rules.
-11. Bắt đầu transaction cập nhật.
-12. Lock dữ liệu cần thiết và kiểm tra lại invariant.
-13. Cập nhật User.
-14. Thu hồi Refresh Sessions nếu cần.
-15. Ghi Audit Events.
+1. Xác thực Bearer Access Token.
+2. Kiểm tra quyền ADMIN và permission `user:update`.
+3. Kiểm tra định dạng UUID.
+4. Kiểm tra User mục tiêu tồn tại và chưa soft-delete.
+5. Kiểm tra không phải cập nhật chính mình.
+6. Validate Request Body và các field được hỗ trợ.
+7. Bắt đầu transaction.
+8. Lock User record để tránh cập nhật đồng thời.
+9. Kiểm tra username/email có hợp lệ và không trùng lặp.
+10. Kiểm tra quy tắc bảo vệ ADMIN cuối cùng nếu status thay đổi.
+11. Xác định các field thực sự thay đổi.
+12. Nếu không có thay đổi: trả về dữ liệu hiện tại, không ghi DB/Audit.
+13. Cập nhật username/email/status.
+14. Nếu status chuyển sang LOCKED hoặc DISABLED: thu hồi Refresh Sessions ACTIVE.
+15. Ghi Audit Events tương ứng với từng thay đổi.
 16. Commit transaction.
-17. Trả User Detail Response.
+17. Trả về Success Response.
 
-### 7.2. Authentication và Authorization
+Nếu bất kỳ bước nào thất bại, rollback toàn bộ transaction.
 
-- JWT Filter kiểm tra chữ ký, issuer, audience, expiry và token type.
-- User ID lấy từ claim `sub`.
-- Kiểm tra permission `user:update`.
-- Nếu không có quyền, trả `403 FORBIDDEN` trước khi truy vấn target User.
+Đối với kiểm tra ADMIN cuối cùng, cần sử dụng cơ chế locking chung để bảo vệ invariant trước các thao tác đồng thời từ những API quản trị khác.
 
-### 7.3. User Lookup
+## 10. Security & Technical Considerations
 
-- Tìm User theo Path ID.
-- Chỉ lấy User chưa soft-delete.
-- Nếu không tồn tại, trả `404 USER_NOT_FOUND`.
+- Backend là nơi thực hiện toàn bộ validation và authorization.
+- Không tin tưởng dữ liệu phân quyền từ Frontend.
+- Không trả về Entity trực tiếp.
+- Chỉ sử dụng Repository thuộc Identity & Access Module.
+- Không truy cập trực tiếp Repository của module khác.
+- Không log Access Token, Refresh Token hoặc dữ liệu nhạy cảm.
+- Sử dụng parameterized queries.
+- Kiểm soát race condition khi cập nhật username/email và status.
+- Database unique index là lớp bảo vệ cuối cùng đối với username/email.
+- Sử dụng `Cache-Control: no-store` cho response chứa thông tin tài khoản.
+- Rate limit API theo User ID và IP.
 
-### 7.4. Request Validation
+## 11. Acceptance Criteria
 
-Validate toàn bộ request trước khi ghi Database.
-
-Kiểm tra:
-
-- Field có được hỗ trợ không.
-- Field có null không.
-- Username có đúng format không.
-- Email có đúng format không.
-- Status có thuộc enum không.
-- Request có ít nhất một field không.
-
-### 7.5. Uniqueness Validation
-
-Kiểm tra Username và Email không trùng với User khác.
-
-Phải tính đến:
-
-- Không phân biệt hoa/thường.
-- Bao gồm User đã soft-delete.
-- Loại trừ chính User đang cập nhật.
-
-Database unique index là lớp bảo vệ cuối cùng để tránh race condition.
-
-Nếu xảy ra unique constraint violation, map về `409 USERNAME_ALREADY_EXISTS` hoặc `409 EMAIL_ALREADY_EXISTS`.
-
-### 7.6. Transaction
-
-Các thao tác sau phải nằm trong cùng transaction:
-
-- Update User.
-- Revoke Refresh Sessions nếu status chuyển sang LOCKED hoặc DISABLED.
-- Reset Lockout metadata khi chuyển sang ACTIVE.
-- Insert Audit Events.
-
-Nếu bất kỳ thao tác nào thất bại, rollback toàn bộ.
-
-### 7.7. Concurrency và Last ADMIN Protection
-
-Không chỉ kiểm tra số lượng ADMIN ACTIVE ở tầng Java.
-
-Cần sử dụng transaction và locking phù hợp, ví dụ:
-
-- PostgreSQL advisory transaction lock.
-- Hoặc shared row `SELECT ... FOR UPDATE`.
-
-Sau khi lock:
-
-1. Đọc lại trạng thái User.
-2. Đọc lại Role ADMIN và User–Role association.
-3. Đếm Active ADMIN.
-4. Kiểm tra thao tác có làm số Active ADMIN về 0 không.
-5. Chỉ cho phép update khi invariant vẫn được bảo đảm.
-
-Các API gán/gỡ ADMIN Role và Soft Delete User trong tương lai cũng phải tuân thủ cùng invariant này.
+- [ ] ADMIN cập nhật username thành công.
+- [ ] ADMIN cập nhật email thành công.
+- [ ] ADMIN chuyển User sang LOCKED thành công.
+- [ ] ADMIN chuyển User sang DISABLED thành công.
+- [ ] ADMIN chuyển User từ LOCKED sang ACTIVE thành công.
+- [ ] ADMIN chuyển User từ DISABLED sang ACTIVE thành công.
+- [ ] Có thể cập nhật username, email và status trong cùng request.
+- [ ] Username/email không được trùng lặp.
+- [ ] Username/email của User đã soft-delete không được tái sử dụng.
+- [ ] Không cho phép cập nhật User đã soft-delete.
+- [ ] Không cho phép ADMIN tự cập nhật qua API này.
+- [ ] Không cho phép khóa/vô hiệu hóa ADMIN cuối cùng.
+- [ ] Khi LOCKED/DISABLED, tất cả Refresh Sessions ACTIVE bị thu hồi.
+- [ ] Khi chuyển ACTIVE, failed_login_attempts được reset về 0 và locked_until được xóa.
+- [ ] Khóa thủ công không tự động mở sau 15 phút.
+- [ ] No-op không cập nhật DB, không ghi Audit, không revoke session.
+- [ ] Nếu một field không hợp lệ, toàn bộ request bị từ chối.
+- [ ] Cập nhật User, revoke session và ghi Audit có tính nguyên tử.
+- [ ] Response trả về đúng thông tin và `revokedSessions`.
 
 ---
 
-## 8. Audit Events
+## 12. Final Design Summary
 
-Bảng sử dụng:
+API duy nhất:
 
-`identity.user_security_events`
+`PATCH /api/v1/users/{id}`
 
-Các Event cần ghi khi có thay đổi thực tế:
+Các chức năng:
 
-| Event Type | Điều kiện |
-|---|---|
-| `USERNAME_CHANGED` | Username thay đổi |
-| `EMAIL_CHANGED` | Email thay đổi |
-| `ACCOUNT_LOCKED` | User chuyển sang LOCKED |
-| `ACCOUNT_DISABLED` | User chuyển sang DISABLED |
-| `ACCOUNT_ACTIVATED` | User chuyển sang ACTIVE |
+1. Cập nhật Username.
+2. Cập nhật Email.
+3. Khóa User.
+4. Mở khóa User.
+5. Vô hiệu hóa User.
+6. Kích hoạt lại User.
 
-Đối với `ACCOUNT_LOCKED`, metadata cần phân biệt:
+Các chức năng không thuộc API này:
 
-- `source = ADMIN_MANUAL`
-- `source = LOGIN_FAILURE`
+- Gán hoặc thu hồi Role.
+- Thay đổi Permission.
+- Đổi mật khẩu.
+- Xóa User (soft delete).
+- Cơ chế tự động khóa do đăng nhập sai.
 
-Audit metadata có thể ghi nhận giá trị trước/sau của các trường thay đổi, actor User ID và lý do thao tác nếu có.
-
-Không lưu:
-
-- Password.
-- Access Token.
-- Refresh Token.
-- CAPTCHA answer.
-- Secret.
-
-Audit Event là append-only, không được cập nhật hoặc xóa.
-
-Nếu không có thay đổi thực tế thì không ghi Audit Event.
-
----
-
-## 9. Database Considerations
-
-### 9.1. Users
-
-Các trường liên quan:
-
-- `id`
-- `username`
-- `email`
-- `password_hash`
-- `status`
-- `failed_login_attempts`
-- `locked_until`
-- `password_changed_at`
-- `last_login_at`
-- `created_at`
-- `updated_at`
-- `deleted_at`
-
-### 9.2. Username và Email Unique Index
-
-Do Username và Email không được tái sử dụng kể cả sau soft-delete:
-
-```sql
-CREATE UNIQUE INDEX uq_users_username_lower
-ON identity.users (LOWER(username));
-
-CREATE UNIQUE INDEX uq_users_email_lower
-ON identity.users (LOWER(email));
-```
-
-Không sử dụng partial unique index chỉ áp dụng cho User chưa soft-delete.
-
-### 9.3. Refresh Sessions
-
-Dự kiến sử dụng bảng:
-
-`identity.refresh_sessions`
-
-Khi User bị LOCKED hoặc DISABLED:
-
-```sql
-UPDATE identity.refresh_sessions
-SET status = 'REVOKED',
-    revoked_at = CURRENT_TIMESTAMP,
-    revocation_reason = 'USER_STATUS_CHANGED',
-    updated_at = CURRENT_TIMESTAMP
-WHERE user_id = :userId
-  AND status = 'ACTIVE'
-  AND revoked_at IS NULL;
-```
-
-Chỉ đếm những Session thực sự chuyển từ ACTIVE sang REVOKED.
-
-Chi tiết schema Refresh Sessions sẽ được thiết kế khi triển khai Refresh Token API.
-
-### 9.4. Cross-schema Rules
-
-- Không truy cập Repository hoặc bảng của module khác.
-- Identity & Access chỉ quản lý dữ liệu thuộc Identity & Access.
-- Không tạo Cross-schema Foreign Key.
-- Sử dụng logical IDs và module contracts.
-
----
-
-## 10. Acceptance Criteria
-
-### Authentication & Authorization
-
-- [ ] Không có Access Token → 401.
-- [ ] Access Token không hợp lệ → 401.
-- [ ] Access Token hết hạn → 401.
-- [ ] Không có `user:update` → 403.
-- [ ] ADMIN cập nhật chính mình → 403 `SELF_UPDATE_NOT_ALLOWED`.
-
-### Request Validation
-
-- [ ] UUID hợp lệ.
-- [ ] Username đúng độ dài và format.
-- [ ] Email đúng format.
-- [ ] Status thuộc ACTIVE, LOCKED, DISABLED.
-- [ ] Omitted field giữ nguyên.
-- [ ] Null bị từ chối.
-- [ ] Empty string bị từ chối.
-- [ ] Empty body bị từ chối.
-- [ ] `{}` bị từ chối.
-- [ ] Field không hỗ trợ bị từ chối.
-- [ ] Request nhiều field có một field sai phải rollback toàn bộ.
-
-### User & Uniqueness
-
-- [ ] User không tồn tại → 404.
-- [ ] User soft-delete → 404.
-- [ ] Username trùng → 409.
-- [ ] Email trùng → 409.
-- [ ] Username uniqueness không phân biệt hoa/thường.
-- [ ] Email uniqueness không phân biệt hoa/thường.
-- [ ] Không tái sử dụng Username/Email của User soft-delete.
-
-### Business Rules
-
-- [ ] ACTIVE → LOCKED thu hồi Refresh Sessions.
-- [ ] ACTIVE → DISABLED thu hồi Refresh Sessions.
-- [ ] LOCKED → ACTIVE reset Lockout metadata.
-- [ ] DISABLED → ACTIVE reset Lockout metadata.
-- [ ] ADMIN cuối cùng không thể bị LOCKED.
-- [ ] ADMIN cuối cùng không thể bị DISABLED.
-- [ ] Không thể tự khóa hoặc tự disable ADMIN.
-- [ ] Manual Lock không tự động mở khóa sau 15 phút.
-- [ ] Access Token cũ có thể còn hiệu lực tối đa 15 phút theo MVP policy.
-
-### Response
-
-- [ ] Trả 200 với User Detail Response.
-- [ ] Roles lấy từ Database.
-- [ ] Không trả thông tin nhạy cảm.
-- [ ] DateTime UTC ISO-8601.
-- [ ] No-op trả 200 và giữ nguyên `updatedAt`.
-- [ ] Không có Audit Event khi không thay đổi.
-- [ ] Chỉ trả thành công sau transaction commit.
-
-### Transaction & Audit
-
-- [ ] Update User và Revoke Session cùng transaction.
-- [ ] Update User và Audit cùng transaction.
-- [ ] Lỗi bất kỳ bước nào phải rollback.
-- [ ] Audit không chứa Password hoặc Token.
-- [ ] Last ADMIN invariant được bảo vệ trước race condition.
-
----
-
-## 11. Implementation Checklist
-
-### Backend
-
-- [ ] Tạo `UpdateUserRequest`.
-- [ ] Tạo validation cho Username, Email, Status.
-- [ ] Xử lý unknown JSON fields.
-- [ ] Tạo `PATCH /api/v1/users/{id}` Controller.
-- [ ] Implement permission check `user:update`.
-- [ ] Implement self-update check.
-- [ ] Implement User lookup.
-- [ ] Implement uniqueness validation.
-- [ ] Implement Last ADMIN protection.
-- [ ] Implement User update transaction.
-- [ ] Implement Refresh Session revocation.
-- [ ] Implement Lockout metadata reset.
-- [ ] Implement Audit Event.
-- [ ] Mapping Entity sang User Detail Response.
-- [ ] Mapping exceptions sang Error Contract.
-
-### Testing
-
-- [ ] Unit Test validation.
-- [ ] Unit Test business rules.
-- [ ] Integration Test Controller.
-- [ ] Integration Test Database transaction.
-- [ ] Test uniqueness race condition.
-- [ ] Test concurrent Last ADMIN protection.
-- [ ] Test Refresh Session revocation.
-- [ ] Test Audit rollback.
-- [ ] Test no-op update.
-- [ ] Test response không chứa dữ liệu nhạy cảm.
-
----
-
-## 12. Final Design Decisions
-
-| STT | Quyết định | Trạng thái |
-|---|---|---|
-| 1 | Sử dụng PATCH thay vì PUT | Confirmed |
-| 2 | Chỉ cập nhật Username, Email, Status | Confirmed |
-| 3 | Role/Permission có API riêng | Confirmed |
-| 4 | ADMIN có permission `user:update` | Confirmed |
-| 5 | Không cho phép tự cập nhật qua API này | Confirmed |
-| 6 | Không cập nhật User soft-delete | Confirmed |
-| 7 | Username/Email unique không phân biệt hoa thường | Confirmed |
-| 8 | Không tái sử dụng Username/Email soft-delete | Confirmed |
-| 9 | Email update không cần OTP trong MVP | Confirmed |
-| 10 | LOCKED/DISABLED thu hồi Refresh Sessions | Confirmed |
-| 11 | ACTIVE reset Lockout metadata | Confirmed |
-| 12 | Bảo vệ ADMIN cuối cùng | Confirmed |
-| 13 | PATCH omitted giữ nguyên | Confirmed |
-| 14 | PATCH null bị từ chối | Confirmed |
-| 15 | Empty body và `{}` bị từ chối | Confirmed |
-| 16 | Unknown fields bị từ chối | Confirmed |
-| 17 | Atomic validation và update | Confirmed |
-| 18 | No-op không ghi Audit | Confirmed |
-| 19 | Response tái sử dụng User Detail | Confirmed |
-| 20 | Response thành công sau transaction commit | Confirmed |
-| 21 | Error Contract thống nhất | Confirmed |
-
----
-
-**Kết luận:** API Update User đã hoàn thành thiết kế Request Contract, Response Contract và Error Contract. Các nội dung về transaction, audit, session revocation và bảo vệ ADMIN được đưa vào baseline thiết kế để làm cơ sở triển khai và kiểm thử.
+**Architectural Decision:** Không tách API riêng cho khóa/mở khóa User trong MVP. Toàn bộ thay đổi thông tin cơ bản và trạng thái tài khoản được quản lý bởi `PATCH /api/v1/users/{id}`.

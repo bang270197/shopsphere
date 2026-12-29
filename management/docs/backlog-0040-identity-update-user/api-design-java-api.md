@@ -1,3 +1,5 @@
+> **Đã được thay một phần bởi [ticket 0041](../../backlog/0041-identity-update-user-api-v2.md) / [ADR 0027](../../decisions/0027-update-user-api-v2-contract.md) (2026-12-29).** Ba điểm dưới đây không còn đúng: (1) response `200` nay là `data{id, username, email, status, updatedAt, revokedSessions}` (không còn `roles`, `createdAt`, `lastLoginAt`, `passwordChangedAt`); (2) `{}`/không body là `400 INVALID_REQUEST`, mã `EMPTY_UPDATE_REQUEST` đã bị xóa; (3) thứ tự kiểm tra: 401 → 403 → `INVALID_UUID` → 404 → `SELF_UPDATE_NOT_ALLOWED` → validate body → transaction. Bản hiện hành: [api-design v2.0](../backlog-0041-identity-update-user-v2/api-design-java-api.md). Nội dung bên dưới giữ nguyên làm bản lịch sử v1.0.
+
 # API design — Identity: cập nhật user `PATCH /api/v1/users/{id}` (java-api)
 
 **Ticket:** [backlog/0040-identity-update-user-api.md](../../backlog/0040-identity-update-user-api.md) · **Use cases:** [use-case.md](use-case.md) · **Tier:** Full · **Date:** 2026-12-28

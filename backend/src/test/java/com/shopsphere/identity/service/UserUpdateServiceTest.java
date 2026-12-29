@@ -12,11 +12,13 @@ import com.shopsphere.common.error.ErrorCode;
 import com.shopsphere.identity.domain.PermissionCode;
 import com.shopsphere.identity.domain.UserStatus;
 import com.shopsphere.identity.dto.ClientContext;
+import com.shopsphere.identity.domain.User;
 import com.shopsphere.identity.dto.UpdateUserRequest;
-import com.shopsphere.identity.dto.UserDetailResponse;
+import com.shopsphere.identity.dto.UserUpdateResponse;
+import com.shopsphere.identity.repository.UserRepository;
 import com.shopsphere.support.LogCapture;
 import java.time.Instant;
-import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -29,7 +31,8 @@ import org.springframework.transaction.CannotCreateTransactionException;
 class UserUpdateServiceTest {
 
     private final UserUpdateWriter writer = mock(UserUpdateWriter.class);
-    private final UserUpdateService service = new UserUpdateService(writer);
+    private final UserRepository users = mock(UserRepository.class);
+    private final UserUpdateService service = new UserUpdateService(writer, users);
     private final UUID actor = UUID.randomUUID();
     private final UUID id = UUID.randomUUID();
     private final UpdateUserRequest request = new UpdateUserRequest(null, "secret@example.com", null);
@@ -38,8 +41,7 @@ class UserUpdateServiceTest {
     /** Trả nguyên kết quả của writer. */
     @Test
     void returnsWriterResult() {
-        UserDetailResponse expected = new UserDetailResponse(id, "u", "u@example.com", UserStatus.ACTIVE, List.of(),
-                Instant.EPOCH, Instant.EPOCH, null, null);
+        UserUpdateResponse expected = new UserUpdateResponse(id, "u", "u@example.com", UserStatus.ACTIVE, Instant.EPOCH, 3);
         when(writer.update(actor, id, request, client)).thenReturn(expected);
 
         assertThat(service.update(actor, id, request, client)).isSameAs(expected);
@@ -97,5 +99,48 @@ class UserUpdateServiceTest {
     void serviceItselfIsNotTransactional() {
         assertThat(UserUpdateService.class.isAnnotationPresent(org.springframework.transaction.annotation.Transactional.class))
                 .isFalse();
+    }
+
+    /** ADR 0027 điểm 3: tra user đích (404) rồi tự cập nhật (403) trước khi controller đọc body; không ghi gì. */
+    @Test
+    void requireUpdatableChecksExistenceThenSelf() {
+        when(users.findByIdAndDeletedAtIsNull(id)).thenReturn(Optional.of(mock(User.class)));
+        service.requireUpdatable(actor, id);
+
+        when(users.findByIdAndDeletedAtIsNull(id)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> service.requireUpdatable(actor, id)).isInstanceOf(ApiException.class)
+                .extracting(e -> ((ApiException) e).getErrorCode()).isEqualTo(ErrorCode.USER_NOT_FOUND);
+
+        when(users.findByIdAndDeletedAtIsNull(actor)).thenReturn(Optional.of(mock(User.class)));
+        assertThatThrownBy(() -> service.requireUpdatable(actor, actor)).isInstanceOf(ApiException.class)
+                .extracting(e -> ((ApiException) e).getErrorCode()).isEqualTo(ErrorCode.SELF_UPDATE_NOT_ALLOWED);
+    }
+
+    /** 404 đến trước 403 tự cập nhật: id của chính mình mà không có dòng (xóa mềm) → 404. */
+    @Test
+    void notFoundBeatsSelfUpdate() {
+        when(users.findByIdAndDeletedAtIsNull(actor)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.requireUpdatable(actor, actor)).isInstanceOf(ApiException.class)
+                .extracting(e -> ((ApiException) e).getErrorCode()).isEqualTo(ErrorCode.USER_NOT_FOUND);
+    }
+
+    /** Lỗi hạ tầng ở bước tra user cũng thành 503, log không lộ chi tiết. */
+    @Test
+    void requireUpdatableMapsInfrastructureFailureTo503() {
+        when(users.findByIdAndDeletedAtIsNull(id)).thenThrow(new DataAccessResourceFailureException("password=hunter2"));
+
+        assertThatThrownBy(() -> service.requireUpdatable(actor, id)).isInstanceOf(ApiException.class)
+                .extracting(e -> ((ApiException) e).getErrorCode()).isEqualTo(ErrorCode.SERVICE_UNAVAILABLE);
+    }
+
+    /** Bước kiểm trước cũng khai báo quyền user:update (lớp phòng thủ thứ hai). */
+    @Test
+    void requireUpdatableDeclaresPermission() throws Exception {
+        PreAuthorize pre = UserUpdateService.class.getMethod("requireUpdatable", UUID.class, UUID.class)
+                .getAnnotation(PreAuthorize.class);
+
+        assertThat(pre).isNotNull();
+        assertThat(pre.value()).isEqualTo("hasAuthority('" + PermissionCode.USER_UPDATE.getCode() + "')");
     }
 }

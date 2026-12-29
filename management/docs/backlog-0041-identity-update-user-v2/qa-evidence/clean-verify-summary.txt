@@ -1,0 +1,27 @@
+== run1
+[INFO] Tests run: 1518, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:01 min
+[INFO] Finished at: 2026-12-29T09:11:51+07:00
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.412 s -- in com.shopsphere.architecture.ControllerRulesTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.395 s -- in com.shopsphere.architecture.UserHardDeleteRuleTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.191 s -- in com.shopsphere.architecture.LoggingRulesTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.427 s -- in com.shopsphere.ModuleBoundaryTest
+== run2
+[INFO] Tests run: 1518, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:01 min
+[INFO] Finished at: 2026-12-29T09:13:53+07:00
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.509 s -- in com.shopsphere.architecture.ControllerRulesTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.440 s -- in com.shopsphere.architecture.UserHardDeleteRuleTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.210 s -- in com.shopsphere.architecture.LoggingRulesTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.503 s -- in com.shopsphere.ModuleBoundaryTest
+== run3
+[INFO] Tests run: 1518, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:00 min
+[INFO] Finished at: 2026-12-29T09:15:55+07:00
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.434 s -- in com.shopsphere.architecture.ControllerRulesTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.415 s -- in com.shopsphere.architecture.UserHardDeleteRuleTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.227 s -- in com.shopsphere.architecture.LoggingRulesTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.509 s -- in com.shopsphere.ModuleBoundaryTest

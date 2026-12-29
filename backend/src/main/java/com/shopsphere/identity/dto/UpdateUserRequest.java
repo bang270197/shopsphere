@@ -16,14 +16,14 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Nội dung đã chuẩn hóa và đã kiểm của {@code PATCH /api/v1/users/{id}} (ticket 0040, ADR 0026). Mỗi thành phần {@code null}
+ * Nội dung đã chuẩn hóa và đã kiểm của {@code PATCH /api/v1/users/{id}} (ticket 0040, ADR 0026; body rỗng theo ADR 0027). Mỗi thành phần {@code null}
  * nghĩa là <b>vắng</b> (giữ nguyên giá trị hiện tại): trường {@code null} hay rỗng do client gửi không bao giờ tới được đây
  * vì {@link #parse} đã từ chối. {@code username} và {@code email} đã cắt khoảng trắng hai đầu (giữ nguyên hoa/thường);
  * {@code status} đã đúng một trong ba giá trị. Bản ghi này luôn có ít nhất một thành phần khác {@code null} khi tạo qua
  * {@link #parse}.
  * <p>
  * Không dùng {@code @Valid @RequestBody} vì cần phân biệt vắng/{@code null}/rỗng, tách trường lạ ({@code UNSUPPORTED_FIELD})
- * khỏi lỗi giá trị và dùng mã riêng cho body rỗng hoặc không đọc được; việc đọc JSON thô nằm ở {@link #parse}.
+ * khỏi lỗi giá trị và dùng {@code INVALID_REQUEST} cho body rỗng hoặc không đọc được; việc đọc JSON thô nằm ở {@link #parse}.
  * {@link #toString()} chỉ cho biết trường nào có mặt, không in giá trị (email là dữ liệu cá nhân).
  *
  * @param username tên đăng nhập mới (đã cắt khoảng trắng), hoặc {@code null} nếu không đổi
@@ -56,8 +56,8 @@ public record UpdateUserRequest(String username, String email, UserStatus status
     private static final int MAX_ECHOED_FIELDS = 10;
 
     /**
-     * Đọc và kiểm toàn bộ body trước khi ghi (atomic). Thứ tự: body vắng/rỗng/{@code {}} → {@code EMPTY_UPDATE_REQUEST};
-     * JSON hỏng, dữ liệu thừa, khóa trùng hoặc không phải object → {@code INVALID_REQUEST}; có trường lạ →
+     * Đọc và kiểm toàn bộ body trước khi ghi (atomic). Thứ tự: body vắng/rỗng/{@code {}}, JSON hỏng, dữ liệu thừa, khóa
+     * trùng hoặc không phải object → {@code INVALID_REQUEST} (ticket 0041, ADR 0027 điểm 2: không còn mã riêng cho body rỗng); có trường lạ →
      * {@code UNSUPPORTED_FIELD} (đến trước kiểm giá trị, và không trường hợp lệ nào đi kèm được áp dụng); giá trị sai
      * ({@code null}, rỗng, sai định dạng, sai kiểu, status ngoài danh sách hoặc sai chữ hoa) → {@code VALIDATION_ERROR}
      * gộp lỗi mọi trường, {@code details} là tên trường → thông điệp (không echo giá trị).
@@ -69,7 +69,7 @@ public record UpdateUserRequest(String username, String email, UserStatus status
      */
     public static UpdateUserRequest parse(byte[] body, ObjectMapper mapper) {
         if (body == null || body.length == 0) {
-            throw new ApiException(ErrorCode.EMPTY_UPDATE_REQUEST);
+            throw new ApiException(ErrorCode.INVALID_REQUEST);
         }
         JsonNode root;
         try {
@@ -79,14 +79,9 @@ public record UpdateUserRequest(String username, String email, UserStatus status
         } catch (IOException e) {
             throw new ApiException(ErrorCode.INVALID_REQUEST);
         }
-        if (root == null || root.isMissingNode()) {
-            throw new ApiException(ErrorCode.EMPTY_UPDATE_REQUEST);
-        }
-        if (!root.isObject()) {
+        // Body chỉ có khoảng trắng (MissingNode), không phải object hoặc {}: đều là INVALID_REQUEST (ADR 0027 điểm 2).
+        if (root == null || root.isMissingNode() || !root.isObject() || root.isEmpty()) {
             throw new ApiException(ErrorCode.INVALID_REQUEST);
-        }
-        if (root.isEmpty()) {
-            throw new ApiException(ErrorCode.EMPTY_UPDATE_REQUEST);
         }
         rejectUnsupportedFields(root);
 

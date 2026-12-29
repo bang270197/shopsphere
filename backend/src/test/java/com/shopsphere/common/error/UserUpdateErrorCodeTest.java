@@ -15,11 +15,16 @@ class UserUpdateErrorCodeTest {
     @Test
     void newCodesHaveContractStatus() {
         assertCode(ErrorCode.INVALID_REQUEST, HttpStatus.BAD_REQUEST);
-        assertCode(ErrorCode.EMPTY_UPDATE_REQUEST, HttpStatus.BAD_REQUEST);
         assertCode(ErrorCode.UNSUPPORTED_FIELD, HttpStatus.BAD_REQUEST);
         assertCode(ErrorCode.SELF_UPDATE_NOT_ALLOWED, HttpStatus.FORBIDDEN);
         assertCode(ErrorCode.LAST_ACTIVE_ADMIN_PROTECTED, HttpStatus.CONFLICT);
         assertCode(ErrorCode.INVALID_STATUS_TRANSITION, HttpStatus.CONFLICT);
+    }
+
+    /** UV-12, ADR 0027 điểm 2: mã EMPTY_UPDATE_REQUEST đã bị bỏ khỏi hợp đồng. */
+    @Test
+    void emptyUpdateRequestCodeIsGone() {
+        assertThat(Arrays.stream(ErrorCode.values()).map(Enum::name)).doesNotContain("EMPTY_UPDATE_REQUEST");
     }
 
     /** Hai mã thông điệp theo trường mới đều là 400, có thông điệp tiếng Việt và không chứa giá trị người dùng. */

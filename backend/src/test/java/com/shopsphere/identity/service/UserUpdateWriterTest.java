@@ -21,8 +21,8 @@ import com.shopsphere.identity.domain.User;
 import com.shopsphere.identity.domain.UserStatus;
 import com.shopsphere.identity.dto.ClientContext;
 import com.shopsphere.identity.dto.UpdateUserRequest;
-import com.shopsphere.identity.dto.UserDetailResponse;
-import com.shopsphere.identity.mapper.UserDetailMapperImpl;
+import com.shopsphere.identity.dto.UserUpdateResponse;
+import com.shopsphere.identity.mapper.UserUpdateMapperImpl;
 import com.shopsphere.identity.repository.RefreshTokenRepository;
 import com.shopsphere.identity.repository.RoleRepository;
 import com.shopsphere.identity.repository.SecurityEventRepository;
@@ -59,7 +59,7 @@ class UserUpdateWriterTest {
     private final SecurityEventRepository events = mock(SecurityEventRepository.class);
     private final LastAdminGuard guard = mock(LastAdminGuard.class);
     private final UserUpdateWriter writer = new UserUpdateWriter(users, roles, tokens, events, guard,
-            new UserDetailMapperImpl(), Clock.fixed(NOW, ZoneOffset.UTC));
+            new UserUpdateMapperImpl(), Clock.fixed(NOW, ZoneOffset.UTC));
 
     private final UUID actor = UUID.randomUUID();
     private final UUID id = UUID.randomUUID();
@@ -103,11 +103,11 @@ class UserUpdateWriterTest {
     /** UU-01: đổi email → lưu, ghi EMAIL_CHANGED với trước/sau, actor là người gọi, user là đích; không thu hồi token. */
     @Test
     void emailChangeWritesEventWithBeforeAfter() {
-        UserDetailResponse r = writer.update(actor, id, req(null, "new@example.com", null), CLIENT);
+        UserUpdateResponse r = writer.update(actor, id, req(null, "new@example.com", null), CLIENT);
 
         assertThat(r.email()).isEqualTo("new@example.com");
         assertThat(r.username()).isEqualTo("Customer01");
-        assertThat(r.roles()).containsExactly("CUSTOMER");
+        assertThat(r.revokedSessions()).isZero();
         List<SecurityEvent> saved = savedEvents();
         assertThat(saved).hasSize(1);
         SecurityEvent e = saved.get(0);
@@ -125,7 +125,7 @@ class UserUpdateWriterTest {
     /** UU-02, UU-26: đổi cách viết hoa/thường của chính username là thay đổi thật và vẫn hợp lệ (loại trừ chính mình). */
     @Test
     void caseOnlyUsernameChangeIsARealChange() {
-        UserDetailResponse r = writer.update(actor, id, req("customer01", null, null), CLIENT);
+        UserUpdateResponse r = writer.update(actor, id, req("customer01", null, null), CLIENT);
 
         assertThat(r.username()).isEqualTo("customer01");
         assertThat(savedEvents()).extracting(SecurityEvent::getEventType).containsExactly(SecurityEventType.USERNAME_CHANGED);
@@ -144,9 +144,10 @@ class UserUpdateWriterTest {
     /** UU-27: mọi giá trị chuẩn hóa bằng hiện tại → không lưu, không sự kiện, không thu hồi, trả chi tiết hiện tại. */
     @Test
     void noOpWritesNothing() {
-        UserDetailResponse r = writer.update(actor, id,
+        UserUpdateResponse r = writer.update(actor, id,
                 req("Customer01", "customer01@example.com", UserStatus.ACTIVE), CLIENT);
 
+        assertThat(r.revokedSessions()).isZero();
         assertThat(r.username()).isEqualTo("Customer01");
         verify(users, never()).saveAndFlush(any());
         verifyNoInteractions(events, guard);
@@ -220,14 +221,16 @@ class UserUpdateWriterTest {
         UUID f2 = UUID.randomUUID();
         when(tokens.revokeActiveReturningFamilies(id, NOW)).thenReturn(List.of(f1, f1, f2));
 
-        UserDetailResponse r = writer.update(actor, id, req(null, null, UserStatus.LOCKED), CLIENT);
+        UserUpdateResponse r = writer.update(actor, id, req(null, null, UserStatus.LOCKED), CLIENT);
 
         assertThat(r.status()).isEqualTo(UserStatus.LOCKED);
+        // Đếm token (hàng) chuyển trạng thái, không đếm family: 3 token thuộc 2 family -> 3 (ADR 0027 điểm 1).
+        assertThat(r.revokedSessions()).isEqualTo(3);
         assertThat(target.getLockedUntil()).isNull();
         SecurityEvent e = savedEvents().get(0);
         assertThat(e.getEventType()).isEqualTo(SecurityEventType.ACCOUNT_LOCKED);
         assertThat(e.getMetadata()).containsEntry("source", "ADMIN_MANUAL").containsEntry("before", "ACTIVE")
-                .containsEntry("after", "LOCKED").containsEntry("revokedSessions", 2);
+                .containsEntry("after", "LOCKED").containsEntry("revokedSessions", 3);
         InOrder order = inOrder(users, tokens, events);
         order.verify(users).saveAndFlush(target);
         order.verify(tokens).revokeActiveReturningFamilies(id, NOW);
@@ -252,11 +255,12 @@ class UserUpdateWriterTest {
         target.recordFailedAttempt(NOW, 1, Duration.ofMinutes(15));
         assertThat(target.getStatus()).isEqualTo(UserStatus.LOCKED);
 
-        UserDetailResponse r = writer.update(actor, id, req(null, null, UserStatus.ACTIVE), CLIENT);
+        UserUpdateResponse r = writer.update(actor, id, req(null, null, UserStatus.ACTIVE), CLIENT);
 
         assertThat(r.status()).isEqualTo(UserStatus.ACTIVE);
         assertThat(target.getLockedUntil()).isNull();
         assertThat(target.getFailedLoginAttempts()).isZero();
+        assertThat(r.revokedSessions()).isZero();
         assertThat(savedEvents()).extracting(SecurityEvent::getEventType).containsExactly(SecurityEventType.ACCOUNT_ACTIVATED);
         verify(tokens, never()).revokeActiveReturningFamilies(any(), any());
     }
@@ -323,5 +327,25 @@ class UserUpdateWriterTest {
         writer.update(actor, id, req(null, null, UserStatus.LOCKED), CLIENT);
 
         verifyNoInteractions(guard);
+    }
+
+    /** UV-04, UV-05: số trả về bằng đúng số token vừa chuyển trạng thái trong request này (0 khi không còn token nào). */
+    @Test
+    void revokedSessionsEqualsRowsRevokedByThisRequest() {
+        UUID sameFamily = UUID.randomUUID();
+        when(tokens.revokeActiveReturningFamilies(id, NOW)).thenReturn(List.of(sameFamily, sameFamily), List.of());
+
+        UserUpdateResponse first = writer.update(actor, id, req(null, null, UserStatus.DISABLED), CLIENT);
+        UserUpdateResponse second = writer.update(actor, id, req(null, null, UserStatus.LOCKED), CLIENT);
+
+        assertThat(first.revokedSessions()).isEqualTo(2);
+        assertThat(second.revokedSessions()).isZero();
+    }
+
+    /** UV-01: response gọn đúng sáu thành phần (không roles/createdAt/lastLoginAt/passwordChangedAt). */
+    @Test
+    void responseHasExactlySixComponents() {
+        assertThat(UserUpdateResponse.class.getRecordComponents()).extracting(c -> c.getName())
+                .containsExactly("id", "username", "email", "status", "updatedAt", "revokedSessions");
     }
 }
