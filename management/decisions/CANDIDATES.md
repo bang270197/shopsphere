@@ -119,3 +119,11 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - **415 đến trước `INVALID_UUID`/404/self** với người có `user:update` (Content-Type khác JSON); ADR không nêu, giữ như 0040.
 - **Khi `docker stop` DB, PATCH trả 503 sau ~30 giây** (tốt hơn 500 đã chấp nhận); `docker pause` treo > 60 giây (timeout Hikari). Gộp vào ticket sửa chung ánh xạ 503 + rút ngắn timeout.
 - **Body sai + user vừa bị xóa mềm giữa hai bước** có thể ra `400` thay vì `404` (khe hở chỉ ở thứ tự lỗi, không ảnh hưởng dữ liệu).
+
+## Ghi lại từ ticket 0042 (`DELETE /users/{id}` + V5, ADR 0028; làm sau)
+- **Thông điệp `LAST_ACTIVE_ADMIN_PROTECTED`** vẫn nói "khóa hoặc vô hiệu hóa" khi xóa; mã và 409 đúng, chỉ câu chữ gây hiểu nhầm. Ticket nhỏ làm thông điệp trung tính.
+- **Access token cũ của user đã xóa** còn dùng được tới `exp` (tối đa 15 phút); `/auth/me` trả 403 `ACCOUNT_NOT_ACTIVE`. ADMIN có token cấp trước V5 bị 403 tới khi đăng nhập lại.
+- **Mutant sống tương đương:** bỏ `FOR UPDATE` (D16) không bị test hộp đen bắt vì khóa advisory vẫn bảo vệ bất biến; giữ khóa. Mutant bỏ self-check ở writer, bỏ `@PreAuthorize`, bỏ `no-store` ở controller đều có lớp khác che.
+- **UUID dạng `{...}`** bị Tomcat trả 400 HTML trước ứng dụng (GET/PATCH/DELETE giống nhau); gộp vào ticket chung nếu muốn envelope.
+- **Chưa kiểm:** 503 khi DB dừng (chấp nhận 500), tái dùng refresh token cũ (chưa có `/auth/refresh`), 429 (ticket 0036).
+- **Brief `qa`:** không đặt ca lỗi nền đã biết (XD-19 brace) trong bộ test chạy mutant; helper `delete()` dùng `tok=""` cho "không token"; `pgrep -f` trong vòng until tự khớp chính nó.

@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * Một quyền nhỏ nhất mà backend kiểm tra (bảng {@code identity.permissions}), mã dạng {@code resource:action}.
- * {@code code} là chuỗi (không phải enum) vì module khác thêm quyền mới bằng migration; 12 quyền seed xem {@link PermissionCode}.
+ * {@code code} là chuỗi (không phải enum) vì module khác thêm quyền mới bằng migration; 13 quyền seed xem {@link PermissionCode}.
  */
 @Entity
 @Table(schema = "identity", name = "permissions")

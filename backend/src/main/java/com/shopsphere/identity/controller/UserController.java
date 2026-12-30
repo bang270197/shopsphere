@@ -10,10 +10,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.shopsphere.common.logging.CorrelationKeys;
 import com.shopsphere.identity.dto.ClientContext;
 import com.shopsphere.identity.dto.UpdateUserRequest;
+import com.shopsphere.identity.dto.UserDeleteResponse;
 import com.shopsphere.identity.dto.UserDetailResponse;
 import com.shopsphere.identity.dto.UserListItemResponse;
 import com.shopsphere.identity.dto.UserListQuery;
 import com.shopsphere.identity.dto.UserUpdateResponse;
+import com.shopsphere.identity.service.UserDeleteService;
 import com.shopsphere.identity.service.UserDetailService;
 import com.shopsphere.identity.service.UserListService;
 import com.shopsphere.identity.service.UserUpdateService;
@@ -31,6 +33,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -41,7 +44,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Quản lý tài khoản người dùng cho ADMIN: danh sách (ticket 0038, ADR 0024), chi tiết (ticket 0039, ADR 0025) và cập nhật
- * (ticket 0040, ADR 0026; v2.0 ticket 0041, ADR 0027). Đường dẫn khai báo không có
+ * (ticket 0040, ADR 0026; v2.0 ticket 0041, ADR 0027) và xóa mềm (ticket 0042, ADR 0028). Đường dẫn khai báo không có
  * tiền tố; {@code ApiPrefixConfig} thêm {@code /api/v1}. Controller chỉ nhận request và gọi service (ADR 0010).
  */
 @Log4j2
@@ -55,6 +58,7 @@ public class UserController extends BaseController {
     UserListService userListService;
     UserDetailService userDetailService;
     UserUpdateService userUpdateService;
+    UserDeleteService userDeleteService;
     ObjectMapper objectMapper;
 
     /** page/size chỉ nhận số thập phân ASCII (không {@code 0x1}, {@code +1}); sai thì 400 VALIDATION_ERROR (ticket 0038). */
@@ -128,6 +132,31 @@ public class UserController extends BaseController {
             userUpdateService.requireUpdatable(userId, targetId);
             UpdateUserRequest request = UpdateUserRequest.parse(body, objectMapper);
             UserUpdateResponse data = userUpdateService.update(userId, targetId, request, clientOf(http));
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue())
+                    .body(success(data).getBody());
+        } finally {
+            ThreadContext.remove(CorrelationKeys.MDC_USER_ID);
+        }
+    }
+
+    /**
+     * Xóa mềm một user theo id (không có body; body nếu client gửi kèm bị bỏ qua, không đọc, không echo). Cần access token Bearer
+     * có quyền {@code user:delete} (kiểm ở {@code SecurityConfig} bằng claim {@code perms}, độc lập với {@code user:read} và
+     * {@code user:update}; thiếu quyền → 403 trước cả kiểm {@code id}; không kiểm thêm role ADMIN, ADR 0028 điểm 3). Thứ tự lỗi
+     * (ADR 0028 điểm 4): 401 → 403 {@code FORBIDDEN} → {@code INVALID_UUID} → {@code USER_NOT_FOUND} →
+     * {@code SELF_DELETE_NOT_ALLOWED} → (transaction) {@code LAST_ACTIVE_ADMIN_PROTECTED}. Phản hồi là kết quả gọn
+     * {@link UserDeleteResponse} (không có username/email), luôn {@code Cache-Control: no-store}. Người gọi lấy từ {@code sub}
+     * (không từ client) và được đặt vào MDC trước khi xử lý, dọn trong {@code finally}.
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<UserDeleteResponse>> delete(@PathVariable("id") String id,
+            @AuthenticationPrincipal(errorOnInvalidType = true) UUID userId, HttpServletRequest http) {
+        try {
+            ThreadContext.put(CorrelationKeys.MDC_USER_ID, userId.toString());
+            UUID targetId = StrictUuid.parse(id);
+            userDeleteService.requireDeletable(userId, targetId);
+            UserDeleteResponse data = userDeleteService.delete(userId, targetId, clientOf(http));
             return ResponseEntity.ok()
                     .header(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue())
                     .body(success(data).getBody());

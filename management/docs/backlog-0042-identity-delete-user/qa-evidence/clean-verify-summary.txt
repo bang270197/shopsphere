@@ -1,0 +1,3 @@
+run1: [INFO] Tests run: 1587, Failures: 0, Errors: 0, Skipped: 0 | [INFO] BUILD SUCCESS | [INFO] Total time:  02:09 min
+run2: [INFO] Tests run: 1587, Failures: 0, Errors: 0, Skipped: 0 | [INFO] BUILD SUCCESS | [INFO] Total time:  02:04 min
+run3: [INFO] Tests run: 1587, Failures: 0, Errors: 0, Skipped: 0 | [INFO] BUILD SUCCESS | [INFO] Total time:  02:09 min

@@ -1,0 +1,39 @@
+PASS RG-38 GET /users none | 401 MISSING_ACCESS_TOKEN
+PASS RG-38 GET /users cust | 403 FORBIDDEN
+PASS RG-38 GET /users updonly | 403 FORBIDDEN
+PASS RG-38 GET /users readonly | 200 None
+PASS RG-38 GET /users admin | 200 None
+PASS RG-38 bad status -> 400 | 400 VALIDATION_ERROR
+PASS RG-39 GET detail 200 | 200
+PASS RG-39 GET abc 400 | 400 INVALID_UUID
+PASS RG-39 GET unknown 404 | 404
+PASS RG-39 GET soft-deleted 404 | 404
+PASS RG-39 GET cust 403 | 403
+PASS RG-39 GET none 401 | 401
+PASS RG-40 PATCH email 200 | 200
+PASS RG-40 PATCH self 403 | 403 SELF_UPDATE_NOT_ALLOWED
+PASS RG-41 PATCH LOCKED revokedSessions=2 | 200 {"success":true,"data":{"id":"58e96f2f-e176-4be6-b03b-eb6f46f965e4","username":"rt_f37c3c3","email":"rt_f37c3c3@qa42.test","status":"LOCKED","updatedAt":"2026-1
+PASS RG-40 PATCH bad status 400 | 400 VALIDATION_ERROR
+PASS RG-40 PATCH with user:update only (no delete) 200 | 200
+PASS RG-40 PATCH read-only 403 | 403
+PASS RG-41 PATCH lock last ADMIN 409 | 409 LAST_ACTIVE_ADMIN_PROTECTED
+PASS RG-39 POST /users/{id} none | 401 allow=None
+PASS RG-39 POST /users/{id} cust | 403 allow=None
+PASS RG-39 POST /users/{id} admin | 405 allow=GET, PATCH, DELETE
+PASS RG-39 PUT /users/{id} none | 401 allow=None
+PASS RG-39 PUT /users/{id} cust | 403 allow=None
+PASS RG-39 PUT /users/{id} admin | 405 allow=GET, PATCH, DELETE
+PASS RG-38 POST /users none | 401 allow=None
+PASS RG-38 POST /users cust | 403 allow=None
+PASS RG-38 POST /users admin | 405 allow=GET
+PASS RG-38 PUT /users none | 401 allow=None
+PASS RG-38 PUT /users cust | 403 allow=None
+PASS RG-38 PUT /users admin | 405 allow=GET
+PASS RG-38 DELETE /users none | 401 allow=None
+PASS RG-38 DELETE /users cust | 403 allow=None
+PASS RG-38 DELETE /users admin | 405 allow=GET
+PASS RG-38 PATCH /users none | 401 allow=None
+PASS RG-38 PATCH /users cust | 403 allow=None
+PASS RG-38 PATCH /users admin | 405 allow=GET
+
+SUMMARY 37 pass 0 fail

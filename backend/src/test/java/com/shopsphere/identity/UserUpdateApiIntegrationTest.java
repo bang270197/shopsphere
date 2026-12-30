@@ -463,14 +463,15 @@ class UserUpdateApiIntegrationTest {
         assertThat(row(id).get("email")).isEqualTo("target01@example.com");
     }
 
-    /** UU-47, UU-48: POST/PUT/DELETE vẫn 405 (Allow có PATCH), PATCH /users 405, GET cần user:read, PATCH chỉ cần user:update. */
+    /** UU-47, UU-48: POST/PUT vẫn 405 (Allow là tập GET, PATCH, DELETE), PATCH /users 405, GET cần user:read, PATCH chỉ cần user:update. */
     @Test
     void methodsAndPermissionsAreIndependent() throws Exception {
         UUID id = user("target01");
-        for (String method : new String[] {"POST", "PUT", "DELETE"}) {
+        for (String method : new String[] {"POST", "PUT"}) {
             Response r = RealHttp.send(port, method, USERS + id, bearer(adminToken), method.equals("DELETE") ? null : "{}");
             assertThat(r.status()).as(method).isEqualTo(405);
-            assertThat(r.header("Allow")).contains("GET").contains("PATCH");
+            assertThat(java.util.Arrays.stream(r.header("Allow").split("\\s*,\\s*")).collect(java.util.stream.Collectors.toSet()))
+                    .as("Allow là tập GET, PATCH, DELETE (ticket 0042)").containsExactlyInAnyOrder("GET", "PATCH", "DELETE");
         }
         Response collection = RealHttp.send(port, "PATCH", "/api/v1/users", bearer(adminToken), "{}");
         assertThat(collection.status()).isEqualTo(405);

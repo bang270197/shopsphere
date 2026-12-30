@@ -1,0 +1,4 @@
+ADMIN|13
+CUSTOMER|3
+STAFF|3
+inventory:manage,order:create,order:manage,order:read,order:read_own,order:update,permission:manage,product:manage,product:read,role:manage,user:delete,user:read,user:update

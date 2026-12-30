@@ -1,0 +1,5 @@
+1|1|V1__create_module_schemas.sql|-2001703358|t
+2|2|V2__identity_rbac.sql|1225207720|t
+3|3|V3__identity_refresh_tokens.sql|1765517362|t
+4|4|V4__identity_user_unique_never_reused.sql|1891298917|t
+5|5|V5__identity_user_delete_permission.sql|-1945524663|t

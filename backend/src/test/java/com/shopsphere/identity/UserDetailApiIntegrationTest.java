@@ -449,18 +449,19 @@ class UserDetailApiIntegrationTest {
 
     // ---------- method khác (UD-23) ----------
 
-    /** UD-23: POST/PUT/DELETE trên /users/{id} và đường dẫn sâu hơn không phải 200 và không đổi dữ liệu. */
+    /** UD-23: POST/PUT trên (DELETE có handler từ ticket 0042) /users/{id} và đường dẫn sâu hơn không phải 200 và không đổi dữ liệu. */
     @Test
     void otherMethodsAreDeniedAndDataUnchanged() throws Exception {
         UUID id = user("keepme");
         int before = jdbc.queryForObject("select count(*) from identity.users", Integer.class);
 
         // PATCH đã có handler từ ticket 0040 (quyền user:update); xem UserUpdateApiIntegrationTest.
-        for (String method : new String[] {"POST", "PUT", "DELETE"}) {
+        for (String method : new String[] {"POST", "PUT"}) {
             Response r = RealHttp.send(port, method, USERS + id, bearer(adminToken()),
                     method.equals("DELETE") ? null : "{}");
             assertThat(r.status()).as(method).isEqualTo(405);
-            assertThat(r.header("Allow")).contains("GET").contains("PATCH");
+            assertThat(java.util.Arrays.stream(r.header("Allow").split("\\s*,\\s*")).collect(java.util.stream.Collectors.toSet()))
+                    .as("Allow là tập GET, PATCH, DELETE (ticket 0042)").containsExactlyInAnyOrder("GET", "PATCH", "DELETE");
             assertThat(json(r).path("error").path("code").asText()).isEqualTo("METHOD_NOT_ALLOWED");
             // Không token → 401, thiếu user:read → 403 (thứ tự 401 → 403 → 405).
             assertThat(RealHttp.send(port, method, USERS + id, Map.of(), method.equals("DELETE") ? null : "{}")

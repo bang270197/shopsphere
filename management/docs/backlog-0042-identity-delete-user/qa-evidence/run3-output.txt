@@ -1,0 +1,17 @@
+PASS XD-13a event insert fails | 500 INTERNAL_SERVER_ERROR snapshotSame=True deleted_at_null=t body={"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-29T04:06:23
+PASS XD-13a event insert fails -> retry after trigger dropped works | 200 revoked=3
+PASS XD-13b refresh_tokens update fails | 500 INTERNAL_SERVER_ERROR snapshotSame=True deleted_at_null=t body={"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-29T04:06:23
+PASS XD-13b refresh_tokens update fails -> retry after trigger dropped works | 200 revoked=3
+PASS XD-13c users update fails | 500 INTERNAL_SERVER_ERROR snapshotSame=True deleted_at_null=t body={"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-29T04:06:24
+PASS XD-13c users update fails -> retry after trigger dropped works | 200 revoked=3
+PASS XD-13d event insert fails (target has 0 tokens) | 500 INTERNAL_SERVER_ERROR snapshotSame=True deleted_at_null=t body={"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-29T04:06:24
+PASS XD-13d event insert fails (target has 0 tokens) -> retry after trigger dropped works | 200 revoked=0
+PASS QA-01 TOCTOU soft-deleted by another tx after pre-read | 404 USER_NOT_FOUND events=0 activeTokens=2
+PASS QA-02 fresh status read after lock wait (oldStatus=LOCKED) | 200 meta={'source': 'ADMIN_MANUAL', 'deletedAt': '2026-12-29T04:06:31.029Z', 'oldStatus': 'LOCKED', 'clientMessageId': 'qa42-20261229040629018', 'revokedSessions': 2}
+PASS QA-03 token revoked by other tx while waiting -> revokedSessions=2 | 200 rs=2 tok=0|3|3
+PASS QA-04 other ADMIN locked (committed) while delete waits -> 409, target intact | 409 LAST_ACTIVE_ADMIN_PROTECTED active=1
+PASS QA-05 400/403 do not wait for row lock | 0.0s
+PASS QA-06 delete waits on a 6s row lock then completes | 200
+PASS XD-34 black-box DB stopped | during outage=[(500, 'INTERNAL_SERVER_ERROR', 0.0, False, True)] ; after restart=200 revoked=2 (ADR0028 pt11: 500 acceptable, 503 mapped in unit tests)
+
+SUMMARY 15 pass 0 fail

@@ -52,6 +52,9 @@ public class SecurityConfig {
     /** Mã quyền cập nhật user (khớp {@code PermissionCode.USER_UPDATE}), áp cho {@code PATCH /users/{id}} (ticket 0040, ADR 0026 điểm 3). */
     private static final String USER_UPDATE_AUTHORITY = "user:update";
 
+    /** Mã quyền xóa mềm user (khớp {@code PermissionCode.USER_DELETE}), áp cho {@code DELETE /users/{id}} (ticket 0042, ADR 0028 điểm 3). */
+    private static final String USER_DELETE_AUTHORITY = "user:delete";
+
     /** Mã quyền xem danh sách user (khớp {@code PermissionCode.USER_READ}; {@code common} không phụ thuộc module identity). */
     private static final String USER_READ_AUTHORITY = "user:read";
 
@@ -98,6 +101,9 @@ public class SecurityConfig {
                         // PATCH /users/{id} (ticket 0040) cần user:update (độc lập với user:read) và phải khai báo TRƯỚC dòng chung
                         // bên dưới; thiếu quyền → 403 FORBIDDEN dạng bao, đến trước kiểm UUID, body và tra DB.
                         .requestMatchers(HttpMethod.PATCH, USER_DETAIL_PATH).hasAuthority(USER_UPDATE_AUTHORITY)
+                        // DELETE /users/{id} (ticket 0042) cần user:delete, cũng khai báo trước dòng chung; DELETE /users (không id)
+                        // vẫn rơi vào dòng chung user:read rồi 405 Allow: GET.
+                        .requestMatchers(HttpMethod.DELETE, USER_DETAIL_PATH).hasAuthority(USER_DELETE_AUTHORITY)
                         .requestMatchers(USERS_PATH, USER_DETAIL_PATH).hasAuthority(USER_READ_AUTHORITY)
                         .anyRequest().denyAll())
                 .addFilterBefore(new BearerAuthenticationFilter(verifier,

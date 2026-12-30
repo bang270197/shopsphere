@@ -16,9 +16,10 @@ class AdminGuardFlagsTest {
                 .filter(PermissionCode::isAdminOnly).toList();
 
         assertThat(adminOnly).containsExactlyInAnyOrder(PermissionCode.ROLE_MANAGE, PermissionCode.PERMISSION_MANAGE);
-        assertThat(PermissionCode.values()).hasSize(12);
+        assertThat(PermissionCode.values()).hasSize(13);
         assertThat(PermissionCode.PRODUCT_MANAGE.isAdminOnly()).isFalse();
         assertThat(PermissionCode.USER_UPDATE.isAdminOnly()).isFalse();
+        assertThat(PermissionCode.USER_DELETE.isAdminOnly()).isFalse();
     }
 
     /** TC-10: chỉ role mã đúng {@code ADMIN} (phân biệt hoa/thường) là vai trò ADMIN hệ thống. */

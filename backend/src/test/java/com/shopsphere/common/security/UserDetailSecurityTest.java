@@ -25,6 +25,7 @@ import com.shopsphere.identity.service.AuthLogoutService;
 import com.shopsphere.identity.service.AuthRegistrationService;
 import com.shopsphere.identity.service.CaptchaService;
 import com.shopsphere.identity.service.JwtTokenService;
+import com.shopsphere.identity.service.UserDeleteService;
 import com.shopsphere.identity.service.UserDetailService;
 import com.shopsphere.identity.service.UserListService;
 import com.shopsphere.identity.service.UserUpdateService;
@@ -69,6 +70,7 @@ class UserDetailSecurityTest {
     @MockitoBean UserListService userListService;
     @MockitoBean UserDetailService userDetailService;
     @MockitoBean UserUpdateService userUpdateService;
+    @MockitoBean UserDeleteService userDeleteService;
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
@@ -217,9 +219,9 @@ class UserDetailSecurityTest {
         return mvc.perform(request).andReturn();
     }
 
-    /** PATCH đã có handler từ ticket 0040 (quyền {@code user:update}, xem {@code UserUpdateSecurityTest}) nên không còn là method sai. */
+    /** PATCH (ticket 0040) và DELETE (ticket 0042, quyền {@code user:delete}) đã có handler nên không còn là method sai. */
     private static final org.springframework.http.HttpMethod[] WRONG_METHODS = {org.springframework.http.HttpMethod.POST,
-            org.springframework.http.HttpMethod.PUT, org.springframework.http.HttpMethod.DELETE};
+            org.springframework.http.HttpMethod.PUT};
 
     /** UD-30: có user:read + method sai trên /users/{id} → 405 METHOD_NOT_ALLOWED dạng bao, Allow: GET, no-store, service không được gọi. */
     @Test
@@ -227,8 +229,9 @@ class UserDetailSecurityTest {
         for (var method : WRONG_METHODS) {
             MvcResult r = callMethod(method, "/api/v1/users/" + target, bearer(List.of("user:read")));
             assertError(r, 405, ErrorCode.METHOD_NOT_ALLOWED);
-            // Từ ticket 0040 route /users/{id} còn có PATCH nên Allow liệt kê cả hai method có handler.
-            assertThat(r.getResponse().getHeader("Allow")).as(method.name()).contains("GET").contains("PATCH");
+            // Từ ticket 0042 route /users/{id} có GET, PATCH, DELETE: so Allow theo tập.
+            assertThat(java.util.Arrays.stream(r.getResponse().getHeader("Allow").split("\\s*,\\s*")).collect(java.util.stream.Collectors.toSet()))
+                    .as("Allow là tập GET, PATCH, DELETE (ticket 0042)").containsExactlyInAnyOrder("GET", "PATCH", "DELETE");
         }
         verify(userDetailService, never()).getById(any());
     }

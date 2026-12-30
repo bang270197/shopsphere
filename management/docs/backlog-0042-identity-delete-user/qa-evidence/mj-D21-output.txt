@@ -1,0 +1,15 @@
+PASS XD-13a event insert fails | 500 INTERNAL_SERVER_ERROR snapshotSame=True deleted_at_null=t body={"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-29T04:22:08
+FAIL XD-13a event insert fails -> retry after trigger dropped works | 500 revoked=None
+PASS XD-13b refresh_tokens update fails | 500 INTERNAL_SERVER_ERROR snapshotSame=True deleted_at_null=t body={"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-29T04:22:08
+FAIL XD-13b refresh_tokens update fails -> retry after trigger dropped works | 500 revoked=None
+PASS XD-13c users update fails | 500 INTERNAL_SERVER_ERROR snapshotSame=True deleted_at_null=t body={"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-29T04:22:09
+FAIL XD-13c users update fails -> retry after trigger dropped works | 500 revoked=None
+PASS XD-13d event insert fails (target has 0 tokens) | 500 INTERNAL_SERVER_ERROR snapshotSame=True deleted_at_null=t body={"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-29T04:22:09
+FAIL XD-13d event insert fails (target has 0 tokens) -> retry after trigger dropped works | 500 revoked=None
+FAIL QA-01 TOCTOU soft-deleted by another tx after pre-read | 500 INTERNAL_SERVER_ERROR events=0 activeTokens=2
+FAIL QA-02 fresh status read after lock wait (oldStatus=LOCKED) | 500 meta={}
+l last):
+  File "/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa42/s/run3.py", line 43, in <module>
+    rec("QA-03 token revoked by other tx while waiting -> revokedSessions=2",s==200 and j["data"]["revokedSessions"]==2 and tokrows(u).startswith("0|"),"%s rs=%s tok=%s"%(s,j["data"]["revokedSessions"],tokrows(u)))
+                                                                                                                                                                             ~^^^^^^^^
+KeyError: 'data'

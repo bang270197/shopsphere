@@ -1,0 +1,13 @@
+register (201, None, '5788c7b7-75c6-4d61-af45-3270f3e6d424') (201, None, '8a386e0d-d9ec-4c47-847c-f8bf0a8b01fc')
+victim login#1 (captcha a) (200, None, None, 'refresh_token=5vFLCL') token? True
+admin login (captcha b) (200, None, None, 'refresh_token=zxsiDd') token? True
+admin JWT roles=['ADMIN', 'CUSTOMER'] perms=['inventory:manage', 'order:create', 'order:manage', 'order:read', 'order:read_own', 'order:update', 'permission:manage', 'product:manage', 'product:read', 'role:manage', 'user:delete', 'user:read', 'user:update']
+PASS XD-29 real ADMIN login after V5: perms has user:delete | roles=['ADMIN', 'CUSTOMER'] nperms=13
+victim tokens before: 1|0|1
+DELETE with REAL admin token -> 200 {"success":true,"data":{"id":"5788c7b7-75c6-4d61-af45-3270f3e6d424","deleted":true,"deletedAt":"2026-12-29T04:08:47.259Z","revokedSessions":1},"timestamp":"2026-12-29T04:08:47.261Z"}
+PASS XD-16a real admin token deletes victim (revokedSessions=1) | tokens=0|1|1
+victim login after delete: (401, 'INVALID_CREDENTIALS', 'Tên đăng nhập, email hoặc mật khẩu không đúng', '')
+nonexistent user login: (401, 'INVALID_CREDENTIALS', 'Tên đăng nhập, email hoặc mật khẩu không đúng', '')
+PASS XD-16b deleted user login rejected same as nonexistent | deleted=(401, 'INVALID_CREDENTIALS', 'Tên đăng nhập, email hoặc mật khẩu không đúng', '') ghost=(401, 'INVALID_CREDENTIALS', 'Tên đăng nhập, email hoặc mật khẩu không đúng', '')
+victim row failed_login_attempts etc: 0|ACTIVE|t events: ['USER_REGISTERED', 'LOGIN_SUCCESS', 'ACCOUNT_DELETED']
+PASS XD-37 deleted user's access token still works until exp (ADR0028) | /auth/me=403 ACCOUNT_NOT_ACTIVE ; GET /users with deleted ADMIN-sub token=200 ; (recorded, expected by ADR)

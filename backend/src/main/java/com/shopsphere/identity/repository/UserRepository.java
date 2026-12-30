@@ -2,10 +2,12 @@ package com.shopsphere.identity.repository;
 
 import com.shopsphere.identity.domain.User;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -128,4 +130,16 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      */
     @Query(value = "select 1 from (select pg_advisory_xact_lock(:key)) as locked", nativeQuery = true)
     int lockAdminInvariant(@Param("key") long key);
+
+    /**
+     * Xóa mềm user (ticket 0042, ADR 0028): <b>một câu</b> {@code UPDATE} đặt {@code deleted_at} và {@code updated_at} bằng đúng
+     * cùng một mốc {@code now} (nên response, hai cột và sự kiện khớp nhau tuyệt đối; không qua {@code @PreUpdate}). Điều kiện
+     * {@code deleted_at IS NULL} làm hai lần xóa không thể cùng thành công. Trả số dòng đổi (0 nghĩa là đã bị xóa trước đó).
+     * Không phải xóa vật lý: tên cố ý không bắt đầu bằng {@code delete} để ArchUnit {@code UserHardDeleteRuleTest} giữ nguyên
+     * nghĩa. Xóa persistence context sau khi chạy để entity đã nạp không còn cũ. Người gọi phải đã khóa dòng ({@code FOR UPDATE}).
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "update identity.users set deleted_at = :now, updated_at = :now where id = :id and deleted_at is null",
+            nativeQuery = true)
+    int softDelete(@Param("id") UUID id, @Param("now") Instant now);
 }

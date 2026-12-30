@@ -111,6 +111,9 @@ public enum ErrorCode {
     /** ADMIN cập nhật chính tài khoản của mình qua API quản trị (ticket 0040, ADR 0026 điểm 4). */
     SELF_UPDATE_NOT_ALLOWED("SELF_UPDATE_NOT_ALLOWED", HttpStatus.FORBIDDEN,
             "Không thể tự cập nhật tài khoản của chính mình qua API quản trị"),
+    /** ADMIN xóa mềm chính tài khoản của mình qua API quản trị (ticket 0042, ADR 0028 điểm 4). */
+    SELF_DELETE_NOT_ALLOWED("SELF_DELETE_NOT_ALLOWED", HttpStatus.FORBIDDEN,
+            "Không thể tự xóa tài khoản của chính mình qua API quản trị"),
     /** Thao tác sẽ đưa số ADMIN đang hoạt động về 0 (ticket 0040, ADR 0026 điểm 9). */
     LAST_ACTIVE_ADMIN_PROTECTED("LAST_ACTIVE_ADMIN_PROTECTED", HttpStatus.CONFLICT,
             "Không thể khóa hoặc vô hiệu hóa quản trị viên đang hoạt động cuối cùng"),

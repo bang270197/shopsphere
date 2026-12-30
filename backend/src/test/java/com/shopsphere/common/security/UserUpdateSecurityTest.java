@@ -26,6 +26,7 @@ import com.shopsphere.identity.service.AuthLogoutService;
 import com.shopsphere.identity.service.AuthRegistrationService;
 import com.shopsphere.identity.service.CaptchaService;
 import com.shopsphere.identity.service.JwtTokenService;
+import com.shopsphere.identity.service.UserDeleteService;
 import com.shopsphere.identity.service.UserDetailService;
 import com.shopsphere.identity.service.UserListService;
 import com.shopsphere.identity.service.UserUpdateService;
@@ -71,6 +72,7 @@ class UserUpdateSecurityTest {
     @MockitoBean UserListService userListService;
     @MockitoBean UserDetailService userDetailService;
     @MockitoBean UserUpdateService userUpdateService;
+    @MockitoBean UserDeleteService userDeleteService;
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
@@ -294,18 +296,19 @@ class UserUpdateSecurityTest {
         verify(userUpdateService, never()).update(any(), any(), any(), any());
     }
 
-    /** UU-47: GET /users/{id} vẫn cần user:read (user:update không thay được), POST/PUT/DELETE vẫn 405 cho người có user:read. */
+    /** UU-47: GET /users/{id} vẫn cần user:read (user:update không thay được), POST/PUT vẫn 405 cho người có user:read (DELETE có handler từ ticket 0042). */
     @Test
     void getStillNeedsUserReadAndOtherMethodsStay405() throws Exception {
         MvcResult getWithUpdateOnly = mvc.perform(withHeader(MockMvcRequestBuilders.get("/api/v1/users/{id}", target),
                 "/api/v1/").header(HttpHeaders.AUTHORIZATION, bearer(List.of("user:update")))).andReturn();
         assertError(getWithUpdateOnly, 403, ErrorCode.FORBIDDEN);
 
-        for (HttpMethod method : new HttpMethod[] {HttpMethod.POST, HttpMethod.PUT, HttpMethod.DELETE}) {
+        for (HttpMethod method : new HttpMethod[] {HttpMethod.POST, HttpMethod.PUT}) {
             MvcResult r = mvc.perform(withHeader(MockMvcRequestBuilders.request(method, "/api/v1/users/" + target),
                     "/api/v1/").header(HttpHeaders.AUTHORIZATION, bearer(List.of("user:read")))).andReturn();
             assertError(r, 405, ErrorCode.METHOD_NOT_ALLOWED);
-            assertThat(r.getResponse().getHeader("Allow")).as(method.name()).contains("GET").contains("PATCH");
+            assertThat(java.util.Arrays.stream(r.getResponse().getHeader("Allow").split("\\s*,\\s*")).collect(java.util.stream.Collectors.toSet()))
+                    .as("Allow là tập GET, PATCH, DELETE (ticket 0042)").containsExactlyInAnyOrder("GET", "PATCH", "DELETE");
         }
     }
 }
