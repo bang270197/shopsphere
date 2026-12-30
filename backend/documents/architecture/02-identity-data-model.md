@@ -10,7 +10,7 @@ Nguồn sự thật: migration `src/main/resources/db/migration/V2__identity_rba
 
 Mô hình RBAC: **quyền gắn vào vai trò, người dùng chỉ được gán vai trò**. Quyền hiệu lực của một người = hợp quyền của mọi vai trò họ đang có, tính trên các bản ghi chưa xóa mềm (mục 6).
 
-*Cập nhật lần cuối: 2026-12-29 (ticket 0042: `V5` thêm quyền `user:delete`, ADMIN 13 quyền, `softDelete` và sự kiện `ACCOUNT_DELETED` do `DELETE /users/{id}`; 2026-12-28 ticket 0040: không đổi schema, `PATCH /users/{id}` thêm hai loại sự kiện `USERNAME_CHANGED`, `EMAIL_CHANGED`, khóa advisory bảo vệ ADMIN cuối; 2026-12-25 ticket 0034: không đổi schema, đổi mật khẩu cập nhật `users` và thu hồi `refresh_tokens`, ghi `PASSWORD_CHANGED`; ticket 0032: không đổi schema, đăng xuất thu hồi `refresh_tokens` hàng loạt và ghi `LOGOUT`; trước đó 2026-12-24 ticket 0031: ghi chú dùng `refresh_tokens`/sự kiện đăng nhập, truy vấn đăng nhập, không đổi schema; trước đó 2026-12-23 ticket 0028: không đổi schema, thêm 2 truy vấn native kiểm trùng gồm cả bản ghi đã xóa mềm và luồng đăng ký ghi 3 bản ghi trong một transaction; trước đó ticket 0027: `V4` — unique `username`/`email` không điều kiện và không tái dùng, `username` `varchar(50)`, `USER_REGISTERED`; trước đó 2026-12-22 ticket 0026: bảng `refresh_tokens` (V3), `@SQLRestriction`, 22 loại sự kiện, quyền chỉ-ADMIN, chiến lược JWT).*
+*Cập nhật lần cuối: 2026-12-30 (ticket 0043: `V6` thêm quyền `role:read`, ADMIN 14 quyền, `RoleRepository.findAllSummaries` cho `GET /roles`; 2026-12-29 ticket 0042: `V5` thêm quyền `user:delete`, ADMIN 13 quyền, `softDelete` và sự kiện `ACCOUNT_DELETED` do `DELETE /users/{id}`; 2026-12-28 ticket 0040: không đổi schema, `PATCH /users/{id}` thêm hai loại sự kiện `USERNAME_CHANGED`, `EMAIL_CHANGED`, khóa advisory bảo vệ ADMIN cuối; 2026-12-25 ticket 0034: không đổi schema, đổi mật khẩu cập nhật `users` và thu hồi `refresh_tokens`, ghi `PASSWORD_CHANGED`; ticket 0032: không đổi schema, đăng xuất thu hồi `refresh_tokens` hàng loạt và ghi `LOGOUT`; trước đó 2026-12-24 ticket 0031: ghi chú dùng `refresh_tokens`/sự kiện đăng nhập, truy vấn đăng nhập, không đổi schema; trước đó 2026-12-23 ticket 0028: không đổi schema, thêm 2 truy vấn native kiểm trùng gồm cả bản ghi đã xóa mềm và luồng đăng ký ghi 3 bản ghi trong một transaction; trước đó ticket 0027: `V4` — unique `username`/`email` không điều kiện và không tái dùng, `username` `varchar(50)`, `USER_REGISTERED`; trước đó 2026-12-22 ticket 0026: bảng `refresh_tokens` (V3), `@SQLRestriction`, 22 loại sự kiện, quyền chỉ-ADMIN, chiến lược JWT).*
 
 ## 1. Sơ đồ quan hệ (ER)
 
@@ -279,7 +279,7 @@ stateDiagram-v2
 
 ## 4. Seed và ma trận vai trò × quyền
 
-3 vai trò hệ thống (`is_system = true`): `CUSTOMER`, `STAFF`, `ADMIN`. 13 quyền (12 của `V2` và `user:delete` của `V5`, ticket 0042). `ADMIN` được cấp cả 13 qua `role_permissions`; `CUSTOMER` 3 và `STAFF` 3 quyền không đổi (không có ngoại lệ "ADMIN vượt mọi kiểm tra").
+3 vai trò hệ thống (`is_system = true`): `CUSTOMER`, `STAFF`, `ADMIN`. 14 quyền (12 của `V2`, `user:delete` của `V5` ticket 0042 và `role:read` của `V6` ticket 0043). `ADMIN` được cấp cả 14 qua `role_permissions`; `CUSTOMER` 3 và `STAFF` 3 quyền không đổi (không có ngoại lệ "ADMIN vượt mọi kiểm tra").
 
 | Quyền | `CUSTOMER` | `STAFF` | `ADMIN` |
 |---|:-:|:-:|:-:|
@@ -293,9 +293,11 @@ stateDiagram-v2
 | `inventory:manage` | | | x |
 | `user:read` | | | x |
 | `user:update` | | | x |
+| `user:delete` (V5) | | | x |
 | `role:manage` | | | x |
+| `role:read` (V6) | | | x |
 | `permission:manage` | | | x |
-| **Tổng** | **3** | **3** | **12** |
+| **Tổng** | **3** | **3** | **14** |
 
 Khi thêm quyền mới, migration của module đó phải thêm dòng `permissions` và cập nhật `role_permissions` của `ADMIN`.
 
@@ -356,7 +358,7 @@ Quy ước: hằng số tập cố định là `enum`, lưu bằng `@Enumerated(
 | `SecurityEventResult` | `user_security_events.result` | `SUCCESS`, `FAILURE` | check `ck_user_security_events_result` |
 | `SecurityEventType` | `user_security_events.event_type` | 24 giá trị mục 5 | DB không check |
 | `SystemRole` | `roles.code` (3 dòng seed) | `CUSTOMER`, `STAFF`, `ADMIN` | `getCode()`, `matches()`, `fromCode()`; `Role.code` vẫn `String` vì vai trò có thể tạo động; `Role.isSystemAdmin()` dùng `SystemRole.ADMIN.matches(code)` |
-| `PermissionCode` | `permissions.code` (13 dòng seed) | 13 mã mục 4 (thêm `USER_DELETE` = `user:delete`, ticket 0042) | `getCode()` = `resource:action`, `getResource()`, `getAction()`, `isAdminOnly()` (đúng với `ROLE_MANAGE`, `PERMISSION_MANAGE`); `Permission.code` vẫn `String` |
+| `PermissionCode` | `permissions.code` (14 dòng seed) | 14 mã mục 4 (thêm `USER_DELETE` = `user:delete`, ticket 0042, và `ROLE_READ` = `role:read`, ticket 0043; `isAdminOnly()` vẫn chỉ đúng với `ROLE_MANAGE`, `PERMISSION_MANAGE`) | `getCode()` = `resource:action`, `getResource()`, `getAction()`, `isAdminOnly()` (đúng với `ROLE_MANAGE`, `PERMISSION_MANAGE`); `Permission.code` vẫn `String` |
 
 `@PreAuthorize` cần hằng chuỗi lúc biên dịch; chưa có lớp hằng chuỗi (để lát phân quyền quyết). Test `IdentityEnumTest` giữ cho enum và DB không lệch nhau (mọi `PermissionCode`/`SystemRole` có đúng một dòng seed; check constraint chấp nhận đúng tập giá trị enum).
 
@@ -456,6 +458,7 @@ Entity không có setter; thời điểm hiện tại do người gọi truyền
 - Phần entity/schema của chiến lược này (bảng, repository thu hồi, cờ) nằm ở ticket 0026; ký/đọc JWT, băm, xoay vòng, thu hồi hàng loạt khi đổi quyền là việc của các lát service/API sau.
 
 ## 11. Ghi chú thay đổi
+- **2026-12-30 (ticket 0043, ADR 0029):** thêm `V6__identity_role_read_permission.sql` (V1–V5 nguyên vẹn, checksum không đổi): chèn một dòng `permissions` (`role:read`, `resource=role`, `action=read`) và một dòng `role_permissions` cấp cho `ADMIN`; mỗi INSERT có `NOT EXISTS` (an toàn nếu quyền đã có hoặc có bản xóa mềm); STAFF/CUSTOMER không đổi; `role:manage` giữ nguyên và độc lập với `role:read`. `PermissionCode.ROLE_READ` (14 mã). `GET /roles` chỉ đọc: `RoleRepository.findAllSummaries` là một truy vấn JPQL chọn tám cột của `roles` (`deleted_at IS NULL`, `ORDER BY created_at ASC, code ASC`), không JOIN `permissions`/`role_permissions`; không ghi sự kiện bảo mật. Seed `V2` đặt `ADMIN.is_assignable = true` và API trả đúng giá trị DB.
 - **2026-12-29 (ticket 0042, ADR 0028):** thêm `V5__identity_user_delete_permission.sql` (V1–V4 nguyên vẹn, checksum không đổi): chèn một dòng `permissions` (`user:delete`, `resource=user`, `action=delete`) và một dòng `role_permissions` cấp cho `ADMIN`; mỗi INSERT có `NOT EXISTS` (an toàn nếu quyền đã có hoặc có bản xóa mềm); STAFF/CUSTOMER không đổi. `PermissionCode.USER_DELETE` (13 mã). `DELETE /users/{id}` xóa mềm trong một transaction: khóa dòng `users` (`FOR UPDATE`), khi đích là ADMIN ACTIVE lấy khóa advisory của `LastAdminGuard` và đếm ADMIN ACTIVE khác, `UPDATE identity.users SET deleted_at = :now, updated_at = :now WHERE id = :id AND deleted_at IS NULL` (`UserRepository.softDelete`, `now` cắt mili giây), thu hồi `refresh_tokens` bằng `revokeActiveReturningFamilies`, ghi một dòng `user_security_events` `ACCOUNT_DELETED` (giá trị enum có sẵn; `actor_user_id` = người gọi, `user_id` = đích, `metadata {source=ADMIN_MANUAL, oldStatus, deletedAt, revokedSessions, clientMessageId}`). `user_roles`/`roles` giữ nguyên; username/email không tái dùng (V4). Không thêm cột lý do thu hồi (lý do chỉ ở metadata sự kiện).
 - **2026-12-28 (ticket 0040, ADR 0026):** không đổi schema (V1–V4 nguyên vẹn, không migration). `PATCH /users/{id}` khóa dòng `users` (`SELECT ... FOR UPDATE`) rồi, khi một ADMIN ACTIVE bị đưa ra khỏi ACTIVE, lấy khóa advisory transaction `pg_advisory_xact_lock(LastAdminGuard.LOCK_KEY)` và đếm ADMIN ACTIVE khác (user ACTIVE chưa xóa mềm có `user_roles` chưa thu hồi tới `roles.code = 'ADMIN'` chưa xóa mềm); đổi `username`/`email` dựa vào hai unique index `LOWER(...)` của V4 làm chốt cuối (409 theo tên chỉ mục); khóa/vô hiệu hóa thu hồi `refresh_tokens` bằng `revokeActiveReturningFamilies`; thêm hai giá trị `USERNAME_CHANGED`, `EMAIL_CHANGED` vào `SecurityEventType` (24 giá trị; cột `event_type` không có CHECK nên không migration). `User.lock()` nay luôn xóa `locked_until`.
 - **2026-12-25 (ticket 0034, ADR 0022):** không đổi schema (V1–V4 nguyên vẹn, không migration). `POST /auth/change-password` khóa dòng `users` (`SELECT ... FOR UPDATE`, không lọc `deleted_at`) rồi đặt `password_hash` (BCrypt mới), `password_changed_at`, `failed_login_attempts = 0` và `updated_at`; **không** đổi `status`, `locked_until`. Thu hồi mọi `refresh_tokens` của user (`revoked_at IS NULL` và `expires_at > now`, `revokeActiveReturningFamilies`); "phiên" = `family_id`, không có bảng `refresh_sessions` (design gốc lệch, ADR 0022 điểm 1). Ghi một dòng `user_security_events` `PASSWORD_CHANGED` (`result = SUCCESS`, `user_id = actor_user_id`, `metadata = {revokedSessions, reason, clientMessageId}`, IP, user agent; không có mật khẩu/hash/token). Sai mật khẩu hiện tại không ghi gì. Cả ba thay đổi cùng một transaction. `User.changePassword` nay cũng đặt bộ đếm sai về 0.

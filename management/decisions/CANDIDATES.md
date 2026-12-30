@@ -127,3 +127,10 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - **UUID dạng `{...}`** bị Tomcat trả 400 HTML trước ứng dụng (GET/PATCH/DELETE giống nhau); gộp vào ticket chung nếu muốn envelope.
 - **Chưa kiểm:** 503 khi DB dừng (chấp nhận 500), tái dùng refresh token cũ (chưa có `/auth/refresh`), 429 (ticket 0036).
 - **Brief `qa`:** không đặt ca lỗi nền đã biết (XD-19 brace) trong bộ test chạy mutant; helper `delete()` dùng `tok=""` cho "không token"; `pgrep -f` trong vòng until tự khớp chính nó.
+
+## Ghi lại từ ticket 0043 (`GET /roles`, ADR 0029; làm sau)
+- **Test flaky có sẵn:** `UserDetailSecurityTest.malformedIdIs400WithoutEcho` kiểm id `"123"` không có trong body, nhưng `timestamp` có thể chứa `.123Z` (gặp 1/3 lần chạy). Sửa test (kiểm đúng trường message) bằng ticket/bug nhỏ.
+- **Seed `ADMIN.is_assignable=true`** lệch ví dụ design (`false`); xem lại khi làm API gán role.
+- **`role:read` chưa thuộc tập chỉ-ADMIN** của `PermissionCode`; cân nhắc khi làm quản lý permission của role.
+- **QA 0043:** `/api/v1/roles/{id}` và đường con vẫn `denyAll` (401 cả với ADMIN); API chi tiết role phải mở matcher. Timestamp tròn giây không có phần lẻ (`...00Z`), frontend parse ISO-8601 tổng quát. `HEAD` trả 200 với ADMIN. `400 CLIENT_MESSAGE_ID_INVALID` không có `no-store` (như 0042). Token ADMIN trước V6 bị 403 tới khi đăng nhập lại: ghi vào ghi chú nâng cấp cho frontend/ops.
+- **Brief BA/qa:** với API chỉ-permission, thêm ca chuẩn "có permission nhưng không có role ADMIN" (và ngược lại) vào `test-cases.md`; tái dùng bộ script hồi quy `q.py`, `run1.py`, `run5.py` của 0042.

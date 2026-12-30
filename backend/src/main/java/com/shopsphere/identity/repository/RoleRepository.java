@@ -43,4 +43,17 @@ public interface RoleRepository extends JpaRepository<Role, UUID> {
             order by r.code
             """)
     List<UserRoleCode> findEffectiveCodesByUserIds(@Param("userIds") Collection<UUID> userIds);
+
+    /**
+     * Toàn bộ vai trò chưa xóa mềm cho {@code GET /roles} (ticket 0043, ADR 0029) trong <b>một</b> truy vấn: chỉ tám cột cần
+     * thiết (không JOIN quyền, không N+1), sắp cố định {@code created_at ASC, code ASC}; rỗng thì trả danh sách rỗng.
+     */
+    @Query("""
+            select new com.shopsphere.identity.repository.RoleSummary(r.id, r.code, r.name, r.description,
+                r.system, r.assignable, r.createdAt, r.updatedAt)
+            from Role r
+            where r.deletedAt is null
+            order by r.createdAt asc, r.code asc
+            """)
+    List<RoleSummary> findAllSummaries();
 }

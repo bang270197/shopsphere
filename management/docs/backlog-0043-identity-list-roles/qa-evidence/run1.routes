@@ -1,0 +1,12 @@
+GET /api/v1/roles/ admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+GET /api/v1/roles/afe90423-fdf9-4287-8d58-1bbd1b69311d admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+GET /api/v1/roles/ADMIN admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+GET /api/v1/roles// admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+GET /api/v1/roles/permissions admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+GET /api/v1/Roles admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+GET /api/v2/roles admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+GET /roles admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+HEAD /api/v1/roles admin=(200, None) anon=(401, None) staff=(403, None) allow=None
+OPTIONS /api/v1/roles admin=(200, None) anon=(401, 'MISSING_ACCESS_TOKEN') staff=(403, 'FORBIDDEN') allow=GET,HEAD,OPTIONS
+GET /api/v1/roles;x=1 admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+GET /api/v1/roles.json admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None

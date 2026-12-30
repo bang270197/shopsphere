@@ -1,0 +1,5 @@
+ADMIN|14
+CUSTOMER|3
+STAFF|3
+inventory:manage,order:create,order:manage,order:read,order:read_own,order:update,permission:manage,product:manage,product:read,role:manage,role:read,user:delete,user:read,user:update
+1|role|read|Xem vai trò

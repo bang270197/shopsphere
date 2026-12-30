@@ -4,8 +4,8 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * 13 mã quyền được seed sẵn trong bảng {@code permissions}, dạng {@code resource:action}: 12 mã của mục 3.3 thiết kế v1.0 (migration V2)
- * và {@code user:delete} thêm bằng migration V5 (ticket 0042, ADR 0028).
+ * 14 mã quyền được seed sẵn trong bảng {@code permissions}, dạng {@code resource:action}: 12 mã của mục 3.3 thiết kế v1.0 (migration V2),
+ * {@code user:delete} thêm bằng migration V5 (ticket 0042, ADR 0028) và {@code role:read} thêm bằng migration V6 (ticket 0043, ADR 0029).
  * Mã chuỗi ổn định nằm ở {@link #getCode()} (dùng cho {@code hasAuthority('order:update')}), không dựa vào {@code name()}.
  * {@code Permission.code} vẫn là {@code String} vì module khác sẽ thêm quyền mới bằng migration riêng.
  */
@@ -34,6 +34,8 @@ public enum PermissionCode {
     USER_DELETE("user", "delete"),
     /** Quản lý vai trò. */
     ROLE_MANAGE("role", "manage"),
+    /** Xem danh sách vai trò (ticket 0043, migration V6; cấp cho ADMIN, độc lập với {@code role:manage}). */
+    ROLE_READ("role", "read"),
     /** Quản lý quyền. */
     PERMISSION_MANAGE("permission", "manage");
 
@@ -76,7 +78,7 @@ public enum PermissionCode {
         return code.equals(otherCode);
     }
 
-    /** Tìm quyền theo mã chuỗi; rỗng nếu mã không thuộc 13 quyền seed. */
+    /** Tìm quyền theo mã chuỗi; rỗng nếu mã không thuộc 14 quyền seed. */
     public static Optional<PermissionCode> fromCode(String code) {
         return Arrays.stream(values()).filter(p -> p.matches(code)).findFirst();
     }

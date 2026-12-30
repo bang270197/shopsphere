@@ -104,7 +104,7 @@ class SoftDeleteRestrictionTest {
 
         assertHidden(permissions, "permissions", deleted.getId(), current.getId());
         assertThat(em.createQuery("select p from Permission p", Permission.class).getResultList())
-                .extracting(Permission::getCode).doesNotContain("product:manage").hasSize(12);
+                .extracting(Permission::getCode).doesNotContain("product:manage").hasSize(13);
     }
 
     /** TC-20: UserRole đã thu hồi bị ẩn. */

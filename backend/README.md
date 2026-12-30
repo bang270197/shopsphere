@@ -29,7 +29,7 @@ Environment variables: `SPRING_PROFILES_ACTIVE` (default `dev`), `SERVER_PORT`, 
 ## Conventions worth knowing
 - Controllers declare paths **without** a prefix; every `@RestController` is served under `/api/v1` automatically (`ApiPrefixConfig`, ADR 0015). `/actuator/**` is unchanged and not wrapped.
 - Every response under `/api/v1` is wrapped in `ApiResponse`: success `{ "success": true, "data": ..., "timestamp": ... }`. The API only returns JSON and ignores the request `Accept` header; `Instant` values are ISO-8601 UTC with `Z`, truncated to milliseconds.
-- Everything except `/actuator/health`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/captcha`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` and `POST /api/v1/auth/change-password` (these three need a Bearer access token) and `GET /api/v1/users` (Bearer token with permission `user:read`) and `DELETE /api/v1/users/{id}` (permission `user:delete`) is denied until a feature ticket opens it.
+- Everything except `/actuator/health`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/captcha`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` and `POST /api/v1/auth/change-password` (these three need a Bearer access token) and `GET /api/v1/users` (Bearer token with permission `user:read`) and `DELETE /api/v1/users/{id}` (permission `user:delete`) and `GET /api/v1/roles` (permission `role:read`) is denied until a feature ticket opens it.
 - Errors always use `{ "success": false, "error": { "code", "message", "details" }, "timestamp": ... }` with the HTTP status of the `ErrorCode`; services throw `ApiException(ErrorCode)`.
 - Cross-module use goes only through a module's `api` package (enforced by `ModuleBoundaryTest`).
 - Flyway: `src/main/resources/db/migration`. The order module's schema is named `orders` (`order` is a reserved SQL word); the Java package stays `com.shopsphere.order`.
@@ -124,6 +124,15 @@ curl -i -X DELETE "http://127.0.0.1:8081/api/v1/users/550e8400-e29b-41d4-a716-44
   -H "Authorization: Bearer $ADMIN_ACCESS_TOKEN" -H "X-Client-Message-Id: $ID"
 # 200 {"success":true,"data":{"id":"550e8400-...","deleted":true,"deletedAt":"2026-12-29T02:30:00.123Z","revokedSessions":2},"timestamp":"..."}
 # again: 404 USER_NOT_FOUND; your own id: 403 SELF_DELETE_NOT_ALLOWED; the last active ADMIN: 409 LAST_ACTIVE_ADMIN_PROTECTED
+```
+
+## List roles (ticket 0043, ADR 0029)
+`GET /api/v1/roles` lists every role that is not soft-deleted (system and custom) for an ADMIN, in one array with no pagination or filter (a query string is ignored). It needs `Authorization: Bearer <access token>` whose `perms` claim contains `role:read` (read from the token; independent of `role:manage`; migration `V6` adds the permission and grants it to `ADMIN`, so an ADMIN access token issued before `V6` must be refreshed by logging in again, at most 15 minutes) and `X-Client-Message-Id`. `200`: `data` is an array of `{id, code, name, description (nullable), isSystem, isAssignable, createdAt, updatedAt}` ordered by `createdAt` then `code`; `[]` when there are none; `Cache-Control: no-store`. `isAssignable` is returned as stored (the seeded `ADMIN` role is `true`). Errors: `400 CLIENT_MESSAGE_ID_INVALID`, `401` token codes, `403 FORBIDDEN` (no `role:read`: STAFF, CUSTOMER), `405 METHOD_NOT_ALLOWED` with `Allow: GET` for any other method (after 401 and 403), `500`/`503` when the database fails. `429` is deferred (ticket 0036).
+```shell
+ID="admin01-$(date -u +%Y%m%d%H%M%S)000"   # macOS: seconds + 000 for the milliseconds
+curl -i "http://127.0.0.1:8081/api/v1/roles" -H "Authorization: Bearer $ADMIN_ACCESS_TOKEN" -H "X-Client-Message-Id: $ID"
+# 200 {"success":true,"data":[{"id":"...","code":"ADMIN","name":"Quản trị viên","description":"...","isSystem":true,"isAssignable":true,"createdAt":"...","updatedAt":"..."}, ...],"timestamp":"..."}
+# STAFF/CUSTOMER token: 403 FORBIDDEN; POST /api/v1/roles with an ADMIN token: 405 METHOD_NOT_ALLOWED, Allow: GET
 ```
 
 ## Logging and request correlation (ADR 0018)

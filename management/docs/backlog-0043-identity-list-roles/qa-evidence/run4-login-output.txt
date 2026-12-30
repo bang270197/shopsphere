@@ -1,0 +1,13 @@
+old token claims: roles=['ADMIN', 'CUSTOMER'] nperms=13 role:read=False
+OLD token GET /roles after V6 -> (403, 'FORBIDDEN')
+login 200 None True
+new token roles=['ADMIN', 'CUSTOMER'] perms=['inventory:manage', 'order:create', 'order:manage', 'order:read', 'order:read_own', 'order:update', 'permission:manage', 'product:manage', 'product:read', 'role:manage', 'role:read', 'user:delete', 'user:read', 'user:update'] n=14
+NEW token GET /roles -> 200 True ['ADMIN', 'CUSTOMER', 'STAFF']
+XR-22 PASS
+(201, None, '2fd97322-bd0e-426c-a89d-cab1a86dfbf7')
+customer login 200 None True
+CUSTOMER real token roles=['CUSTOMER'] perms=['order:create', 'order:read_own', 'product:read'] -> GET /roles (403, 'FORBIDDEN')
+XR-04 real: PASS
+staff login 200 None True
+STAFF real token roles=['STAFF'] perms=['order:read', 'order:update', 'product:read'] -> GET /roles (403, 'FORBIDDEN')
+XR-03 real: PASS

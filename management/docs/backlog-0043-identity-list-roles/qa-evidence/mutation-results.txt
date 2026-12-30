@@ -1,0 +1,32 @@
+M01a|JPQL where deletedAt is null removed (entity @SQLRestriction remains)|RESULT SURVIVED |
+M01b|JPQL filter AND @SQLRestriction both removed|RESULT KILLED | equals-DB(order/filter/values),order-codes,no-deleted,count
+M02|order by created_at desc|RESULT KILLED | equals-DB(order/filter/values),order-codes
+M03|order by code only|RESULT KILLED | equals-DB(order/filter/values),order-codes
+M04|order by created_at only (no code tiebreak)|RESULT KILLED | equals-DB(order/filter/values),order-codes
+M05|order by code desc as tiebreak|RESULT KILLED | equals-DB(order/filter/values),order-codes
+M06|SecurityConfig requires role:manage|RESULT SURVIVED |
+M07|SecurityConfig authenticated() only (service @PreAuthorize remains)|RESULT KILLED | 405-order-403
+M08|SecurityConfig authenticated() AND service @PreAuthorize removed|RESULT KILLED | 403-staff,403-cust,403-oldadmin,403-manage,405-order-403
+M09|SecurityConfig permitAll on roles|RESULT KILLED | 405-order-403
+M10|SecurityConfig roles only GET (405 becomes denyAll)|RESULT KILLED | 405
+M11|Bearer filter matcher for roles removed|RESULT KILLED | 200,equals-DB(order/filter/values),order-codes,no-deleted,8keys,null-desc,flags,count,403-staff,403-cust,403-oldadmin,403-manage,401,401-bad,405,405-order-403,405-order-401,query-ignored
+M12|response adds extra field permissions|BUILD-FAIL|RROR]  [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException 
+M13|isSystem/isAssignable swapped in query|RESULT KILLED | equals-DB(order/filter/values)
+M14|description null -> empty string|RESULT KILLED | equals-DB(order/filter/values),null-desc
+M15|list truncated to 2 items|ERR ,s==200 and [x for x in j["data"] if x["code"]=="ZZZ_QA"][0]["description"] is None)                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^ IndexError: list index out of range 
+M16|no-store header removed (controller)|RESULT SURVIVED |
+M17|createdAt/updatedAt swapped in query|RESULT SURVIVED |
+M18|name replaced by code in query|RESULT KILLED | equals-DB(order/filter/values)
+## rerun with improved checker (supersedes earlier lines for same IDs)
+M01a|JPQL where deletedAt is null removed (entity @SQLRestriction remains)|RESULT SURVIVED |
+M06|SecurityConfig requires role:manage|RESULT KILLED | roleread-only-200
+M12|response adds extra field permissions|BUILD-FAIL|RROR]  [ERROR] For more information about the errors and possible solutions, please read the following articles: [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException 
+M15|list truncated to 2 items|ERR ,s==200 and [x for x in j["data"] if x["code"]=="ZZZ_QA"][0]["description"] is None)                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^ IndexError: list index out of range 
+M16|no-store header removed (controller)|RESULT SURVIVED |
+M17|createdAt/updatedAt swapped in query|RESULT KILLED | equals-DB(order/filter/values)
+M19|empty list -> 503 instead of 200 []|RESULT KILLED | empty-200
+MV1|also grant role:read to STAFF|KILLED | fresh up=True A14/S4/C3/rr1 | V5+manual up=True A14/S4/C3/rr1
+MV2|no NOT EXISTS guards (non-idempotent)|KILLED | fresh up=True A14/S3/C3/rr1 | V5+manual up=False A14/S3/C3/rr1
+MV3|permission code typo role:view|KILLED | fresh up=False A13/S3/C3/rr0 | V5+manual up=False A14/S3/C3/rr1
+MV4|not granted to ADMIN|KILLED | fresh up=True A13/S3/C3/rr1 | V5+manual up=True A14/S3/C3/rr1
+MV5|role:read granted to CUSTOMER instead of ADMIN|KILLED | fresh up=True A13/S3/C4/rr1 | V5+manual up=True A14/S3/C4/rr1

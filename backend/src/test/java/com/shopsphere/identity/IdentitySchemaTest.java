@@ -52,7 +52,7 @@ class IdentitySchemaTest {
 
     /**
      * Dọn dữ liệu do test tạo để các test độc lập với nhau, nhưng giữ nguyên dữ liệu seed:
-     * vai trò hệ thống, 13 quyền và ma trận gán (vai trò/quyền do test tạo là không phải hệ thống hoặc có resource {@code tc}).
+     * vai trò hệ thống, 14 quyền và ma trận gán (vai trò/quyền do test tạo là không phải hệ thống hoặc có resource {@code tc}).
      */
     @AfterEach
     void cleanUp() {
@@ -104,9 +104,9 @@ class IdentitySchemaTest {
                 String.class, roleCode);
     }
 
-    /** TC-01 (0026, 0027): đúng 7 bảng (6 bảng cũ và refresh_tokens); Flyway đã áp V1 đến V5 thành công. */
+    /** TC-01 (0026, 0027): đúng 7 bảng (6 bảng cũ và refresh_tokens); Flyway đã áp V1 đến V6 thành công. */
     @Test
-    void createsExactlySevenTablesAndFlywayAppliedV1ToV5() {
+    void createsExactlySevenTablesAndFlywayAppliedV1ToV6() {
         List<String> tables = jdbc.queryForList(
                 "select table_name from information_schema.tables "
                         + "where table_schema = 'identity' and table_type = 'BASE TABLE' "
@@ -115,7 +115,7 @@ class IdentitySchemaTest {
         assertThat(tables).containsExactlyInAnyOrderElementsOf(SEVEN_TABLES);
         List<String> versions = jdbc.queryForList(
                 "select version from flyway_schema_history where success order by installed_rank", String.class);
-        assertThat(versions).containsExactly("1", "2", "3", "4", "5");
+        assertThat(versions).containsExactly("1", "2", "3", "4", "5", "6");
     }
 
     /** TC-02: cột id của cả 7 bảng đều là uuid. */
@@ -216,27 +216,27 @@ class IdentitySchemaTest {
         assertThat(jdbc.queryForObject("select count(*) from identity.roles", Integer.class)).isEqualTo(3);
     }
 
-    /** TC-05 (0042): seed đúng 13 quyền (12 của V2 và user:delete của V5), mỗi dòng có code = resource:action. */
+    /** TC-05 (0043): seed đúng 14 quyền (12 của V2, user:delete của V5 và role:read của V6), mỗi dòng có code = resource:action. */
     @Test
-    void seedsThirteenPermissionsWithCodeEqualToResourceAndAction() {
+    void seedsFourteenPermissionsWithCodeEqualToResourceAndAction() {
         List<String> codes = jdbc.queryForList("select code from identity.permissions", String.class);
         assertThat(codes).containsExactlyInAnyOrder(
                 "product:read", "product:manage", "order:create", "order:read_own", "order:read", "order:update",
                 "order:manage", "inventory:manage", "user:read", "user:update", "user:delete", "role:manage",
-                "permission:manage");
+                "role:read", "permission:manage");
         Integer mismatched = jdbc.queryForObject(
                 "select count(*) from identity.permissions where code <> resource || ':' || action", Integer.class);
         assertThat(mismatched).isZero();
     }
 
-    /** TC-06: ma trận vai trò x quyền CUSTOMER 3 / STAFF 3 / ADMIN 13. */
+    /** TC-06: ma trận vai trò x quyền CUSTOMER 3 / STAFF 3 / ADMIN 14. */
     @Test
     void seedsRolePermissionMatrix() {
         assertThat(permissionsOf("CUSTOMER")).containsExactlyInAnyOrder(
                 "product:read", "order:create", "order:read_own");
         assertThat(permissionsOf("STAFF")).containsExactlyInAnyOrder(
                 "product:read", "order:read", "order:update");
-        assertThat(permissionsOf("ADMIN")).hasSize(13);
+        assertThat(permissionsOf("ADMIN")).hasSize(14);
     }
 
     /** TC-07: email và username trùng khác hoa/thường đều bị DB từ chối. */

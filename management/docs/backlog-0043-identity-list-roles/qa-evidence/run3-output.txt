@@ -1,0 +1,6 @@
+before 200
+DB down GET -> 503 SERVICE_UNAVAILABLE True {"success":false,"error":{"code":"SERVICE_UNAVAILABLE","message":"Hệ thống tạm thời chưa sẵn sàng, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-30T01:59:37.795Z"}
+DB down GET -> 503 SERVICE_UNAVAILABLE True {"success":false,"error":{"code":"SERVICE_UNAVAILABLE","message":"Hệ thống tạm thời chưa sẵn sàng, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-30T02:00:07.806Z"}
+DB down, no token -> (401, 'MISSING_ACCESS_TOKEN')  staff -> (403, 'FORBIDDEN')
+after restart -> 200 3
+PASS XR-24a (DB down -> enveloped 5xx, no leak, no-store) | status=[503, 503] codes=['SERVICE_UNAVAILABLE', 'SERVICE_UNAVAILABLE']; 401/403 unaffected while DB down; recovers=True

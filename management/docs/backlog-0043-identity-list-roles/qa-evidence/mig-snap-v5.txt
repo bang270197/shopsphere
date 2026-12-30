@@ -1,0 +1,7 @@
+users|4|7a39c939a9d47894795e83b098614451
+roles|3|541dd71782cba060e14e78365717c8a3
+user_roles|4|5fdf8b9b6ac28cb7a5901c778bc19150
+refresh_tokens|5|c2dcf81e8c0873d034365073eae3e23a
+user_security_events|4|e81f17d051e94f35c668dae9e6138e9e
+permissions|13|905ee80b232065fe0bd01f1ca911a3cd
+role_permissions|19|3b1e9b62d7f006781b368290fb2edc01

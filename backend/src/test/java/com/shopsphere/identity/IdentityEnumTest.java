@@ -192,10 +192,10 @@ class IdentityEnumTest {
         assertThat(allowedValues("ck_users_gender")).isEqualTo(names(Gender.class));
     }
 
-    /** TC-34 (0042): PermissionCode có 13 mã, getCode() là resource:action ổn định và không phụ thuộc name(). */
+    /** TC-34 (0042, 0043): PermissionCode có 14 mã, getCode() là resource:action ổn định và không phụ thuộc name(). */
     @Test
     void permissionCodeIsStableResourceColonAction() {
-        assertThat(PermissionCode.values()).hasSize(13);
+        assertThat(PermissionCode.values()).hasSize(14);
         for (PermissionCode code : PermissionCode.values()) {
             assertThat(code.getCode()).isEqualTo(code.getResource() + ":" + code.getAction());
             assertThat(code.getCode()).isNotEqualTo(code.name());
@@ -204,6 +204,9 @@ class IdentityEnumTest {
         assertThat(PermissionCode.PERMISSION_MANAGE.getCode()).isEqualTo("permission:manage");
         assertThat(PermissionCode.USER_DELETE.getCode()).isEqualTo("user:delete");
         assertThat(PermissionCode.fromCode("user:delete")).contains(PermissionCode.USER_DELETE);
+        assertThat(PermissionCode.ROLE_READ.getCode()).isEqualTo("role:read");
+        assertThat(PermissionCode.fromCode("role:read")).contains(PermissionCode.ROLE_READ);
+        assertThat(PermissionCode.ROLE_READ.isAdminOnly()).isFalse();
         assertThat(PermissionCode.fromCode("product:read")).contains(PermissionCode.PRODUCT_READ);
         assertThat(PermissionCode.fromCode("nope")).isEmpty();
         assertThat(PermissionCode.PRODUCT_READ.matches("product:read")).isTrue();

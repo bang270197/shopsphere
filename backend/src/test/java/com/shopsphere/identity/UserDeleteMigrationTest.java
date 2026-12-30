@@ -66,7 +66,7 @@ class UserDeleteMigrationTest {
     void freshDatabaseGetsThirteenAdminPermissions() throws Exception {
         Db db = newDatabase();
 
-        db.flyway("latest").migrate();
+        db.flyway("5").migrate();
 
         List<String> admin = permissionsOf(db.jdbc, "ADMIN");
         assertThat(admin).hasSize(13).contains("user:delete").containsAll(OLD_PERMISSIONS);
@@ -97,7 +97,7 @@ class UserDeleteMigrationTest {
         assertThat(permissionsOf(jdbc, "ADMIN")).hasSize(12).doesNotContain("user:delete");
         long usersBefore = jdbc.queryForObject("select count(*) from identity.users", Long.class);
 
-        db.flyway("latest").migrate();
+        db.flyway("5").migrate();
 
         assertThat(checksums(jdbc)).isEqualTo(before).hasSize(4);
         assertThat(jdbc.queryForObject("select count(*) from identity.users", Long.class)).isEqualTo(usersBefore);
@@ -109,7 +109,7 @@ class UserDeleteMigrationTest {
         assertThat(permissionsOf(jdbc, "STAFF")).hasSize(3).doesNotContain("user:delete");
         assertThat(permissionsOf(jdbc, "CUSTOMER")).hasSize(3).doesNotContain("user:delete");
         assertThat(jdbc.queryForObject("select count(*) from identity.permissions where code = 'user:delete'", Integer.class)).isEqualTo(1);
-        List<MigrationInfo> applied = List.of(db.flyway("latest").info().applied());
+        List<MigrationInfo> applied = List.of(db.flyway("5").info().applied());
         assertThat(applied).hasSize(5).allMatch(i -> i.getState().isApplied());
     }
 
@@ -123,7 +123,7 @@ class UserDeleteMigrationTest {
         jdbc.update("insert into identity.role_permissions (role_id, permission_id) select r.id, p.id from identity.roles r, "
                 + "identity.permissions p where r.code = 'ADMIN' and p.code = 'user:delete'");
 
-        db.flyway("latest").migrate();
+        db.flyway("5").migrate();
 
         assertThat(jdbc.queryForObject("select count(*) from identity.permissions where code = 'user:delete' and deleted_at is null",
                 Integer.class)).isEqualTo(1);
@@ -141,7 +141,7 @@ class UserDeleteMigrationTest {
         jdbc.update("insert into identity.permissions (code, name, resource, action, deleted_at) "
                 + "values ('user:delete', 'Cũ', 'user', 'delete', now())");
 
-        db.flyway("latest").migrate();
+        db.flyway("5").migrate();
 
         assertThat(jdbc.queryForObject("select count(*) from identity.permissions where code = 'user:delete'", Integer.class)).isEqualTo(2);
         assertThat(permissionsOf(jdbc, "ADMIN")).hasSize(13).contains("user:delete");

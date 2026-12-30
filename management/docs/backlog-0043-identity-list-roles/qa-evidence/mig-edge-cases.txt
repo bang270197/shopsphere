@@ -1,0 +1,9 @@
+== C: role:read pre-inserted + granted at V5
+hist_v6=true
+perm role:read deleted=false name=manual
+ADMIN active grants of role:read=1
+== D: soft-deleted role:read exists at V5
+hist_v6=true
+perm role:read deleted=true name=old
+perm role:read deleted=false name=Xem vai trò
+ADMIN active grants of role:read=1

@@ -1,0 +1,4 @@
+2026-12-30 01:57:14.433 UTC [133] LOG:  statement: 
+2026-12-30 01:57:14.433 UTC [133] LOG:  statement: BEGIN READ ONLY
+2026-12-30 01:57:14.433 UTC [133] LOG:  execute S_3: select r1_0.id,r1_0.code,r1_0.name,r1_0.description,r1_0.is_system,r1_0.is_assignable,r1_0.created_at,r1_0.updated_at from identity.roles r1_0 where (r1_0.deleted_at IS NULL) and r1_0.deleted_at is null order by r1_0.created_at,r1_0.code
+2026-12-30 01:57:14.434 UTC [133] LOG:  execute S_1: COMMIT

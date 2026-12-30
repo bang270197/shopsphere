@@ -23,6 +23,7 @@ import com.shopsphere.identity.service.AuthChangePasswordService;
 import com.shopsphere.identity.service.AuthLogoutService;
 import com.shopsphere.identity.service.AuthRegistrationService;
 import com.shopsphere.identity.service.CaptchaService;
+import com.shopsphere.identity.service.RoleListService;
 import com.shopsphere.identity.service.UserDetailService;
 import com.shopsphere.identity.service.UserDeleteService;
 import com.shopsphere.identity.service.UserUpdateService;
@@ -81,6 +82,10 @@ class SecurityEnvelopeTest {
 
     @MockitoBean
     UserDeleteService userDeleteService;
+
+    /** Và service danh sách vai trò (ticket 0043); chi tiết bảo mật ở {@code RoleListSecurityTest}. */
+    @MockitoBean
+    RoleListService roleListService;
 
     @Autowired
     MockMvc mvc;

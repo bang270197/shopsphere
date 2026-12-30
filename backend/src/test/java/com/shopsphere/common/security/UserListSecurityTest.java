@@ -25,6 +25,7 @@ import com.shopsphere.identity.service.AuthLogoutService;
 import com.shopsphere.identity.service.AuthRegistrationService;
 import com.shopsphere.identity.service.CaptchaService;
 import com.shopsphere.identity.service.JwtTokenService;
+import com.shopsphere.identity.service.RoleListService;
 import com.shopsphere.identity.service.UserDeleteService;
 import com.shopsphere.identity.service.UserDetailService;
 import com.shopsphere.identity.service.UserListService;
@@ -64,6 +65,7 @@ class UserListSecurityTest {
     @MockitoBean AuthChangePasswordService changePasswordService;
     @MockitoBean CaptchaService captchaService;
     @MockitoBean UserListService userListService;
+    @MockitoBean RoleListService roleListService;
     @MockitoBean UserDetailService userDetailService;
     @MockitoBean UserUpdateService userUpdateService;
     @MockitoBean UserDeleteService userDeleteService;

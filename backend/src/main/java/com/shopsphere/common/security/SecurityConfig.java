@@ -28,7 +28,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
  * Bảo mật nền: stateless, mở health, đăng ký, đăng nhập và sinh CAPTCHA; đăng xuất, {@code GET /auth/me}, đổi mật khẩu và {@code GET /users} và {@code GET /users/{id}} (kèm quyền
- * {@code user:read}) yêu cầu access token Bearer (bộ xác thực tối thiểu, ADR 0020, 0021, 0022, 0024, 0025, chỉ áp cho các đường dẫn này); từ chối mọi thứ còn lại cho tới khi có ticket xác thực (lát 4); 401/403 dạng bao.
+ * {@code user:read}) và {@code GET /roles} (quyền {@code role:read}, ADR 0029) yêu cầu access token Bearer (bộ xác thực tối thiểu, ADR 0020, 0021, 0022, 0024, 0025, chỉ áp cho các đường dẫn này); từ chối mọi thứ còn lại cho tới khi có ticket xác thực (lát 4); 401/403 dạng bao.
  */
 @Configuration
 @EnableMethodSecurity
@@ -51,6 +51,12 @@ public class SecurityConfig {
 
     /** Mã quyền cập nhật user (khớp {@code PermissionCode.USER_UPDATE}), áp cho {@code PATCH /users/{id}} (ticket 0040, ADR 0026 điểm 3). */
     private static final String USER_UPDATE_AUTHORITY = "user:update";
+
+    /** Danh sách vai trò: chỉ GET, cần Bearer và quyền {@code role:read} trong claim {@code perms} (ticket 0043, ADR 0029); đúng một đoạn, không có {@code /roles/*}. */
+    private static final String ROLES_PATH = "/api/v1/roles";
+
+    /** Mã quyền xem vai trò (khớp {@code PermissionCode.ROLE_READ}); mở mọi method để method sai ra 405 + Allow: GET sau 401, 403. */
+    private static final String ROLE_READ_AUTHORITY = "role:read";
 
     /** Mã quyền xóa mềm user (khớp {@code PermissionCode.USER_DELETE}), áp cho {@code DELETE /users/{id}} (ticket 0042, ADR 0028 điểm 3). */
     private static final String USER_DELETE_AUTHORITY = "user:delete";
@@ -105,6 +111,9 @@ public class SecurityConfig {
                         // vẫn rơi vào dòng chung user:read rồi 405 Allow: GET.
                         .requestMatchers(HttpMethod.DELETE, USER_DETAIL_PATH).hasAuthority(USER_DELETE_AUTHORITY)
                         .requestMatchers(USERS_PATH, USER_DETAIL_PATH).hasAuthority(USER_READ_AUTHORITY)
+                        // Danh sách vai trò (ticket 0043): mọi method qua Bearer + role:read rồi Spring MVC trả 405 + Allow: GET cho
+                        // method không có handler (401 → 403 → 405). Chỉ kiểm permission, không kiểm thêm role ADMIN (ADR 0029 điểm 2).
+                        .requestMatchers(ROLES_PATH).hasAuthority(ROLE_READ_AUTHORITY)
                         .anyRequest().denyAll())
                 .addFilterBefore(new BearerAuthenticationFilter(verifier,
                         new OrRequestMatcher(
@@ -112,7 +121,8 @@ public class SecurityConfig {
                                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, ME_PATH),
                                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, CHANGE_PASSWORD_PATH),
                                 PathPatternRequestMatcher.withDefaults().matcher(USERS_PATH),
-                                PathPatternRequestMatcher.withDefaults().matcher(USER_DETAIL_PATH)),
+                                PathPatternRequestMatcher.withDefaults().matcher(USER_DETAIL_PATH),
+                                PathPatternRequestMatcher.withDefaults().matcher(ROLES_PATH)),
                         entryPoint), AuthorizationFilter.class)
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(entryPoint)

@@ -91,13 +91,13 @@ class IdentityRepositoryTest {
         return Arrays.stream(PermissionCode.values()).map(PermissionCode::getCode).collect(Collectors.toSet());
     }
 
-    /** TC-18 (0042): ADMIN có đủ 13 mã quyền. */
+    /** TC-18 (0043): ADMIN có đủ 14 mã quyền. */
     @Test
-    void adminHasAllThirteenPermissions() {
+    void adminHasAllFourteenPermissions() {
         User admin = saveUser("admin", "admin@x.com");
         assign(admin, SystemRole.ADMIN);
 
-        assertThat(effective(admin)).hasSize(13).isEqualTo(allCodes());
+        assertThat(effective(admin)).hasSize(14).isEqualTo(allCodes());
     }
 
     /** TC-19: CUSTOMER có 3 mã; người không có vai trò nào nhận tập rỗng, không null. */
