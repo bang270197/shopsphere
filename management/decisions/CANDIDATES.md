@@ -134,3 +134,10 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - **`role:read` chưa thuộc tập chỉ-ADMIN** của `PermissionCode`; cân nhắc khi làm quản lý permission của role.
 - **QA 0043:** `/api/v1/roles/{id}` và đường con vẫn `denyAll` (401 cả với ADMIN); API chi tiết role phải mở matcher. Timestamp tròn giây không có phần lẻ (`...00Z`), frontend parse ISO-8601 tổng quát. `HEAD` trả 200 với ADMIN. `400 CLIENT_MESSAGE_ID_INVALID` không có `no-store` (như 0042). Token ADMIN trước V6 bị 403 tới khi đăng nhập lại: ghi vào ghi chú nâng cấp cho frontend/ops.
 - **Brief BA/qa:** với API chỉ-permission, thêm ca chuẩn "có permission nhưng không có role ADMIN" (và ngược lại) vào `test-cases.md`; tái dùng bộ script hồi quy `q.py`, `run1.py`, `run5.py` của 0042.
+
+## Ghi lại từ ticket 0044 (`POST /roles`, ADR 0030; làm sau)
+- **Thông điệp `INVALID_REQUEST`** (từ 0040) còn nhắc "ít nhất một trường cần cập nhật", lệch với tạo role; đổi sang thông điệp trung tính là đổi hợp đồng chung, gộp với việc sửa thông điệp `LAST_ACTIVE_ADMIN_PROTECTED`.
+- **`PUT/PATCH/DELETE /roles`** cần `role:read` mới ra 405 (token chỉ có `role:manage` ra 403); không ảnh hưởng ADMIN.
+- **Thiếu `Content-Type: application/json`** ra 415 hoặc 400 (như `PATCH /users`).
+- **`code` kiểm trên giá trị gốc rồi mới UPPERCASE** để ký tự Unicode (`ß`, `ı`) không thành ASCII hợp lệ.
+- **QA 0044:** ký tự NUL/điều khiển có thể gây 500 ở các API ghi khác (`PATCH /users` username/email/…), chưa kiểm; kiểm bằng ca chuẩn "NUL/C0/DEL" cho mọi trường chuỗi tự do. C1 (U+0080..9F) vẫn được nhận. Bộ hồi quy 0043 bản gốc (`run1/run2`) lỗi thời sau ADR 0030, dùng bản cập nhật trong `docs/backlog-0044-identity-create-role/qa-evidence/regression/`.

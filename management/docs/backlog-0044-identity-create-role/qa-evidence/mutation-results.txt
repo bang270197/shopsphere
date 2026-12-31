@@ -1,0 +1,31 @@
+M01|remove toUpperCase (code stored as sent)|RESULT KILLED by upper,flags,audit,dup-no-extra-audit,race-1row-1audit
+M02|existence check ignores soft-deleted rows|RESULT SURVIVED
+M03|do not translate unique violation (race -> 500)|RESULT KILLED by race-one201-rest409
+M05|remove @Transactional on writer|RESULT KILLED by rollback-norow
+M06|is_system=true|RESULT KILLED by flags
+M07|is_assignable=false|RESULT KILLED by flags
+M08|SecurityConfig POST needs role:read|RESULT KILLED by manage-only-201
+M09|UNSUPPORTED_FIELD check disabled|RESULT KILLED by val-unsup,val-unsup-perm
+M10|Location header removed|RESULT KILLED by location
+M11|status 200 instead of 201|RESULT KILLED by create201,manage-only-201,desc-blank-null,max-ok,race-one201-rest409
+M12|audit user_id = actor (not null)|RESULT KILLED by audit
+M13|no trimming of code/name|RESULT KILLED by trim
+M14|name max 101|RESULT KILLED by val-name101
+M15|description max 256|RESULT KILLED by val-desc256
+M16|code min length 3|RESULT KILLED by val-len3
+M17|blank description kept as empty string|RESULT KILLED by desc-blank-null
+M18|existence check case-sensitive (index is backstop)|RESULT SURVIVED
+M19|POST matcher removed from SecurityConfig (falls to role:read)|RESULT KILLED by manage-only-201
+M20|no existence pre-check (index only)|RESULT SURVIVED
+M22|service @PreAuthorize removed (SecurityConfig remains)|RESULT SURVIVED
+M23|CODE regex checked after upper-case (ß/ı become ASCII)|RESULT KILLED by val-sharp_s
+MV1|index on code (not UPPER)|KILLED by index-shape:roles_pkey|CREATE UNIQUE INDEX roles_pkey ON identity.roles USING btree (id) ; uq_roles_code|CREATE UNIQUE INDEX uq_role,case-dup-allowed,softdel-reuse-allowed,rerun-failed
+MV2|index with WHERE deleted_at IS NULL|KILLED by index-shape:roles_pkey|CREATE UNIQUE INDEX roles_pkey ON identity.roles USING btree (id) ; uq_roles_code|CREATE UNIQUE INDEX uq_role,softdel-reuse-allowed,rerun-failed
+MV3|old ux_roles_code not dropped|KILLED by index-shape:roles_pkey|CREATE UNIQUE INDEX roles_pkey ON identity.roles USING btree (id) ; uq_roles_code|CREATE UNIQUE INDEX uq_role,old-index-kept
+MV4|duplicate guard DO block removed|SURVIVED
+MV5|non-unique index|KILLED by case-dup-allowed,softdel-reuse-allowed,rerun-failed
+MV6|index renamed uq_roles_code2|KILLED by index-shape:roles_pkey|CREATE UNIQUE INDEX roles_pkey ON identity.roles USING btree (id) ; uq_roles_code2|CREATE UNIQUE INDEX uq_rol
+MV7|not idempotent (no IF NOT EXISTS / IF EXISTS)|KILLED by rerun-failed
+MV8|guard ignores soft-deleted rows|SURVIVED
+MV9|guard rewrites data instead of failing (deletes dup)|KILLED by dup-DB-upgrade-succeeded,dup-data-changed
+M04|no audit event saved|RESULT KILLED by audit,dup-no-extra-audit,rollback-500,rollback-norow,race-1row-1audit

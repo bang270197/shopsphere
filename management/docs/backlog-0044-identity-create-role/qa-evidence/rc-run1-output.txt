@@ -1,0 +1,209 @@
+PASS XC-01 201 shape | 201 keys=['code', 'createdAt', 'description', 'id', 'isAssignable', 'isSystem', 'name', 'updatedAt']
+PASS XC-01 Location+no-store | Location=/api/v1/roles/2c8ab614-a06a-40ab-961f-bd70bb44e6ca CC=no-store
+PASS XC-01 DB 1 row | 
+PASS XC-26 ISO times, createdAt==updatedAt | 2026-12-31T03:16:37.125Z 2026-12-31T03:16:37.142Z
+PASS XC-26 DB created_at=updated_at, matches API | true
+PASS XC-21 audit one row | metadata keys=['clientMessageId', 'isSystem', 'roleCode', 'roleId', 'roleName']
+PASS XC-21 audit no secrets | {"roleId": "2c8ab614-a06a-40ab-961f-bd70bb44e6ca", "isSystem": false, "roleCode": "ORDER_6CDA57DA", "roleName": "Order Manager", "clientMessageId": "qa44-20261231031637048"}
+AUDIT-ROW ROLE_CREATED|SUCCESS||t|{"roleId": "2c8ab614-a06a-40ab-961f-bd70bb44e6ca", "isSystem": false, "roleCode": "ORDER_6CDA57DA", "roleName": "Order Manager", "clientMessageId": "qa44-20261231031637048"}|Quản trị viên tạo vai trò
+PASS XC-25 no role_permissions | 
+PASS XC-25 appears in GET /roles (200, same object) | 200
+PASS XC-13/14 trim+UPPER | 201 {'id': 'e1237bf7-f793-4263-a536-b4d36e6e0fda', 'code': 'TRIM_7F92C8B2', 'name': 'Order Manager 2', 'description': 'desc', 'isSystem': False, 'isAssignable': True, 'createdAt': '2026-12-31T03:16:37.334Z', 'updatedAt': '2026-12-31T03:16:37.334Z'}
+PASS XC-13 trim ws '\t' | 201
+PASS XC-13 trim ws '\n' | 201
+PASS XC-13 trim ws '\r\n' | 201
+PASS XC-13 trim ws ' \t\n ' | 201
+PASS XC-14 MixedCase -> upper | 201 MIX_7204091A
+PASS XC-12 description absent -> null (key present) | 201
+PASS XC-12 description null -> null (key present) | 201
+PASS XC-12 description empty -> null (key present) | 201
+PASS XC-12 description blank -> null (key present) | 201
+PASS XC-10 code len 4 -> 201 (or 409 if rerun) | 201
+PASS XC-10 code len 50 -> 201 | 201
+PASS XC-10 code len3 | 400 VALIDATION_ERROR
+PASS XC-10 code len51 | 400 VALIDATION_ERROR
+PASS XC-10 code hyphen | 400 VALIDATION_ERROR
+PASS XC-10 code space | 400 VALIDATION_ERROR
+PASS XC-10 code at | 400 VALIDATION_ERROR
+PASS XC-10 code dot | 400 VALIDATION_ERROR
+PASS XC-10 code slash | 400 VALIDATION_ERROR
+PASS XC-10 code vi | 400 VALIDATION_ERROR
+PASS XC-10 code cjk | 400 VALIDATION_ERROR
+PASS XC-10 code emoji | 400 VALIDATION_ERROR
+PASS XC-10 code fullwidth | 400 VALIDATION_ERROR
+PASS XC-10 code sharp_s | 400 VALIDATION_ERROR
+PASS XC-10 code dotless_i | 400 VALIDATION_ERROR
+PASS XC-10 code lig_fi | 400 VALIDATION_ERROR
+PASS XC-10 code kelvin_U+212A | 400 VALIDATION_ERROR
+PASS XC-10 code turkish_dotted_I | 400 VALIDATION_ERROR
+PASS XC-10 code nul | 400 VALIDATION_ERROR
+PASS XC-10 code nbsp_lead | 400 VALIDATION_ERROR
+PASS XC-10 code inner_nl | 400 VALIDATION_ERROR
+PASS XC-10 code empty | 400 VALIDATION_ERROR
+PASS XC-10 code blank | 400 VALIDATION_ERROR
+PASS XC-11 name 101 | 400 VALIDATION_ERROR
+PASS XC-11 name blank | 400 VALIDATION_ERROR
+PASS XC-11 name empty | 400 VALIDATION_ERROR
+PASS XC-11 name 101 after... 100+pad is ok? (101 non-ws) | 400 VALIDATION_ERROR
+PASS XC-11 name 100 -> 201 | 201
+PASS XC-11 name 100 padded -> 201 trimmed | 201
+PASS XC-12 desc 256 | 400 VALIDATION_ERROR
+PASS XC-12 desc 255 -> 201 | 201
+PASS XC-12 desc 255 padded -> 201 | 201
+PASS QA-01 unicode name/desc round trip | 201
+PASS QA-02 name 60 emoji (120 UTF-16 units, 60 codepoints) no 500 | 201 None
+NOTE: QA-03 expectation = 400 VALIDATION_ERROR, never 500
+PASS QA-03 name with NUL -> not 500 | 400 VALIDATION_ERROR
+PASS QA-03 description with NUL -> not 500 | 400 VALIDATION_ERROR
+PASS QA-04 lone surrogate in name -> not 500 | 201 None
+PASS XC-07 no body no ctype | 400 INVALID_REQUEST (415 also seen?)
+PASS XC-07 no body | 400 INVALID_REQUEST
+PASS XC-07 empty string | 400 INVALID_REQUEST
+PASS XC-07 { | 400 INVALID_REQUEST
+PASS XC-07 broken json | 400 INVALID_REQUEST
+PASS XC-07 array | 400 INVALID_REQUEST
+PASS XC-07 array of obj | 400 INVALID_REQUEST
+PASS XC-07 null | 400 INVALID_REQUEST
+PASS XC-07 string | 400 INVALID_REQUEST
+PASS XC-07 number | 400 INVALID_REQUEST
+PASS XC-07 true | 400 INVALID_REQUEST
+PASS XC-07 trailing junk | 400 INVALID_REQUEST
+PASS XC-07 two objects | 400 INVALID_REQUEST
+PASS XC-07 single quotes | 400 INVALID_REQUEST
+PASS QA-05 duplicate JSON key (record) | 400 INVALID_REQUEST None
+PASS XC-08 {} | 400 VALIDATION_ERROR
+PASS XC-09 missing code | 400 VALIDATION_ERROR  details={"code": "Tr\u01b0\u1eddng n\u00e0y l\u00e0 b\u1eaft bu\u1ed9c"}
+PASS XC-09 missing name | 400 VALIDATION_ERROR  details={"name": "Tr\u01b0\u1eddng n\u00e0y l\u00e0 b\u1eaft bu\u1ed9c"}
+PASS XC-09 code null | 400 VALIDATION_ERROR
+PASS XC-09 name null | 400 VALIDATION_ERROR
+PASS XC-09 details names fields, no value echo | {"code": "M\u00e3 vai tr\u00f2 g\u1ed3m 4 \u0111\u1ebfn 50 k\u00fd t\u1ef1 l\u00e0 ch\u1eef c\u00e1i kh\u00f4ng d\u1ea5u, ch\u1eef s\u1ed1 ho\u1eb7c d\u1ea5u g\u1ea1ch d\u01b0\u1edbi", "name": "Tr\u01
+PASS XC-34 code int | 400 VALIDATION_ERROR
+PASS XC-34 code float | 400 VALIDATION_ERROR
+PASS XC-34 code bool | 400 VALIDATION_ERROR
+PASS XC-34 code array | 400 VALIDATION_ERROR
+PASS XC-34 code obj | 400 VALIDATION_ERROR
+PASS XC-34 name array | 400 VALIDATION_ERROR
+PASS XC-34 name int | 400 VALIDATION_ERROR
+PASS XC-34 name obj | 400 VALIDATION_ERROR
+PASS XC-34 name bool | 400 VALIDATION_ERROR
+PASS XC-34 desc obj | 400 VALIDATION_ERROR
+PASS XC-34 desc int | 400 VALIDATION_ERROR
+PASS XC-34 desc array | 400 VALIDATION_ERROR
+PASS XC-34 desc bool | 400 VALIDATION_ERROR
+PASS XC-18/19 field isSystem=True | 400 UNSUPPORTED_FIELD  details={"isSystem": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field isSystem=False | 400 UNSUPPORTED_FIELD  details={"isSystem": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field isAssignable=False | 400 UNSUPPORTED_FIELD  details={"isAssignable": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field isAssignable=True | 400 UNSUPPORTED_FIELD  details={"isAssignable": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field permissions=['role:read'] | 400 UNSUPPORTED_FIELD  details={"permissions": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field permissions=[] | 400 UNSUPPORTED_FIELD  details={"permissions": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field id=ff414ffa-4b8b-4885-acfb-56282fc1a08b | 400 UNSUPPORTED_FIELD  details={"id": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field createdAt=2020-01-01T00:00:00Z | 400 UNSUPPORTED_FIELD  details={"createdAt": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field updatedAt=2020-01-01T00:00:00Z | 400 UNSUPPORTED_FIELD  details={"updatedAt": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field deletedAt=None | 400 UNSUPPORTED_FIELD  details={"deletedAt": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field version=1 | 400 UNSUPPORTED_FIELD  details={"version": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field foo=bar | 400 UNSUPPORTED_FIELD  details={"foo": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field Code=X | 400 UNSUPPORTED_FIELD  details={"Code": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field is_system=True | 400 UNSUPPORTED_FIELD  details={"is_system": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS XC-18/19 field extra={'a': 1} | 400 UNSUPPORTED_FIELD  details={"extra": "Y\u00eau c\u1ea7u ch\u1ee9a tr\u01b0\u1eddng kh\u00f4ng \u0111\u01b0\u1ee3c h\u1ed7 tr\u1ee3"}
+PASS QA-06 unsupported precedence over validation ({foo}) | 400 UNSUPPORTED_FIELD
+PASS QA-06 unsupported+invalid at once | 400 UNSUPPORTED_FIELD
+PASS XC-15 same code 409 no row/audit | 409 ROLE_CODE_ALREADY_EXISTS
+409-BODY {"success":false,"error":{"code":"ROLE_CODE_ALREADY_EXISTS","message":"Mã vai trò đã tồn tại hoặc từng được sử dụng","details":{}},"timestamp":"2026-12-31T03:16:39.762Z"}
+PASS XC-15 lower 409 | 409 ROLE_CODE_ALREADY_EXISTS
+PASS XC-15 mixed 409 | 409 ROLE_CODE_ALREADY_EXISTS
+PASS XC-15 padded 409 | 409 ROLE_CODE_ALREADY_EXISTS
+PASS XC-16 soft-deleted same -> 409 | 409 ROLE_CODE_ALREADY_EXISTS
+PASS XC-16 soft-deleted lower -> 409 | 409 ROLE_CODE_ALREADY_EXISTS
+PASS XC-16 soft-deleted SYSTEM role CUSTOMER -> 409 | 409 ROLE_CODE_ALREADY_EXISTS
+PASS XC-17 system code 'ADMIN' -> 409 | 409 ROLE_CODE_ALREADY_EXISTS
+PASS XC-17 system code 'admin' -> 409 | 409 ROLE_CODE_ALREADY_EXISTS
+PASS XC-17 system code 'staff' -> 409 | 409 ROLE_CODE_ALREADY_EXISTS
+PASS XC-17 system code 'Customer' -> 409 | 409 ROLE_CODE_ALREADY_EXISTS
+PASS XC-17 system code 'STAFF' -> 409 | 409 ROLE_CODE_ALREADY_EXISTS
+PASS XC-17 system code 'CUSTOMER' -> 409 | 409 ROLE_CODE_ALREADY_EXISTS
+PASS XC-17 system code '  admin  ' -> 409 | 409 ROLE_CODE_ALREADY_EXISTS
+SYSTEM-ROLES ADMIN:true:-,CUSTOMER:true:-,STAFF:true:-
+PASS QA-07 validation before 409 (ADMIN + empty name) | 400 VALIDATION_ERROR
+PASS XC-02 only role:read (CUSTOMER role) | 403 FORBIDDEN
+PASS XC-02 ADMIN token w/o role:manage (old) | 403 FORBIDDEN
+PASS XC-02 perms empty | 403 FORBIDDEN
+PASS XC-02 ROLE:MANAGE case | 403 FORBIDDEN
+PASS XC-02 role:manage2 | 403 FORBIDDEN
+PASS XC-02 role:* | 403 FORBIDDEN
+PASS XC-02 user:update only | 403 FORBIDDEN
+PASS XC-03 STAFF (DB perms) | 403 FORBIDDEN
+PASS XC-04 CUSTOMER (DB perms) | 403 FORBIDDEN
+PASS XC-05 no token | 401 MISSING_ACCESS_TOKEN CC=no-cache, no-store, max-age=0, must-revalidate
+PASS XC-05 Basic | 401 MISSING_ACCESS_TOKEN
+PASS XC-05 Bearer empty | 401 MISSING_ACCESS_TOKEN
+PASS XC-05 Bearer only | 401 MISSING_ACCESS_TOKEN
+PASS XC-05 lowercase bearer? | 401 INVALID_ACCESS_TOKEN
+PASS XC-06 expired | 401 ACCESS_TOKEN_EXPIRED
+PASS XC-06 garbage | 401 INVALID_ACCESS_TOKEN
+PASS XC-06 bad signature | 401 INVALID_ACCESS_TOKEN
+PASS XC-06 refresh-like opaque string | 401 UNSUPPORTED_TOKEN_TYPE
+PASS XC-06 token w/o perms claim -> UNSUPPORTED_TOKEN_TYPE | 401 UNSUPPORTED_TOKEN_TYPE
+PASS XC-06 wrong issuer | 401 INVALID_ACCESS_TOKEN
+PASS XC-06 alg-none-like/empty sig | 401 INVALID_ACCESS_TOKEN
+PASS XC-06 no rows written by all denied | 
+PASS XC-28 401 before body parse | 401 MISSING_ACCESS_TOKEN
+PASS XC-28 403 before body parse | 403 FORBIDDEN
+PASS XC-28 403 before unsupported/409 | 403 FORBIDDEN
+PASS XC-27 missing + admin | 400 CLIENT_MESSAGE_ID_INVALID CC=None
+PASS XC-27 missing + no token | 400 CLIENT_MESSAGE_ID_INVALID CC=None
+PASS XC-27 missing + garbage token | 400 CLIENT_MESSAGE_ID_INVALID CC=None
+PASS XC-27 empty | 400 CLIENT_MESSAGE_ID_INVALID CC=None
+PASS XC-27 bad format | 400 CLIENT_MESSAGE_ID_INVALID CC=None
+PASS XC-27 bad format STAFF | 400 CLIENT_MESSAGE_ID_INVALID CC=None
+PASS XC-27 too long | 400 CLIENT_MESSAGE_ID_INVALID CC=None
+PASS XC-27 space | 400 CLIENT_MESSAGE_ID_INVALID CC=None
+PASS XC-29 PUT none | 401 MISSING_ACCESS_TOKEN allow=None
+PASS XC-29 PUT staff | 403 FORBIDDEN allow=None
+PASS XC-29 PUT admin | 405 METHOD_NOT_ALLOWED allow=GET, POST
+PASS XC-29 PATCH none | 401 MISSING_ACCESS_TOKEN allow=None
+PASS XC-29 PATCH staff | 403 FORBIDDEN allow=None
+PASS XC-29 PATCH admin | 405 METHOD_NOT_ALLOWED allow=GET, POST
+PASS XC-29 DELETE none | 401 MISSING_ACCESS_TOKEN allow=None
+PASS XC-29 DELETE staff | 403 FORBIDDEN allow=None
+PASS XC-29 DELETE admin | 405 METHOD_NOT_ALLOWED allow=GET, POST
+PASS XC-29 PUT w/ only role:manage (note: ADR/dev: 403) | 403 FORBIDDEN
+PASS QA-08 HEAD /roles (record) | 200 allow=None
+PASS QA-08 OPTIONS /roles (record) | 200 allow=GET,HEAD,POST,OPTIONS
+PASS QA-08 TRACE /roles (record) | 400 allow=HEAD, DELETE, POST, GET, OPTIONS, PUT
+PASS XC-30 content-type text/plain | 415 UNSUPPORTED_MEDIA_TYPE created=0
+PASS XC-30 content-type form | 415 UNSUPPORTED_MEDIA_TYPE created=0
+PASS XC-30 content-type xml | 415 UNSUPPORTED_MEDIA_TYPE created=0
+PASS XC-30 content-type no ctype | 415 UNSUPPORTED_MEDIA_TYPE created=0
+PASS XC-30 content-type json charset | 201 None created=1
+PASS QA-09 role:manage w/o ADMIN role -> 201 (permission-only) | 201
+PASS QA-09b role:manage as CUSTOMER role -> 201 | 201
+PASS QA-09c ADMIN perms but roles=[CUSTOMER] -> 201 | 201
+PASS QA-10 empty roles claim | 201 None
+PASS XC-33 GET 200 ADMIN | 200 n=30
+PASS XC-33 GET with role:manage only -> 403 | 403 FORBIDDEN
+PASS XC-33 GET with role:read only 200 | 200
+PASS XC-33 GET STAFF 403 | 403
+PASS XC-33 GET none 401 | 401
+PASS XC-33 GET /api/v1/roles/{id} blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 POST /api/v1/roles/{id} blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 PUT /api/v1/roles/{id} blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 PATCH /api/v1/roles/{id} blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 DELETE /api/v1/roles/{id} blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 GET /api/v1/roles/ADMIN blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 POST /api/v1/roles/ADMIN blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 PUT /api/v1/roles/ADMIN blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 PATCH /api/v1/roles/ADMIN blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 DELETE /api/v1/roles/ADMIN blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 GET /api/v1/roles/ blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 POST /api/v1/roles/ blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 PUT /api/v1/roles/ blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 PATCH /api/v1/roles/ blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 DELETE /api/v1/roles/ blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 GET /api/v1/roles/{id}/permissions blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 POST /api/v1/roles/{id}/permissions blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 PUT /api/v1/roles/{id}/permissions blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 PATCH /api/v1/roles/{id}/permissions blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+PASS XC-33 DELETE /api/v1/roles/{id}/permissions blocked (401/403/404, not 2xx/405) | 401 UNAUTHORIZED
+ROLES-FINAL 31
+
+SUMMARY 202 pass 0 fail

@@ -1,0 +1,16 @@
+2026-12-31 02:41:19.644 UTC [64] LOG:  statement: 
+2026-12-31 02:41:19.646 UTC [64] LOG:  statement: BEGIN
+2026-12-31 02:41:19.648 UTC [64] LOG:  execute S_8: select exists (select 1 from identity.roles where upper(code) = upper($1))
+2026-12-31 02:41:19.650 UTC [64] LOG:  execute S_9: insert into identity.roles (is_assignable,code,created_at,deleted_at,description,name,is_system,updated_at,id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+2026-12-31 02:41:19.652 UTC [64] LOG:  execute S_10: insert into identity.user_security_events (actor_user_id,created_at,description,event_type,ip_address,metadata,result,user_agent,user_id,id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+2026-12-31 02:41:19.653 UTC [64] LOG:  execute S_1: COMMIT
+2026-12-31 02:41:22.284 UTC [66] LOG:  statement: 
+2026-12-31 02:41:22.285 UTC [66] LOG:  statement: BEGIN
+2026-12-31 02:41:22.286 UTC [66] LOG:  execute S_3: select exists (select 1 from identity.roles where upper(code) = upper($1))
+2026-12-31 02:41:22.286 UTC [66] LOG:  execute S_2: ROLLBACK
+2026-12-31 02:41:23.853 UTC [1026] LOG:  statement: alter system reset log_statement
+2026-12-31 02:41:23.882 UTC [1028] LOG:  statement: select pg_reload_conf()
+2026-12-31 02:41:47.903 UTC [66] LOG:  statement: 
+2026-12-31 02:41:47.904 UTC [66] LOG:  statement: BEGIN
+2026-12-31 02:41:47.905 UTC [66] LOG:  execute S_3: select exists (select 1 from identity.roles where upper(code) = upper($1))
+2026-12-31 02:41:47.906 UTC [66] LOG:  execute S_2: ROLLBACK

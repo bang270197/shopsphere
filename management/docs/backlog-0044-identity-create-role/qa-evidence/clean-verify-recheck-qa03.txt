@@ -1,0 +1,11 @@
+recheck QA-03 (bản backend mới): Tests run: 1726, Failures: 0, Errors: 0, Skipped: 0 | [INFO] BUILD SUCCESS | Total time:  02:07 min | exit 0
+Tests run: 49, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.shopsphere.identity.dto.CreateRoleRequestTest
+Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.458 s -- in com.shopsphere.identity.RoleCreateApiIntegrationTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in com.shopsphere.identity.service.RoleCreateServiceTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.shopsphere.identity.service.RoleCreateWriterTest
+Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.700 s -- in com.shopsphere.common.security.UserDetailSecurityTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.shopsphere.common.security.RoleCreateSecurityTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.shopsphere.common.error.RoleCreateErrorCodeTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.245 s -- in com.shopsphere.architecture.ControllerRulesTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.518 s -- in com.shopsphere.architecture.UserHardDeleteRuleTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.519 s -- in com.shopsphere.ModuleBoundaryTest

@@ -1,0 +1,4 @@
+history-v6 vs v7 first 6 rows equal:
+yes
+fresh vs upgraded history:
+identical

@@ -1,0 +1,2 @@
+roles_pkey | CREATE UNIQUE INDEX roles_pkey ON identity.roles USING btree (id)
+uq_roles_code | CREATE UNIQUE INDEX uq_roles_code ON identity.roles USING btree (upper((code)::text))

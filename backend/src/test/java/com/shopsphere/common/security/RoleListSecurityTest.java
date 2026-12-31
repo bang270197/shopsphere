@@ -25,6 +25,7 @@ import com.shopsphere.identity.service.AuthLogoutService;
 import com.shopsphere.identity.service.AuthRegistrationService;
 import com.shopsphere.identity.service.CaptchaService;
 import com.shopsphere.identity.service.JwtTokenService;
+import com.shopsphere.identity.service.RoleCreateService;
 import com.shopsphere.identity.service.RoleListService;
 import com.shopsphere.identity.service.UserDeleteService;
 import com.shopsphere.identity.service.UserDetailService;
@@ -77,6 +78,7 @@ class RoleListSecurityTest {
     @MockitoBean UserUpdateService userUpdateService;
     @MockitoBean UserDeleteService userDeleteService;
     @MockitoBean RoleListService roleListService;
+    @MockitoBean RoleCreateService roleCreateService;
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
@@ -190,15 +192,15 @@ class RoleListSecurityTest {
         assertThat(body(r).path("data")).hasSize(2);
     }
 
-    /** XR-20: method khác GET → 401 không token, 403 thiếu quyền, 405 + Allow: GET khi đủ quyền; service không được gọi. */
+    /** XR-20 (cập nhật ở 0044): method khác GET/POST → 401 không token, 403 thiếu quyền, 405 + Allow: GET, POST khi đủ quyền; service không được gọi. */
     @Test
     void wrongMethodsFollow401Then403Then405() throws Exception {
-        for (HttpMethod method : List.of(HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE)) {
+        for (HttpMethod method : List.of(HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE)) {
             assertError(call(method, ROLES, null), 401, ErrorCode.MISSING_ACCESS_TOKEN);
             assertError(call(method, ROLES, bearer(List.of("role:manage"))), 403, ErrorCode.FORBIDDEN);
             MvcResult r = call(method, ROLES, bearer(List.of("role:read")));
             assertError(r, 405, ErrorCode.METHOD_NOT_ALLOWED);
-            assertThat(r.getResponse().getHeader("Allow")).isEqualTo("GET");
+            assertThat(java.util.Set.of(r.getResponse().getHeader("Allow").split(",\\s*"))).containsExactlyInAnyOrder("GET", "POST");
         }
         verify(roleListService, never()).list();
     }

@@ -1,0 +1,38 @@
+PASS XR-01 | 200 codes=['ADMIN', 'CUSTOMER', 'STAFF'] equals-DB=True
+PASS XR-13 | keys=['code', 'createdAt', 'description', 'id', 'isAssignable', 'isSystem', 'name', 'updatedAt'] top=['data', 'success', 'timestamp']
+PASS XR-15 | createdAt=2026-12-31T03:18:56.930Z timestamp=2026-12-31T03:19:52.772Z
+PASS XR-16a | 200 cache-control=no-store
+PASS XR-01b (types / assignable true as DB) | ADMIN isAssignable=True (ADR0029 pt4)
+PASS XR-02 | OLD-ADMIN(no role:read)=(403, 'FORBIDDEN'); role:manage only=(403, 'FORBIDDEN'); empty perms=(403, 'FORBIDDEN'); ROLE:READ uppercase=(403, 'FORBIDDEN'); role:read2=(403, 'FORBIDDEN'); role:*=(403, 'FORBIDDEN')
+PASS XR-03 | STAFF (DB perms ["order:read", "order:update", "product:read"]) -> (403, 'FORBIDDEN')
+PASS XR-04 | CUSTOMER (DB perms ["order:create", "order:read_own", "product:read"]) -> (403, 'FORBIDDEN')
+PASS XR-02b (token without a valid perms claim: verifier-level, informational) | no perms claim -> (401, 'UNSUPPORTED_TOKEN_TYPE') ; perms as string -> (401, 'INVALID_ACCESS_TOKEN')
+PASS XR-16b | 403 no-store
+PASS XR-04b (role:read without ADMIN role -> permission-only, ADR0029 pt2) | CUSTOMER-role token with role:read -> 200
+[(401, 'MISSING_ACCESS_TOKEN'), (401, 'INVALID_ACCESS_TOKEN'), (401, 'ACCESS_TOKEN_EXPIRED'), (401, 'UNSUPPORTED_TOKEN_TYPE'), (401, 'INVALID_ACCESS_TOKEN'), (401, 'INVALID_ACCESS_TOKEN'), (401, 'MISSING_ACCESS_TOKEN'), (401, 'MISSING_ACCESS_TOKEN'), (401, 'MISSING_ACCESS_TOKEN')]
+PASS XR-05 | (401, 'MISSING_ACCESS_TOKEN')
+PASS XR-06 | (401, 'ACCESS_TOKEN_EXPIRED')
+PASS XR-07 | [(401, 'INVALID_ACCESS_TOKEN'), (401, 'ACCESS_TOKEN_EXPIRED'), (401, 'UNSUPPORTED_TOKEN_TYPE'), (401, 'INVALID_ACCESS_TOKEN')]
+PASS XR-07b (extra token variants, informational) | iss=evil (401, 'INVALID_ACCESS_TOKEN') | Basic (401, 'MISSING_ACCESS_TOKEN') | 'Bearer' (401, 'MISSING_ACCESS_TOKEN') | 'Bearer ' (401, 'MISSING_ACCESS_TOKEN')
+PASS XR-17 | missing/with no tok/garbage tok/bad/empty -> [(400, 'CLIENT_MESSAGE_ID_INVALID'), (400, 'CLIENT_MESSAGE_ID_INVALID'), (400, 'CLIENT_MESSAGE_ID_INVALID'), (400, 'CLIENT_MESSAGE_ID_INVALID'), (400, 'CLIENT_MESSAGE_ID_INVALID')] ; POST+garbage+missing -> (400, 'CLIENT_MESSAGE_ID_INVALID'); 400 no-store=False
+  header variants: [(400, 'CLIENT_MESSAGE_ID_INVALID'), (200, None), (400, 'CLIENT_MESSAGE_ID_INVALID')]
+PASS XR-19 | all 200 same as no-params, no echo: ?page=1&keyword=x&:200, ?page=-1&size=abc:200, ?size=0:200, ?id=1%27%20or%201=:200, ?code=ADMIN:200, ?%00:200, ?a=xxxxxxxxxxxxxxx:200, ?deleted=true&incl:200, ?q=%3Cscript%3Eale:200
+PASS XR-20 | admin: PUT:405/GET, POST, PUT:405/GET, POST, PATCH:405/GET, POST, PATCH:405/GET, POST, DELETE:405/GET, POST, DELETE:405/GET, POST, POST:400/INVALID_REQUEST, POST:400/VALIDATION_ERROR
+PASS XR-20b order 401->403->405 | ('POST', (401, 'MISSING_ACCESS_TOKEN'), (403, 'FORBIDDEN'), (401, 'INVALID_ACCESS_TOKEN'))
+PASS XR-20c data untouched by 405s | roles snapshot same: True
+  GET /api/v1/roles/ admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+  GET /api/v1/roles/97087cb0-12df-450d-8b35-d0aef578e4df admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+  GET /api/v1/roles/ADMIN admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+  GET /api/v1/roles// admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+  GET /api/v1/roles/permissions admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+  GET /api/v1/Roles admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+  GET /api/v2/roles admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+  GET /roles admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+  HEAD /api/v1/roles admin=(200, None) anon=(401, None) staff=(403, None) allow=None
+  OPTIONS /api/v1/roles admin=(200, None) anon=(401, 'MISSING_ACCESS_TOKEN') staff=(403, 'FORBIDDEN') allow=GET,HEAD,POST,OPTIONS
+  GET /api/v1/roles;x=1 admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+  GET /api/v1/roles.json admin=(401, 'UNAUTHORIZED') anon=(401, 'UNAUTHORIZED') staff=(401, 'UNAUTHORIZED') allow=None
+  Accept application/json 200 application/json
+  Accept text/xml 200 application/json
+  Accept */* 200 application/json
+  Accept text/html 200 application/json

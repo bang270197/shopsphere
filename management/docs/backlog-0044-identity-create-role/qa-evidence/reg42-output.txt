@@ -1,0 +1,46 @@
+PASS XD-01 | 200 keys=['deleted', 'deletedAt', 'id', 'revokedSessions'] no-store=True data={'id': '0e4aac62-b68b-475b-bcdf-adcc592cdb3d', 'deleted': True, 'deletedAt': '2026-12-31T02:54:43.851Z', 'revokedSessions': 0}
+PASS XD-07 | api=2026-12-31T02:54:43.851Z db_deleted=2026-12-31T02:54:43.851Z db_updated=2026-12-31T02:54:43.851Z raw_db=2026-12-31 02:54:43.851+00|2026-12-31 02:54:43.851+00|ACTIVE
+PASS XD-11 | events=[('ACCOUNT_DELETED', '650232e2-d1fa-43ae-a5ca-43b1f13cc59a', '{"source": "ADMIN_MANUAL", "deletedAt": "2026-12-31T02:54:43.851Z", "oldStatus": "ACTIVE", "clientMessageId": "qa42-20261231025443843", "revokedSessions": 0}')] result=SUCCESS
+PASS XD-12 | row still present, users count unchanged 8
+PASS XD-02 | 200 oldStatus=LOCKED
+PASS XD-03 | 200 oldStatus=DISABLED
+PASS XD-04 | 404 USER_NOT_FOUND ev=1
+PASS XD-04b (soft-deleted via SQL, no events) | 404 USER_NOT_FOUND
+PASS XD-05 | 403 SELF_DELETE_NOT_ALLOWED
+PASS XD-06 | 409 LAST_ACTIVE_ADMIN_PROTECTED True msg=Không thể khóa hoặc vô hiệu hóa quản trị viên đang hoạt động cuối cùng
+PASS XD-08 | 200 rev=3 tok=0|4|4
+PASS XD-09 | 0
+PASS XD-08b (1 + expired-unrevoked + 2 same family) revokedSessions policy | revokedSessions=3 tokrows=1|3|4 (ADR0028 pt7: tokens changed in request)
+PASS XD-10 | roles same=True soft-deleted links=0
+PASS XD-15 | list=200 detail=404,USER_NOT_FOUND patch=404,USER_NOT_FOUND
+PASS XD-17 | [(401, 'MISSING_ACCESS_TOKEN'), (401, 'INVALID_ACCESS_TOKEN'), (401, 'ACCESS_TOKEN_EXPIRED'), (401, 'UNSUPPORTED_TOKEN_TYPE'), (401, 'INVALID_ACCESS_TOKEN')]
+PASS XD-18 | [] (empty list = all 12 combos 403 FORBIDDEN)
+PASS XD-18b (ADR0028 pt3: only perm checked) | perm-only token(CUSTOMER role)=200; ADMIN role w/o perm=403
+PASS XD-19 | [] (empty = all invalid forms -> 400 INVALID_UUID)
+PASS XD-19c braces form (observation: Tomcat rejects before app, same for GET/PATCH) | 400 content-type=text/html;charset=utf-8
+PASS XD-20 | 404 USER_NOT_FOUND
+PASS XD-21 | 404 USER_NOT_FOUND
+PASS XD-21b (self-sub but id absent) | 404 USER_NOT_FOUND
+PASS XD-22 | PATCH 409,USERNAME_ALREADY_EXISTS 409,EMAIL_ALREADY_EXISTS ; register 409 USERNAME_ALREADY_EXISTS / 409 EMAIL_ALREADY_EXISTS Tên đăng nhập đã được sử dụng
+PASS XD-22b register | register 409 USERNAME_ALREADY_EXISTS / 409 EMAIL_ALREADY_EXISTS
+PASS XD-24 | 200 activeAdmins=1
+PASS XD-26 (LOCKED admin) | 200
+PASS XD-26 (DISABLED admin) | 200
+PASS XD-30 body=reason+userId | 200 meta={'source': 'ADMIN_MANUAL', 'deletedAt': '2026-12-31T02:54:47.542Z', 'oldStatus': 'ACTIVE', 'clientMessageId': 'qa42-20261231025447539', 'revokedSessions': 0}
+PASS XD-30 body=malformed json | 200 meta={'source': 'ADMIN_MANUAL', 'deletedAt': '2026-12-31T02:54:47.671Z', 'oldStatus': 'ACTIVE', 'clientMessageId': 'qa42-20261231025447667', 'revokedSessions': 0}
+PASS XD-30 body=text/plain | 200 meta={'source': 'ADMIN_MANUAL', 'deletedAt': '2026-12-31T02:54:47.800Z', 'oldStatus': 'ACTIVE', 'clientMessageId': 'qa42-20261231025447796', 'revokedSessions': 0}
+PASS XD-30 body=array | 200 meta={'source': 'ADMIN_MANUAL', 'deletedAt': '2026-12-31T02:54:47.928Z', 'oldStatus': 'ACTIVE', 'clientMessageId': 'qa42-20261231025447925', 'revokedSessions': 0}
+PASS XD-30b body id ignored | target=True other deleted_at=NULL
+PASS XD-31 | body={"success":true,"data":{"id":"8e46cd6a-5134-459c-99e0-3ecf85af9040","deleted":true,"deletedAt":"2026-12-31T02:54:48.285Z","revokedSessions":1},"timestamp":"2026-12-31T02:54:48.286Z"} meta={"source": "ADMIN_MANUAL", "deletedAt": "2026-12-31T02:54:48.285Z", "oldStatus": "ACTIVE", "clientMessageId": "qa42-20261231025448281", "revokedSessions": 1}
+PASS XD-31b error no-store | [(404, 'no-cache, no-store, max-age=0, must-revalidate'), (400, 'no-cache, no-store, max-age=0, must-revalidate'), (403, 'no-cache, no-store, max-age=0, must-revalidate'), (401, 'no-cache, no-store, max-age=0, must-revalidate')]
+PASS XD-32 | [(400, 'CLIENT_MESSAGE_ID_INVALID'), (400, 'CLIENT_MESSAGE_ID_INVALID'), (400, 'CLIENT_MESSAGE_ID_INVALID'), (400, 'CLIENT_MESSAGE_ID_INVALID')] nostore(x)=False
+PASS XD-33 | [('POST', 405, 'METHOD_NOT_ALLOWED', 'GET, PATCH, DELETE'), ('PUT', 405, 'METHOD_NOT_ALLOWED', 'GET, PATCH, DELETE'), ('DELETE /users', 405, 'METHOD_NOT_ALLOWED', 'GET'), ('DELETE /users/', 404, 'NOT_FOUND', None)]
+PASS XD-33b order 401->403->405 | [('POST CUST', (403, 'FORBIDDEN')), ('POST none', (401, 'MISSING_ACCESS_TOKEN')), ('DELETE /users CUST', (403, 'FORBIDDEN')), ('DELETE /users none', (401, 'MISSING_ACCESS_TOKEN')), ('POST user:read only', (405, 'METHOD_NOT_ALLOWED'))]
+PASS XD-33c OPTIONS observed | OPTIONS 200 allow=GET,HEAD,PATCH,DELETE,OPTIONS
+PASS XD-19b uppercase UUID (observe) | 200 None
+PASS QA-10 delete STAFF while 0 ADMIN ACTIVE | 200 None activeAdmins=0
+PASS QA-10b delete LOCKED CUSTOMER while 0 ADMIN ACTIVE | 200
+PASS QA-11 delete LOCKED ADMIN with 0 other ACTIVE ADMIN | 200 None
+PASS QA-11 delete DISABLED ADMIN with 0 other ACTIVE ADMIN | 200 None
+
+SUMMARY 44 pass 0 fail

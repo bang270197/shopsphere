@@ -1,0 +1,39 @@
+PASS QA-03 name NUL start -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"name": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 name NUL middle -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"name": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 name NUL end -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"name": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 name U+0001 -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"name": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 name U+001F -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"name": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 name U+007F -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"name": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 name U+0008 -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"name": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 name U+000B VT -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"name": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 name U+000C FF -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"name": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 name U+0000 only -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"name": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 name U+001B ESC -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"name": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 description NUL start -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"description": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 description NUL middle -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"description": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 description NUL end -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"description": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 description U+0001 -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"description": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 description U+001F -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"description": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 description U+007F -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"description": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 description U+0008 -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"description": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 description U+000B VT -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"description": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 description U+000C FF -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"description": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 description U+0000 only -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"description": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 description U+001B ESC -> 400 VALIDATION_ERROR, no row/audit | 400 VALIDATION_ERROR details={"description": "Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}
+PASS QA-03 both fields -> details name+description | {'description': 'Không được chứa ký tự điều khiển (kể cả ký tự NUL)', 'name': 'Không được chứa ký tự điều khiển (kể cả ký tự NUL)'}
+PASS QA-03 no value echo | {"success":false,"error":{"code":"VALIDATION_ERROR","message":"Dữ liệu không hợp lệ","details":{"name":"Không được chứa ký tự điều khiển (kể cả ký tự NUL)"}},"timestamp":"2026-12-31T03:16:49.140Z"}
+PASS QA-03b inner TAB in name+description -> 201 | 201 None
+PASS QA-03b edge TAB trimmed -> 201 | 201 Nm
+PASS QA-03b inner LF in name+description -> 201 | 201 None
+PASS QA-03b edge LF trimmed -> 201 | 201 Nm
+PASS QA-03b inner CR in name+description -> 201 | 201 None
+PASS QA-03b edge CR trimmed -> 201 | 201 Nm
+PASS QA-03b inner CRLF in name+description -> 201 | 201 None
+PASS QA-03b edge CRLF trimmed -> 201 | 201 Nm
+PASS QA-03c C1 controls U+0080/U+009F and unicode (record) | 201 None
+PASS QA-03d code with \u0000 -> 400 | 400
+PASS QA-03d code with \u0001 -> 400 | 400
+PASS QA-03d code with \u007f -> 400 | 400
+PASS QA-03 log: 0 ERROR lines during rejected-input run (only WARN) | ERROR=0 stack=0 lines=73
+
+SUMMARY 37 pass 0 fail

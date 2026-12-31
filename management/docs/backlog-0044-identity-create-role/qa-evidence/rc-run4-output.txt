@@ -1,0 +1,10 @@
+PASS XC-01 (real login) ADMIN create 201 | 201 {'id': 'df8f41d0-ebc0-4290-9791-f3023a6b658d', 'code': 'REAL_15E2CD', 'name': 'Real login role', 'description': 'created with real login token', 'isSystem': False, 'isAssignable': True, 'createdAt': '2026-12-31T03:18:37.592Z', 'updatedAt': '2026-12-31T03:18:37.592Z'}
+PASS XC-21 (real login) actor_user_id = real admin id, user_id NULL | 24f85fa2-5906-455d-9ad3-e97d2c4c0ddd|NULL|SUCCESS
+PASS XC-03 (real login) STAFF 403 | 403 FORBIDDEN
+PASS XC-04 (real login) CUSTOMER 403 | 403 FORBIDDEN
+PASS (real login) denied calls created nothing | 1
+PASS XC-25 (real login) GET /roles lists new role, isSystem=false | 200 n=116
+PASS XC-33 (real login) STAFF GET 403 | 403
+PASS (real login) ADMIN JWT has role:manage and role:read | 
+
+SUMMARY 8 pass 0 fail

@@ -1,0 +1,18 @@
+PASS XR-18 | after 5 denied GETs + 4 405-denied + missing header: 0 statements total, 0 touch roles
+PASS XR-23a | 1 admin GET -> 4 total stmts, 1 on roles: 2026-12-31 03:19:30.619 UTC [68] LOG:  execute S_8: select r1_0.id,r1_0.code,r1_0.name,r1_0.description,r1_0.is_system,r1_0.is_assignable,r1_0.created_at,r1_0.updated_at from identity.roles r1_0 where (r1_0.deleted_at IS NULL) and r1_0.deleted_at is null order by r1_0.created_at,r1_0.code
+PASS XR-23b | 303 roles: returned 303 equals-DB=True, roles stmts=1, total stmts=4
+  latency 303 roles ms: [10, 6, 6, 5, 5, 4, 4, 4, 4, 4]
+PASS XR-23c cleanup | restored
+  order (same created_at): ['AAA_QA', 'ADMIN', 'CUSTOMER', 'QA_CUSTOM', 'QA_EMPTYDESC', 'STAFF', 'ZZZ_QA']
+PASS XR-09 | codes=['AAA_QA', 'ADMIN', 'CUSTOMER', 'QA_CUSTOM', 'QA_EMPTYDESC', 'STAFF', 'ZZZ_QA'] custom isSystem=False isAssignable=False
+PASS XR-14 | null -> null (key present); '' -> ''
+PASS XR-11 | same created_at -> code ASC; equals DB 'C' collation order
+PASS XR-11b | created_at ASC dominates code: first=ZZ_EARLY last=AA_LATE
+  mixed-case code order among same created_at: ['aaa_lower', 'AAA_QA', 'ADMIN', 'Bbb_mixed', 'CUSTOMER', 'QA_CUSTOM', 'QA_EMPTYDESC', 'STAFF', 'ZZZ_QA']  (C-collation sorted?=False)
+PASS XR-11c (informational: code ordering is DB-collation) | order=['aaa_lower', 'AAA_QA', 'ADMIN', 'Bbb_mixed', 'CUSTOMER', 'QA_CUSTOM', 'QA_EMPTYDESC', 'STAFF', 'ZZZ_QA'] ; byte order=False
+PASS XR-10 | soft-deleted QA_CUSTOM + system CUSTOMER absent; codes=['AAA_QA', 'ADMIN', 'QA_EMPTYDESC', 'STAFF', 'ZZZ_QA']
+PASS XR-10b (updated, ADR 0030) | re-creating soft-deleted code (same case and lower case) rejected by uq_roles_code=True/True; still absent from list=True
+PASS XR-10c | no stale cache: name=Đổi tên updated>created=True
+PASS XR-08 | 200 {"success":true,"data":[],"timestamp":"2026-12-31T03:19:33.423Z"}
+PASS XR-08b (empty DB: authz still enforced) | (403, 'FORBIDDEN') (401, 'MISSING_ACCESS_TOKEN')
+PASS XR-cleanup | roles table restored to pre-test snapshot=True

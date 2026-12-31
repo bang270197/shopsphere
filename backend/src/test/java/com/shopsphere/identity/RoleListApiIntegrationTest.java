@@ -368,12 +368,12 @@ class RoleListApiIntegrationTest {
         }
     }
 
-    /** XR-20: POST/PUT/PATCH/DELETE → 401 không token, 403 thiếu quyền, 405 + Allow: GET khi đủ quyền; dữ liệu không đổi. */
+    /** XR-20 (cập nhật ở 0044): PUT/PATCH/DELETE → 401 không token, 403 thiếu quyền, 405 + Allow {GET, POST} khi đủ quyền; dữ liệu không đổi. */
     @Test
     void wrongMethodsAre405AfterAuth() throws Exception {
         long before = jdbc.queryForObject("select count(*) from identity.roles", Long.class);
-        for (String method : List.of("POST", "PUT", "PATCH", "DELETE")) {
-            String body = "POST".equals(method) || "PUT".equals(method) || "PATCH".equals(method) ? "{\"code\":\"HACK\"}" : null;
+        for (String method : List.of("PUT", "PATCH", "DELETE")) { // POST đã có API riêng từ 0044
+            String body = "PUT".equals(method) || "PATCH".equals(method) ? "{\"code\":\"HACK\"}" : null;
             Map<String, String> admin = bearer(adminToken());
             admin.put("Content-Type", "application/json");
             assertError(RealHttp.send(port, method, ROLES, Map.of("Content-Type", "application/json"), body), 401,
@@ -383,7 +383,7 @@ class RoleListApiIntegrationTest {
             assertError(RealHttp.send(port, method, ROLES, noPerm, body), 403, ErrorCode.FORBIDDEN);
             Response r = RealHttp.send(port, method, ROLES, admin, body);
             assertError(r, 405, ErrorCode.METHOD_NOT_ALLOWED);
-            assertThat(r.header("Allow")).isEqualTo("GET");
+            assertThat(java.util.Set.of(r.header("Allow").split(",\\s*"))).containsExactlyInAnyOrder("GET", "POST");
         }
         assertThat(jdbc.queryForObject("select count(*) from identity.roles", Long.class)).isEqualTo(before);
     }

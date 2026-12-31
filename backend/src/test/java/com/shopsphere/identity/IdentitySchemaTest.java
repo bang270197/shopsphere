@@ -106,7 +106,7 @@ class IdentitySchemaTest {
 
     /** TC-01 (0026, 0027): đúng 7 bảng (6 bảng cũ và refresh_tokens); Flyway đã áp V1 đến V6 thành công. */
     @Test
-    void createsExactlySevenTablesAndFlywayAppliedV1ToV6() {
+    void createsExactlySevenTablesAndFlywayAppliedV1ToV7() {
         List<String> tables = jdbc.queryForList(
                 "select table_name from information_schema.tables "
                         + "where table_schema = 'identity' and table_type = 'BASE TABLE' "
@@ -115,7 +115,7 @@ class IdentitySchemaTest {
         assertThat(tables).containsExactlyInAnyOrderElementsOf(SEVEN_TABLES);
         List<String> versions = jdbc.queryForList(
                 "select version from flyway_schema_history where success order by installed_rank", String.class);
-        assertThat(versions).containsExactly("1", "2", "3", "4", "5", "6");
+        assertThat(versions).containsExactly("1", "2", "3", "4", "5", "6", "7");
     }
 
     /** TC-02: cột id của cả 7 bảng đều là uuid. */
@@ -269,10 +269,15 @@ class IdentitySchemaTest {
                 .contains("CREATE UNIQUE INDEX").contains("lower((username)::text)").doesNotContain("WHERE");
         assertThat(indexDefinition("ux_users_email_lower"))
                 .contains("CREATE UNIQUE INDEX").contains("lower((email)::text)").doesNotContain("WHERE");
-        for (String partial : List.of("ux_roles_code", "ux_permissions_code", "ux_user_roles_active",
+        for (String partial : List.of("ux_permissions_code", "ux_user_roles_active",
                 "ux_role_permissions_active")) {
             assertThat(indexDefinition(partial)).as(partial).contains("WHERE (deleted_at IS NULL)");
         }
+        // V7 (ticket 0044): mã vai trò duy nhất theo upper(code), không lọc xóa mềm; ux_roles_code của V2 đã bị thay.
+        assertThat(indexDefinition("uq_roles_code")).contains("CREATE UNIQUE INDEX").contains("upper((code)::text)")
+                .doesNotContain("WHERE");
+        assertThat(jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'identity' and indexname = 'ux_roles_code'",
+                Integer.class)).isZero();
     }
 
     /** Lấy định nghĩa (CREATE INDEX ...) của một chỉ mục trong schema identity. */

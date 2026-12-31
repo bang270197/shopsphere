@@ -58,6 +58,9 @@ public class SecurityConfig {
     /** Mã quyền xem vai trò (khớp {@code PermissionCode.ROLE_READ}); mở mọi method để method sai ra 405 + Allow: GET sau 401, 403. */
     private static final String ROLE_READ_AUTHORITY = "role:read";
 
+    /** Mã quyền tạo vai trò (khớp {@code PermissionCode.ROLE_MANAGE}), áp cho {@code POST /roles} (ticket 0044, ADR 0030 điểm 3). */
+    private static final String ROLE_MANAGE_AUTHORITY = "role:manage";
+
     /** Mã quyền xóa mềm user (khớp {@code PermissionCode.USER_DELETE}), áp cho {@code DELETE /users/{id}} (ticket 0042, ADR 0028 điểm 3). */
     private static final String USER_DELETE_AUTHORITY = "user:delete";
 
@@ -113,6 +116,9 @@ public class SecurityConfig {
                         .requestMatchers(USERS_PATH, USER_DETAIL_PATH).hasAuthority(USER_READ_AUTHORITY)
                         // Danh sách vai trò (ticket 0043): mọi method qua Bearer + role:read rồi Spring MVC trả 405 + Allow: GET cho
                         // method không có handler (401 → 403 → 405). Chỉ kiểm permission, không kiểm thêm role ADMIN (ADR 0029 điểm 2).
+                        // Tạo vai trò (ticket 0044): POST cần role:manage, khai báo TRƯỚC dòng chung; method khác vẫn role:read rồi
+                        // 405 Allow: GET, POST. /roles/{id} vẫn denyAll (chưa có API chi tiết).
+                        .requestMatchers(HttpMethod.POST, ROLES_PATH).hasAuthority(ROLE_MANAGE_AUTHORITY)
                         .requestMatchers(ROLES_PATH).hasAuthority(ROLE_READ_AUTHORITY)
                         .anyRequest().denyAll())
                 .addFilterBefore(new BearerAuthenticationFilter(verifier,

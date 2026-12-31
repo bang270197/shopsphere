@@ -157,7 +157,12 @@ public enum ErrorCode {
     UPDATE_USERNAME_INVALID("UPDATE_USERNAME_INVALID", HttpStatus.BAD_REQUEST,
             "Tên đăng nhập gồm 4 đến 50 ký tự là chữ cái không dấu, chữ số, dấu gạch dưới hoặc dấu chấm"),
     /** Cập nhật user (ticket 0040): trạng thái chỉ nhận đúng chữ hoa ACTIVE, LOCKED hoặc DISABLED. */
-    STATUS_INVALID("STATUS_INVALID", HttpStatus.BAD_REQUEST, "Trạng thái phải là ACTIVE, LOCKED hoặc DISABLED");
+    STATUS_INVALID("STATUS_INVALID", HttpStatus.BAD_REQUEST, "Trạng thái phải là ACTIVE, LOCKED hoặc DISABLED"),
+    /**
+     * Tạo vai trò (ticket 0044, ADR 0030 điểm 2): mã trùng vai trò hiện có, đã xóa mềm hay vai trò hệ thống (không phân biệt
+     * hoa/thường). Thông điệp không chứa lại giá trị {@code code} đã gửi.
+     */
+    ROLE_CODE_ALREADY_EXISTS("ROLE_CODE_ALREADY_EXISTS", HttpStatus.CONFLICT, "Mã vai trò đã tồn tại hoặc từng được sử dụng");
 
     /** Mã chuỗi ổn định trả về trong {@code error.code} (luôn trùng tên enum). */
     private final String code;

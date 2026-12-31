@@ -1,5 +1,6 @@
 package com.shopsphere.identity.mapper;
 
+import com.shopsphere.identity.domain.Role;
 import com.shopsphere.identity.dto.RoleResponse;
 import com.shopsphere.identity.repository.RoleSummary;
 import java.util.List;
@@ -17,6 +18,11 @@ public interface RoleMapper {
     @Mapping(target = "isSystem", source = "system")
     @Mapping(target = "isAssignable", source = "assignable")
     RoleResponse toResponse(RoleSummary summary);
+
+    /** Dựng phản hồi của {@code POST /roles} (ticket 0044) từ entity vừa lưu; cùng tám trường với phần tử danh sách. */
+    @Mapping(target = "isSystem", source = "system")
+    @Mapping(target = "isAssignable", source = "assignable")
+    RoleResponse toResponse(Role role);
 
     /** Dựng cả danh sách, giữ nguyên thứ tự. */
     List<RoleResponse> toResponses(List<RoleSummary> summaries);

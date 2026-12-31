@@ -64,7 +64,7 @@ class RoleReadMigrationTest {
     void freshDatabaseGetsFourteenAdminPermissions() throws Exception {
         Db db = newDatabase();
 
-        db.flyway("latest").migrate();
+        db.flyway("6").migrate();
 
         List<String> admin = permissionsOf(db.jdbc, "ADMIN");
         assertThat(admin).hasSize(14).contains("role:read", "role:manage").containsAll(V5_ADMIN_PERMISSIONS);
@@ -94,7 +94,7 @@ class RoleReadMigrationTest {
         List<Integer> before = checksums(jdbc);
         assertThat(permissionsOf(jdbc, "ADMIN")).hasSize(13).doesNotContain("role:read");
 
-        db.flyway("latest").migrate();
+        db.flyway("6").migrate();
 
         assertThat(checksums(jdbc)).isEqualTo(before).hasSize(5);
         assertThat(jdbc.queryForObject("select count(*) from identity.users", Integer.class)).isEqualTo(2);
@@ -106,10 +106,10 @@ class RoleReadMigrationTest {
         assertThat(permissionsOf(jdbc, "CUSTOMER")).hasSize(3).doesNotContain("role:read");
         assertThat(jdbc.queryForObject("select count(*) from identity.permissions where code = 'role:read'", Integer.class)).isEqualTo(1);
 
-        db.flyway("latest").migrate();
+        db.flyway("6").migrate();
         assertThat(jdbc.queryForObject("select count(*) from identity.permissions where code = 'role:read'", Integer.class)).isEqualTo(1);
         assertThat(permissionsOf(jdbc, "ADMIN")).hasSize(14);
-        assertThat(db.flyway("latest").info().applied()).hasSize(6);
+        assertThat(db.flyway("6").info().applied()).hasSize(6);
     }
 
     /** XR-21 (an toàn): role:read đã có sẵn (chèn tay, kể cả đã cấp cho ADMIN) → V6 vẫn thành công, không trùng. */
@@ -122,7 +122,7 @@ class RoleReadMigrationTest {
         jdbc.update("insert into identity.role_permissions (role_id, permission_id) select r.id, p.id from identity.roles r, "
                 + "identity.permissions p where r.code = 'ADMIN' and p.code = 'role:read'");
 
-        db.flyway("latest").migrate();
+        db.flyway("6").migrate();
 
         assertThat(jdbc.queryForObject("select count(*) from identity.permissions where code = 'role:read' and deleted_at is null",
                 Integer.class)).isEqualTo(1);
@@ -140,7 +140,7 @@ class RoleReadMigrationTest {
         jdbc.update("insert into identity.permissions (code, name, resource, action, deleted_at) "
                 + "values ('role:read', 'Cũ', 'role', 'read', now())");
 
-        db.flyway("latest").migrate();
+        db.flyway("6").migrate();
 
         assertThat(jdbc.queryForObject("select count(*) from identity.permissions where code = 'role:read'", Integer.class)).isEqualTo(2);
         assertThat(permissionsOf(jdbc, "ADMIN")).hasSize(14).contains("role:read");

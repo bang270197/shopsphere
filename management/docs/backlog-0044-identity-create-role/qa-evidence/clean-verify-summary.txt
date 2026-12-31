@@ -1,0 +1,21 @@
+== run 1: Tests run: 1717, Failures: 0, Errors: 0, Skipped: 0 | [INFO] BUILD SUCCESS | Total time:  02:22 min
+== run 2: Tests run: 1717, Failures: 0, Errors: 0, Skipped: 0 | [INFO] BUILD SUCCESS | Total time:  02:06 min
+== run 3: Tests run: 1717, Failures: 0, Errors: 0, Skipped: 0 | [INFO] BUILD SUCCESS | Total time:  02:11 min
+
+per-class (run 1):
+Tests run: 41, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.shopsphere.identity.dto.CreateRoleRequestTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.110 s -- in com.shopsphere.identity.RoleCodeUniqueMigrationTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.097 s -- in com.shopsphere.identity.RoleReadMigrationTest
+Tests run: 32, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.323 s -- in com.shopsphere.identity.IdentitySchemaTest
+Tests run: 28, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.578 s -- in com.shopsphere.identity.RoleCreateApiIntegrationTest
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.219 s -- in com.shopsphere.identity.RoleListApiIntegrationTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.079 s -- in com.shopsphere.identity.service.RoleListServiceTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in com.shopsphere.identity.service.RoleCreateServiceTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.shopsphere.identity.service.RoleCreateWriterTest
+Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.641 s -- in com.shopsphere.common.security.UserDetailSecurityTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.shopsphere.common.security.RoleCreateSecurityTest
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.shopsphere.common.security.RoleListSecurityTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.shopsphere.common.error.RoleCreateErrorCodeTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.294 s -- in com.shopsphere.architecture.ControllerRulesTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.392 s -- in com.shopsphere.architecture.UserHardDeleteRuleTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.523 s -- in com.shopsphere.ModuleBoundaryTest

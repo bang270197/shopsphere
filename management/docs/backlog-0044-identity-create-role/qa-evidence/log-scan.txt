@@ -1,0 +1,20 @@
+lines:     5952
+eyJ: 0
+Bearer: 67
+password/secret/jwt secret value: 0
+stack frames (	at ): 3648
+ERROR lines: 16
+  15 com.shopsphere.common.error.GlobalExceptionHandler - Lỗi không mong đợi
+   1 com.shopsphere.identity.service.RoleCreateService - Không tạo được vai trò vì cơ sở dữ liệu tạm thời không khả dụng: CannotCreateTransactionException userId=c3460e9c-d46c-4354-8a8b-a2e8a8895fae
+--- stack headers
+   1 org.postgresql.util.PSQLException: FATAL: the database system is starting up
+   4 org.springframework.dao.DataIntegrityViolationException: could not execute statement [ERROR: invalid byte sequence for encoding "UTF8": 0x00
+  11 org.springframework.orm.jpa.JpaSystemException: could not execute statement [ERROR: qa44 forced failure
+--- lines mentioning NUL test input / role codes in ERROR context
+112:org.springframework.dao.DataIntegrityViolationException: could not execute statement [ERROR: invalid byte sequence for encoding "UTF8": 0x00
+293:Caused by: org.hibernate.exception.DataException: could not execute statement [ERROR: invalid byte sequence for encoding "UTF8": 0x00
+339:Caused by: org.postgresql.util.PSQLException: ERROR: invalid byte sequence for encoding "UTF8": 0x00
+393:org.springframework.dao.DataIntegrityViolationException: could not execute statement [ERROR: invalid byte sequence for encoding "UTF8": 0x00
+574:Caused by: org.hibernate.exception.DataException: could not execute statement [ERROR: invalid byte sequence for encoding "UTF8": 0x00
+Bearer <token-like> occurrences: 0
+ADMIN (real) token / refresh values in log: 0

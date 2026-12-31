@@ -45,6 +45,14 @@ public interface RoleRepository extends JpaRepository<Role, UUID> {
     List<UserRoleCode> findEffectiveCodesByUserIds(@Param("userIds") Collection<UUID> userIds);
 
     /**
+     * Mã đã được dùng bởi bất kỳ vai trò nào, <b>kể cả đã xóa mềm</b>, không phân biệt hoa/thường (ticket 0044, ADR 0030 điểm 1).
+     * Dùng truy vấn native vì {@code @SQLRestriction} của {@code Role} sẽ giấu các dòng đã xóa mềm khỏi JPQL; điều kiện khớp đúng
+     * chỉ mục {@code uq_roles_code ON (upper(code))} của migration V7.
+     */
+    @Query(value = "select exists (select 1 from identity.roles where upper(code) = upper(:code))", nativeQuery = true)
+    boolean existsByCodeIgnoreCaseIncludingDeleted(@Param("code") String code);
+
+    /**
      * Toàn bộ vai trò chưa xóa mềm cho {@code GET /roles} (ticket 0043, ADR 0029) trong <b>một</b> truy vấn: chỉ tám cột cần
      * thiết (không JOIN quyền, không N+1), sắp cố định {@code created_at ASC, code ASC}; rỗng thì trả danh sách rỗng.
      */

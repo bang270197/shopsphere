@@ -1,0 +1,30 @@
+== no token: total=0 touching roles/events=0
+== garbage token: total=0 touching roles/events=0
+== STAFF 403: total=0 touching roles/events=0
+== CUSTOMER 403: total=0 touching roles/events=0
+== role:read only 403: total=0 touching roles/events=0
+== no header: total=0 touching roles/events=0
+== 405 PUT admin: total=0 touching roles/events=0
+== ADMIN broken json 400: total=0 touching roles/events=0
+== ADMIN validation 400: total=0 touching roles/events=0
+== ADMIN unsupported 400: total=0 touching roles/events=0
+== ADMIN wrong type 400: total=0 touching roles/events=0
+== ADMIN 201 create: 6 stmts
+   2026-12-31 03:17:24.565 UTC [71] LOG:  statement: 
+   2026-12-31 03:17:24.569 UTC [71] LOG:  statement: BEGIN
+   2026-12-31 03:17:24.572 UTC [71] LOG:  execute S_2: select exists (select 1 from identity.roles where upper(code) = upper($1))
+   2026-12-31 03:17:24.577 UTC [71] LOG:  execute S_3: insert into identity.roles (is_assignable,code,created_at,deleted_at,description,name,is_system,updated_at,id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+   2026-12-31 03:17:24.580 UTC [71] LOG:  execute S_5: insert into identity.user_security_events (actor_user_id,created_at,description,event_type,ip_address,metadata,result,user_agent,user_id,id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+   2026-12-31 03:17:24.581 UTC [71] LOG:  execute S_4: COMMIT
+== ADMIN 409 duplicate: 11 stmts
+   2026-12-31 03:17:24.565 UTC [71] LOG:  statement: 
+   2026-12-31 03:17:24.569 UTC [71] LOG:  statement: BEGIN
+   2026-12-31 03:17:24.572 UTC [71] LOG:  execute S_2: select exists (select 1 from identity.roles where upper(code) = upper($1))
+   2026-12-31 03:17:24.577 UTC [71] LOG:  execute S_3: insert into identity.roles (is_assignable,code,created_at,deleted_at,description,name,is_system,updated_at,id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+   2026-12-31 03:17:24.580 UTC [71] LOG:  execute S_5: insert into identity.user_security_events (actor_user_id,created_at,description,event_type,ip_address,metadata,result,user_agent,user_id,id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+   2026-12-31 03:17:24.581 UTC [71] LOG:  execute S_4: COMMIT
+   2026-12-31 03:17:27.236 UTC [70] LOG:  statement: 
+   2026-12-31 03:17:27.238 UTC [70] LOG:  statement: BEGIN
+   2026-12-31 03:17:27.239 UTC [70] LOG:  execute S_2: select exists (select 1 from identity.roles where upper(code) = upper($1))
+   2026-12-31 03:17:27.240 UTC [70] LOG:  execute S_1: ROLLBACK
+   2026-12-31 03:17:28.748 UTC [62] LOG:  statement: 

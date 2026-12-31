@@ -1,0 +1,106 @@
+ok  race same n=2 round=0 statuses={201: 1, 409: 1}
+ok  race same n=2 round=1 statuses={201: 1, 409: 1}
+ok  race same n=2 round=2 statuses={201: 1, 409: 1}
+ok  race same n=4 round=0 statuses={201: 1, 409: 3}
+ok  race same n=4 round=1 statuses={201: 1, 409: 3}
+ok  race same n=4 round=2 statuses={201: 1, 409: 3}
+ok  race same n=8 round=0 statuses={201: 1, 409: 7}
+ok  race same n=8 round=1 statuses={201: 1, 409: 7}
+ok  race same n=8 round=2 statuses={201: 1, 409: 7}
+ok  race same n=16 round=0 statuses={201: 1, 409: 15}
+ok  race same n=16 round=1 statuses={201: 1, 409: 15}
+ok  race same n=16 round=2 statuses={201: 1, 409: 15}
+ok  race same n=16 round=0 statuses={201: 1, 409: 15}
+ok  race same n=16 round=1 statuses={201: 1, 409: 15}
+ok  race same n=16 round=2 statuses={201: 1, 409: 15}
+ok  race same n=16 round=0 statuses={201: 1, 409: 15}
+ok  race same n=16 round=1 statuses={201: 1, 409: 15}
+ok  race same n=16 round=2 statuses={201: 1, 409: 15}
+ok  race case-variants n=2 round=0 statuses={201: 1, 409: 1}
+ok  race case-variants n=2 round=1 statuses={201: 1, 409: 1}
+ok  race case-variants n=2 round=2 statuses={201: 1, 409: 1}
+ok  race case-variants n=4 round=0 statuses={201: 1, 409: 3}
+ok  race case-variants n=4 round=1 statuses={201: 1, 409: 3}
+ok  race case-variants n=4 round=2 statuses={201: 1, 409: 3}
+ok  race case-variants n=8 round=0 statuses={201: 1, 409: 7}
+ok  race case-variants n=8 round=1 statuses={201: 1, 409: 7}
+ok  race case-variants n=8 round=2 statuses={201: 1, 409: 7}
+ok  race case-variants n=16 round=0 statuses={201: 1, 409: 15}
+ok  race case-variants n=16 round=1 statuses={201: 1, 409: 15}
+ok  race case-variants n=16 round=2 statuses={201: 1, 409: 15}
+ok  race case-variants n=16 round=0 statuses={201: 1, 409: 15}
+ok  race case-variants n=16 round=1 statuses={201: 1, 409: 15}
+ok  race case-variants n=16 round=2 statuses={201: 1, 409: 15}
+ok  race case-variants n=16 round=0 statuses={201: 1, 409: 15}
+ok  race case-variants n=16 round=1 statuses={201: 1, 409: 15}
+ok  race case-variants n=16 round=2 statuses={201: 1, 409: 15}
+ok  race padded-variants n=2 round=0 statuses={201: 1, 409: 1}
+ok  race padded-variants n=2 round=1 statuses={201: 1, 409: 1}
+ok  race padded-variants n=2 round=2 statuses={201: 1, 409: 1}
+ok  race padded-variants n=4 round=0 statuses={201: 1, 409: 3}
+ok  race padded-variants n=4 round=1 statuses={201: 1, 409: 3}
+ok  race padded-variants n=4 round=2 statuses={201: 1, 409: 3}
+ok  race padded-variants n=8 round=0 statuses={201: 1, 409: 7}
+ok  race padded-variants n=8 round=1 statuses={201: 1, 409: 7}
+ok  race padded-variants n=8 round=2 statuses={201: 1, 409: 7}
+ok  race padded-variants n=16 round=0 statuses={201: 1, 409: 15}
+ok  race padded-variants n=16 round=1 statuses={201: 1, 409: 15}
+ok  race padded-variants n=16 round=2 statuses={201: 1, 409: 15}
+ok  race padded-variants n=16 round=0 statuses={201: 1, 409: 15}
+ok  race padded-variants n=16 round=1 statuses={201: 1, 409: 15}
+ok  race padded-variants n=16 round=2 statuses={201: 1, 409: 15}
+ok  race padded-variants n=16 round=0 statuses={201: 1, 409: 15}
+ok  race padded-variants n=16 round=1 statuses={201: 1, 409: 15}
+ok  race padded-variants n=16 round=2 statuses={201: 1, 409: 15}
+PASS XC-20 race: 54 rounds (same/case/padded, 2-16 threads): always exactly one 201, rest 409, no 5xx, 1 role, 1 audit | bad=[]
+PASS QA-11 16 parallel distinct codes -> all 201 | [201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201]
+PASS XC-22 trigger on audit insert: 500 envelope, no leak | 500 INTERNAL_SERVER_ERROR body={"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-31T02:40:47.656Z"}
+PASS XC-22 trigger on audit insert: rollback (no role, no audit, counts unchanged) | roles 129->129 events 126->126
+PASS XC-22 after dropping audit insert trigger: same code -> 201 | 201
+PASS XC-22 trigger on role insert: 500 envelope, no leak | 500 INTERNAL_SERVER_ERROR body={"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Đã xảy ra lỗi hệ thống, vui lòng thử lại sau","details":{}},"timestamp":"2026-12-31T02:40:48.006Z"}
+PASS XC-22 trigger on role insert: rollback (no role, no audit, counts unchanged) | roles 130->130 events 127->127
+PASS XC-22 after dropping role insert trigger: same code -> 201 | 201
+PASS XC-22 AFTER-insert role trigger failure -> 500, rollback | 500
+PASS QA-12 race with failing audit trigger: no 2xx, no rows | [500, 500, 500, 500, 500, 500, 500, 500]
+PASS QA-12 after cleanup -> 201 | 201
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+PASS XC-28 no token: 0 statements touching roles/audit | stmts=0
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+PASS XC-28 garbage token: 0 statements touching roles/audit | stmts=0
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+PASS XC-28 STAFF 403: 0 statements touching roles/audit | stmts=0
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+PASS XC-28 CUSTOMER 403: 0 statements touching roles/audit | stmts=0
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+PASS XC-28 role:read only 403: 0 statements touching roles/audit | stmts=0
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+PASS XC-28 no header: 0 statements touching roles/audit | stmts=0
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+PASS XC-28 405 PUT admin: 0 statements touching roles/audit | stmts=0
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+PASS XC-28 ADMIN broken json 400: 0 statements touching roles/audit | stmts=0
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+PASS XC-28 ADMIN validation 400: 0 statements touching roles/audit | stmts=0
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+PASS XC-28 ADMIN unsupported 400: 0 statements touching roles/audit | stmts=0
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+PASS XC-28 ADMIN wrong type 400: 0 statements touching roles/audit | stmts=0
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+PASS QA-13 successful create statements recorded (see run2-pgstmts.txt) | stmts=6
+/private/tmp/claude-502/-Users-nguyenngocbang-Main-vibecode-shopsphere-management/4c681eef-59d7-4a13-8a9c-76e34272312d/scratchpad/qa44/s/run2.py:60: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t0=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"); T.sleep(1.1); fn(); T.sleep(1.5)
+FAIL XC-15 409 path writes nothing (no insert statements) | stmts=10
+
+SUMMARY 23 pass 1 fail
