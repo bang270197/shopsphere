@@ -51,4 +51,20 @@ class RoleBehaviorTest {
         assertThatThrownBy(() -> role.updateDetails(null, "x")).isInstanceOf(NullPointerException.class);
         assertThat(role.getName()).isEqualTo("Hỗ trợ");
     }
+
+    /** 0045: rename và changeDescription đổi đúng (null xóa mô tả); code, system, assignable giữ nguyên; rename không nhận null. */
+    @Test
+    void renameAndChangeDescription() {
+        Role role = new Role("SUPPORT", "Hỗ trợ", "Mô tả", false, true);
+
+        role.rename("Tên mới");
+        role.changeDescription(null);
+
+        assertThat(role.getName()).isEqualTo("Tên mới");
+        assertThat(role.getDescription()).isNull();
+        assertThat(role.getCode()).isEqualTo("SUPPORT");
+        assertThat(role.isSystem()).isFalse();
+        assertThat(role.isAssignable()).isTrue();
+        assertThatThrownBy(() -> role.rename(null)).isInstanceOf(NullPointerException.class);
+    }
 }

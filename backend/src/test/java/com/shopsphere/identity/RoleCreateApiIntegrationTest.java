@@ -668,7 +668,7 @@ class RoleCreateApiIntegrationTest {
         assertThat(roleCount()).isEqualTo(3);
     }
 
-    /** XC-33: GET vẫn cần role:read (role:manage một mình → 403); /roles/{id} vẫn bị chặn với mọi method (kể cả id vừa tạo). */
+    /** XC-33: GET vẫn cần role:read (role:manage một mình → 403); /roles/{id}/x (nhiều tầng) vẫn bị chặn với mọi method. */
     @Test
     void getAndDeeperPathsKeepTheirRules() throws Exception {
         String id = json(create(body("DEEPER", "n"))).path("data").path("id").asText();
@@ -676,7 +676,7 @@ class RoleCreateApiIntegrationTest {
         assertError(RealHttp.send(port, "GET", ROLES, bearer(token("role:manage")), null), 403, ErrorCode.FORBIDDEN);
         assertThat(RealHttp.send(port, "GET", ROLES, bearer(token("role:read")), null).status()).isEqualTo(200);
         for (String method : List.of("GET", "POST", "PATCH", "DELETE")) {
-            int s = RealHttp.send(port, method, ROLES + "/" + id, bearer(adminToken()), "{}").status();
+            int s = RealHttp.send(port, method, ROLES + "/" + id + "/x", bearer(adminToken()), "{}").status();
             assertThat(s).as(method).isIn(401, 403, 404);
         }
     }

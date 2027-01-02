@@ -146,6 +146,18 @@ curl -i -X POST "http://127.0.0.1:8081/api/v1/roles" -H "Authorization: Bearer $
 # same code again: 409 ROLE_CODE_ALREADY_EXISTS; STAFF/CUSTOMER token: 403 FORBIDDEN; extra field isSystem: 400 UNSUPPORTED_FIELD
 ```
 
+## Update role (ticket 0045, ADR 0031)
+`PATCH /api/v1/roles/{id}` edits `name`, `description` and `isAssignable` of a custom role for an ADMIN (system roles ADMIN/STAFF/CUSTOMER and `code` are immutable). It needs `Authorization: Bearer <access token>` whose `perms` claim contains `role:manage`, `Content-Type: application/json` and `X-Client-Message-Id`. Absent fields keep their value; `description: null` (or blank) clears it; sending the current values is a no-op (`200`, nothing written, no audit). A real change bumps `updated_at` and `version` (migration V8) and writes one `ROLE_UPDATED` audit event in the same transaction; two concurrent edits cannot overwrite each other (the loser gets `409 ROLE_UPDATE_CONFLICT`).
+```shell
+ID="admin01-$(date -u +%Y%m%d%H%M%S)000"
+curl -i -X PATCH "http://127.0.0.1:8081/api/v1/roles/$ROLE_ID" -H "Authorization: Bearer $ADMIN_ACCESS_TOKEN" \
+  -H "X-Client-Message-Id: $ID" -H "Content-Type: application/json" \
+  -d '{"name":"Order Supervisor","description":null,"isAssignable":false}'
+# 200 {"success":true,"data":{"id":"...","code":"ORDER_MANAGER","name":"Order Supervisor","description":null,...,"isAssignable":false,...},...}
+# system role: 403 SYSTEM_ROLE_MODIFICATION_NOT_ALLOWED; unknown id: 404 ROLE_NOT_FOUND; bad id: 400 INVALID_UUID; {} : 400 INVALID_REQUEST;
+# field "code": 400 UNSUPPORTED_FIELD; STAFF/CUSTOMER token: 403 FORBIDDEN; GET/POST/PUT/DELETE /roles/{id}: 405 Allow: PATCH
+```
+
 ## Logging and request correlation (ADR 0018)
 Logs go to the **console** through Log4j2 (code uses Lombok `@Log4j2`; there is no Logback). One line looks like:
 

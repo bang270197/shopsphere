@@ -4,6 +4,8 @@ import com.shopsphere.common.persistence.SoftDeletableAuditableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.SQLRestriction;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -21,6 +23,7 @@ import lombok.NonNull;
 @Entity
 @Table(schema = "identity", name = "roles")
 @SQLRestriction("deleted_at IS NULL")
+@DynamicUpdate
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Role extends SoftDeletableAuditableEntity {
@@ -45,6 +48,15 @@ public class Role extends SoftDeletableAuditableEntity {
     @Column(name = "is_assignable", nullable = false)
     private boolean assignable;
 
+    /**
+     * Số phiên bản cho khóa lạc quan (cột {@code version}, migration V8, ticket 0045): JPA tăng mỗi lần ghi thật; ghi từ trạng thái
+     * cũ → {@code ObjectOptimisticLockingFailureException}. Không bao giờ ra response. {@code @DynamicUpdate} để UPDATE chỉ chứa cột đổi
+     * (không ghi đè {@code deleted_at} do transaction khác vừa đặt).
+     */
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
     /** Tạo vai trò mới; {@code code} và {@code name} bắt buộc, {@code description} có thể null. */
     public Role(@NonNull String code, @NonNull String name, String description, boolean system, boolean assignable) {
         this.code = code;
@@ -62,6 +74,16 @@ public class Role extends SoftDeletableAuditableEntity {
     /** Đổi tên hiển thị và mô tả (không đổi mã, không đổi cờ hệ thống). */
     public void updateDetails(@NonNull String name, String description) {
         this.name = name;
+        this.description = description;
+    }
+
+    /** Đổi tên hiển thị (ticket 0045); không đổi mã, không đổi cờ hệ thống. */
+    public void rename(@NonNull String name) {
+        this.name = name;
+    }
+
+    /** Đổi mô tả (ticket 0045); {@code null} xóa mô tả. */
+    public void changeDescription(String description) {
         this.description = description;
     }
 

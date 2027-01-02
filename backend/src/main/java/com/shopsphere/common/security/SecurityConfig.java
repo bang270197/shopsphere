@@ -55,6 +55,9 @@ public class SecurityConfig {
     /** Danh sách vai trò: chỉ GET, cần Bearer và quyền {@code role:read} trong claim {@code perms} (ticket 0043, ADR 0029); đúng một đoạn, không có {@code /roles/*}. */
     private static final String ROLES_PATH = "/api/v1/roles";
 
+    /** Vai trò theo id: đúng một đoạn sau {@code /roles}; chỉ PATCH có handler (ticket 0045, ADR 0031 điểm 10), {@code /roles/x/y} vẫn denyAll. */
+    private static final String ROLE_DETAIL_PATH = "/api/v1/roles/*";
+
     /** Mã quyền xem vai trò (khớp {@code PermissionCode.ROLE_READ}); mở mọi method để method sai ra 405 + Allow: GET sau 401, 403. */
     private static final String ROLE_READ_AUTHORITY = "role:read";
 
@@ -117,9 +120,13 @@ public class SecurityConfig {
                         // Danh sách vai trò (ticket 0043): mọi method qua Bearer + role:read rồi Spring MVC trả 405 + Allow: GET cho
                         // method không có handler (401 → 403 → 405). Chỉ kiểm permission, không kiểm thêm role ADMIN (ADR 0029 điểm 2).
                         // Tạo vai trò (ticket 0044): POST cần role:manage, khai báo TRƯỚC dòng chung; method khác vẫn role:read rồi
-                        // 405 Allow: GET, POST. /roles/{id} vẫn denyAll (chưa có API chi tiết).
+                        // 405 Allow: GET, POST. /roles/{id}: xem ngay bên dưới (ticket 0045).
                         .requestMatchers(HttpMethod.POST, ROLES_PATH).hasAuthority(ROLE_MANAGE_AUTHORITY)
                         .requestMatchers(ROLES_PATH).hasAuthority(ROLE_READ_AUTHORITY)
+                        // Sửa vai trò (ticket 0045): PATCH /roles/{id} cần role:manage; method khác trên /roles/{id} cần role:read rồi
+                        // 405 Allow: PATCH (401 → 403 → 405). Đoạn nhiều tầng (/roles/x/y) không khớp mẫu nào → denyAll.
+                        .requestMatchers(HttpMethod.PATCH, ROLE_DETAIL_PATH).hasAuthority(ROLE_MANAGE_AUTHORITY)
+                        .requestMatchers(ROLE_DETAIL_PATH).hasAuthority(ROLE_READ_AUTHORITY)
                         .anyRequest().denyAll())
                 .addFilterBefore(new BearerAuthenticationFilter(verifier,
                         new OrRequestMatcher(
@@ -128,7 +135,8 @@ public class SecurityConfig {
                                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, CHANGE_PASSWORD_PATH),
                                 PathPatternRequestMatcher.withDefaults().matcher(USERS_PATH),
                                 PathPatternRequestMatcher.withDefaults().matcher(USER_DETAIL_PATH),
-                                PathPatternRequestMatcher.withDefaults().matcher(ROLES_PATH)),
+                                PathPatternRequestMatcher.withDefaults().matcher(ROLES_PATH),
+                                PathPatternRequestMatcher.withDefaults().matcher(ROLE_DETAIL_PATH)),
                         entryPoint), AuthorizationFilter.class)
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(entryPoint)

@@ -84,7 +84,7 @@ public enum ErrorCode {
      * Chi tiết user: {@code id} trên đường dẫn không đúng định dạng UUID (ticket 0039, ADR 0025 điểm 1). Đứng sau
      * {@link #VALIDATION_ERROR} để 400 của framework vẫn quy về {@code VALIDATION_ERROR}; thông điệp không echo giá trị gửi lên.
      */
-    INVALID_UUID("INVALID_UUID", HttpStatus.BAD_REQUEST, "Mã người dùng không đúng định dạng UUID"),
+    INVALID_UUID("INVALID_UUID", HttpStatus.BAD_REQUEST, "Mã định danh không đúng định dạng UUID"),
     /** Phương thức HTTP không được hỗ trợ cho đường dẫn này. */
     METHOD_NOT_ALLOWED("METHOD_NOT_ALLOWED", HttpStatus.METHOD_NOT_ALLOWED,
             "Phương thức HTTP không được hỗ trợ cho đường dẫn này"),
@@ -162,7 +162,15 @@ public enum ErrorCode {
      * Tạo vai trò (ticket 0044, ADR 0030 điểm 2): mã trùng vai trò hiện có, đã xóa mềm hay vai trò hệ thống (không phân biệt
      * hoa/thường). Thông điệp không chứa lại giá trị {@code code} đã gửi.
      */
-    ROLE_CODE_ALREADY_EXISTS("ROLE_CODE_ALREADY_EXISTS", HttpStatus.CONFLICT, "Mã vai trò đã tồn tại hoặc từng được sử dụng");
+    ROLE_CODE_ALREADY_EXISTS("ROLE_CODE_ALREADY_EXISTS", HttpStatus.CONFLICT, "Mã vai trò đã tồn tại hoặc từng được sử dụng"),
+    /** Sửa vai trò (ticket 0045, ADR 0031 điểm 2): vai trò không tồn tại hoặc đã xóa mềm. Thông điệp không echo id. */
+    ROLE_NOT_FOUND("ROLE_NOT_FOUND", HttpStatus.NOT_FOUND, "Không tìm thấy vai trò"),
+    /** Sửa vai trò (ticket 0045): vai trò hệ thống (ADMIN, STAFF, CUSTOMER) bất biến qua API này. */
+    SYSTEM_ROLE_MODIFICATION_NOT_ALLOWED("SYSTEM_ROLE_MODIFICATION_NOT_ALLOWED", HttpStatus.FORBIDDEN,
+            "Không được sửa vai trò hệ thống"),
+    /** Sửa vai trò (ticket 0045, ADR 0031 điểm 8): vai trò vừa bị request khác sửa (khóa lạc quan); client tải lại rồi gọi lại. */
+    ROLE_UPDATE_CONFLICT("ROLE_UPDATE_CONFLICT", HttpStatus.CONFLICT,
+            "Vai trò vừa được một yêu cầu khác thay đổi, vui lòng tải lại và thử lại");
 
     /** Mã chuỗi ổn định trả về trong {@code error.code} (luôn trùng tên enum). */
     private final String code;

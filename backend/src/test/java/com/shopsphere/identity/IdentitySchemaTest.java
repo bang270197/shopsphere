@@ -104,9 +104,9 @@ class IdentitySchemaTest {
                 String.class, roleCode);
     }
 
-    /** TC-01 (0026, 0027): đúng 7 bảng (6 bảng cũ và refresh_tokens); Flyway đã áp V1 đến V6 thành công. */
+    /** TC-01 (0026, 0027): đúng 7 bảng (6 bảng cũ và refresh_tokens); Flyway đã áp V1 đến V8 thành công. */
     @Test
-    void createsExactlySevenTablesAndFlywayAppliedV1ToV7() {
+    void createsExactlySevenTablesAndFlywayAppliedV1ToV8() {
         List<String> tables = jdbc.queryForList(
                 "select table_name from information_schema.tables "
                         + "where table_schema = 'identity' and table_type = 'BASE TABLE' "
@@ -115,7 +115,7 @@ class IdentitySchemaTest {
         assertThat(tables).containsExactlyInAnyOrderElementsOf(SEVEN_TABLES);
         List<String> versions = jdbc.queryForList(
                 "select version from flyway_schema_history where success order by installed_rank", String.class);
-        assertThat(versions).containsExactly("1", "2", "3", "4", "5", "6", "7");
+        assertThat(versions).containsExactly("1", "2", "3", "4", "5", "6", "7", "8");
     }
 
     /** TC-02: cột id của cả 7 bảng đều là uuid. */

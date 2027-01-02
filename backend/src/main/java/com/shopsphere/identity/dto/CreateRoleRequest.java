@@ -48,7 +48,7 @@ public record CreateRoleRequest(String code, String name, String description) {
 
     private static final int MAX_ECHOED_FIELDS = 10;
 
-    private static final String CONTROL_CHARACTERS = "Không được chứa ký tự điều khiển (kể cả ký tự NUL)";
+    static final String CONTROL_CHARACTERS = "Không được chứa ký tự điều khiển (kể cả ký tự NUL)";
 
     private static final String REQUIRED = ErrorCode.FIELD_REQUIRED.getMessage();
 
@@ -164,7 +164,7 @@ public record CreateRoleRequest(String code, String name, String description) {
      * Có ký tự điều khiển C0 (U+0000 đến U+001F) ngoài tab, xuống dòng, CR, hoặc DEL (U+007F). NUL bị Postgres từ chối khi ghi
      * (sẽ thành 500) nên phải chặn sớm thành {@code VALIDATION_ERROR}.
      */
-    private static boolean hasControlCharacter(String value) {
+    static boolean hasControlCharacter(String value) {
         return value.chars().anyMatch(c -> (c < 0x20 && c != '\t' && c != '\n' && c != '\r') || c == 0x7F);
     }
 

@@ -4,12 +4,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.shopsphere.common.api.ApiResponse;
 import com.shopsphere.common.api.ApiVersion;
 import com.shopsphere.common.api.BaseController;
+import com.shopsphere.common.api.StrictUuid;
 import com.shopsphere.common.logging.CorrelationKeys;
 import com.shopsphere.identity.dto.ClientContext;
 import com.shopsphere.identity.dto.CreateRoleRequest;
 import com.shopsphere.identity.dto.RoleResponse;
+import com.shopsphere.identity.dto.UpdateRoleRequest;
 import com.shopsphere.identity.service.RoleCreateService;
 import com.shopsphere.identity.service.RoleListService;
+import com.shopsphere.identity.service.RoleUpdateService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.List;
@@ -25,13 +28,15 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Quản lý vai trò cho ADMIN: danh sách (ticket 0043, ADR 0029) và tạo vai trò tùy chỉnh (ticket 0044, ADR 0030). Đường dẫn khai báo không có tiền tố;
+ * Quản lý vai trò cho ADMIN: danh sách (ticket 0043, ADR 0029) tạo vai trò tùy chỉnh (ticket 0044, ADR 0030) và sửa vai trò tùy chỉnh (ticket 0045, ADR 0031). Đường dẫn khai báo không có tiền tố;
  * {@code ApiPrefixConfig} thêm {@code /api/v1}. Controller chỉ nhận request và gọi service (ADR 0010).
  */
 @RestController
@@ -43,6 +48,7 @@ public class RoleController extends BaseController {
 
     RoleListService roleListService;
     RoleCreateService roleCreateService;
+    RoleUpdateService roleUpdateService;
     ObjectMapper objectMapper;
 
     /**
@@ -85,6 +91,36 @@ public class RoleController extends BaseController {
                     new ClientContext(http.getRemoteAddr(), http.getHeader("User-Agent"), clientMessageId));
             return ResponseEntity.status(HttpStatus.CREATED)
                     .location(URI.create("/api/v1/roles/" + data.id()))
+                    .header(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue())
+                    .body(success(data).getBody());
+        } finally {
+            ThreadContext.remove(CorrelationKeys.MDC_USER_ID);
+        }
+    }
+
+    /**
+     * Sửa {@code name}, {@code description}, {@code isAssignable} của một vai trò tùy chỉnh (PATCH: trường vắng giữ nguyên). Cần access
+     * token Bearer có quyền {@code role:manage} (kiểm ở {@code SecurityConfig} bằng claim {@code perms}; không kiểm thêm role ADMIN,
+     * ADR 0031 điểm 3). Thứ tự lỗi (ADR 0031 điểm 4, khác {@code PATCH /users}): 400 {@code CLIENT_MESSAGE_ID_INVALID} → 401 →
+     * 403 {@code FORBIDDEN} → {@code INVALID_UUID} → body ({@code INVALID_REQUEST}, {@code UNSUPPORTED_FIELD},
+     * {@code VALIDATION_ERROR}) → {@code ROLE_NOT_FOUND} → {@code SYSTEM_ROLE_MODIFICATION_NOT_ALLOWED} → transaction (no-op, cập nhật
+     * với khóa lạc quan, {@code ROLE_UPDATE_CONFLICT}). Body đọc dưới dạng byte thô ({@link UpdateRoleRequest#parse}); {@code Content-Type}
+     * khác JSON → 415. Trả {@link RoleResponse} (không trả entity), {@code Cache-Control: no-store}. Người gọi lấy từ {@code sub}
+     * (không từ client) và được đặt vào MDC, dọn trong {@code finally}.
+     */
+    @PatchMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApiResponse<RoleResponse>> update(@PathVariable("id") String id,
+            @RequestBody(required = false) byte[] body, @AuthenticationPrincipal(errorOnInvalidType = true) UUID userId,
+            HttpServletRequest http) {
+        try {
+            ThreadContext.put(CorrelationKeys.MDC_USER_ID, userId.toString());
+            UUID roleId = StrictUuid.parse(id);
+            UpdateRoleRequest request = UpdateRoleRequest.parse(body, objectMapper);
+            roleUpdateService.requireUpdatable(roleId);
+            String clientMessageId = (String) http.getAttribute(CorrelationKeys.CLIENT_MESSAGE_ID_ATTRIBUTE);
+            RoleResponse data = roleUpdateService.update(userId, roleId, request,
+                    new ClientContext(http.getRemoteAddr(), http.getHeader("User-Agent"), clientMessageId));
+            return ResponseEntity.ok()
                     .header(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue())
                     .body(success(data).getBody());
         } finally {

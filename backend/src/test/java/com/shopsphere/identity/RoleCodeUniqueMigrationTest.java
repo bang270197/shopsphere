@@ -62,7 +62,7 @@ class RoleCodeUniqueMigrationTest {
     void freshDatabaseHasUnconditionalUpperIndex() throws Exception {
         Db db = newDatabase();
 
-        db.flyway("latest").migrate();
+        db.flyway("7").migrate();
 
         assertThat(indexDef(db.jdbc, "uq_roles_code")).contains("CREATE UNIQUE INDEX").contains("upper((code)::text)")
                 .doesNotContain("WHERE");
@@ -88,7 +88,7 @@ class RoleCodeUniqueMigrationTest {
         int permissions = jdbc.queryForObject("select count(*) from identity.role_permissions", Integer.class);
         assertThat(indexDef(jdbc, "ux_roles_code")).contains("WHERE");
 
-        db.flyway("latest").migrate();
+        db.flyway("7").migrate();
 
         assertThat(checksums(jdbc)).isEqualTo(before).hasSize(6);
         assertThat(jdbc.queryForObject("select count(*) from identity.roles", Integer.class)).isEqualTo(5);
@@ -102,8 +102,8 @@ class RoleCodeUniqueMigrationTest {
         assertThatThrownBy(() -> jdbc.update("insert into identity.roles (code, name) values ('Old_Role', 'x')"))
                 .isInstanceOf(DuplicateKeyException.class).hasMessageContaining("uq_roles_code");
 
-        db.flyway("latest").migrate();
-        assertThat(db.flyway("latest").info().applied()).hasSize(7);
+        db.flyway("7").migrate();
+        assertThat(db.flyway("7").info().applied()).hasSize(7);
         assertThat(indexDef(jdbc, "uq_roles_code")).isNotNull();
         assertThat(jdbc.queryForObject("select count(*) from identity.roles", Integer.class)).isEqualTo(5);
     }
@@ -112,7 +112,7 @@ class RoleCodeUniqueMigrationTest {
     @Test
     void scriptItselfIsIdempotent() throws Exception {
         Db db = newDatabase();
-        db.flyway("latest").migrate();
+        db.flyway("7").migrate();
         String sql = new String(getClass().getResourceAsStream("/db/migration/V7__identity_role_code_unique.sql").readAllBytes(),
                 java.nio.charset.StandardCharsets.UTF_8);
 
@@ -131,7 +131,7 @@ class RoleCodeUniqueMigrationTest {
         jdbc.update("insert into identity.roles (code, name, is_system, deleted_at) values ('Support', 'Cũ', false, now())");
         jdbc.update("insert into identity.roles (code, name, is_system) values ('SUPPORT', 'Mới', false)");
 
-        assertThatThrownBy(() -> db.flyway("latest").migrate()).hasMessageContaining("V7")
+        assertThatThrownBy(() -> db.flyway("7").migrate()).hasMessageContaining("V7")
                 .hasMessageContaining("khac hoa/thuong");
 
         assertThat(jdbc.queryForObject("select count(*) from identity.roles where upper(code) = 'SUPPORT'", Integer.class)).isEqualTo(2);

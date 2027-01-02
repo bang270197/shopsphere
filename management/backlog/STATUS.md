@@ -10,6 +10,7 @@
 
 | ID | Title | Priority | Status | Agents |
 |----|-------|----------|--------|--------|
+| [0045](0045-identity-update-role-api.md) | Identity — API sửa role `PATCH /api/v1/roles/{id}` (+ migration V8 cột `version`), ADR 0031 | High | `java-api` xong (1791 test xanh); chờ `qa` | java-api, qa |
 | [0037](0037-frontend-api-client-correlation-captcha.md) | Frontend — API client gửi `X-Client-Message-Id`, hiện mã tham chiếu khi lỗi, CAPTCHA ở login | High | Ghi nhớ, làm sau (Owner chốt 2026-12-28) | app |
 | [0036](0036-identity-auth-rate-limiting.md) | Identity — rate limiting cho API auth (429 + `Retry-After`) | Medium | Ghi nhớ, làm sau (Owner chốt 2026-12-28); chi tiết ở `decisions/CANDIDATES.md` | java-api |
 

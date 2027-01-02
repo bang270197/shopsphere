@@ -12,6 +12,9 @@ import org.springframework.data.repository.query.Param;
 /** Truy cập bảng {@code roles}; chỉ trả vai trò chưa xóa mềm. */
 public interface RoleRepository extends JpaRepository<Role, UUID> {
 
+    /** Tìm vai trò chưa xóa theo id (ticket 0045: sửa vai trò; xóa mềm → rỗng → 404). */
+    Optional<Role> findByIdAndDeletedAtIsNull(UUID id);
+
     /** Tìm vai trò chưa xóa theo mã (CUSTOMER, STAFF, ADMIN...). */
     Optional<Role> findByCodeAndDeletedAtIsNull(String code);
 

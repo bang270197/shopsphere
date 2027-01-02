@@ -27,6 +27,7 @@ import com.shopsphere.identity.service.CaptchaService;
 import com.shopsphere.identity.service.JwtTokenService;
 import com.shopsphere.identity.service.RoleCreateService;
 import com.shopsphere.identity.service.RoleListService;
+import com.shopsphere.identity.service.RoleUpdateService;
 import com.shopsphere.identity.service.UserDeleteService;
 import com.shopsphere.identity.service.UserDetailService;
 import com.shopsphere.identity.service.UserListService;
@@ -79,6 +80,7 @@ class RoleListSecurityTest {
     @MockitoBean UserDeleteService userDeleteService;
     @MockitoBean RoleListService roleListService;
     @MockitoBean RoleCreateService roleCreateService;
+    @MockitoBean RoleUpdateService roleUpdateService;
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
@@ -205,12 +207,12 @@ class RoleListSecurityTest {
         verify(roleListService, never()).list();
     }
 
-    /** Đường dẫn sâu hơn (/roles/{id}, /roles/x/y) không có route: không bao giờ chạm service, không 200/405. */
+    /** Đường dẫn nhiều tầng (/roles/x/y, /roles/{id}/x; /roles/{id} có từ 0045) không có route: không bao giờ chạm service, không 200/405. */
     @Test
     void deeperPathsAreDenied() throws Exception {
         String token = bearer(List.of("role:read", "role:manage"));
         for (HttpMethod method : List.of(HttpMethod.GET, HttpMethod.POST, HttpMethod.PATCH, HttpMethod.DELETE)) {
-            for (String path : new String[] {ROLES + "/" + UUID.randomUUID(), ROLES + "/x/y"}) {
+            for (String path : new String[] {ROLES + "/" + UUID.randomUUID() + "/x", ROLES + "/x/y"}) {
                 assertThat(call(method, path, token).getResponse().getStatus()).as(method + " " + path).isIn(401, 403, 404);
             }
         }

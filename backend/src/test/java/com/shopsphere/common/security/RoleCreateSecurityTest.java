@@ -28,6 +28,7 @@ import com.shopsphere.identity.service.CaptchaService;
 import com.shopsphere.identity.service.JwtTokenService;
 import com.shopsphere.identity.service.RoleCreateService;
 import com.shopsphere.identity.service.RoleListService;
+import com.shopsphere.identity.service.RoleUpdateService;
 import com.shopsphere.identity.service.UserDeleteService;
 import com.shopsphere.identity.service.UserDetailService;
 import com.shopsphere.identity.service.UserListService;
@@ -78,6 +79,7 @@ class RoleCreateSecurityTest {
     @MockitoBean UserDeleteService userDeleteService;
     @MockitoBean RoleListService roleListService;
     @MockitoBean RoleCreateService roleCreateService;
+    @MockitoBean RoleUpdateService roleUpdateService;
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
@@ -253,12 +255,12 @@ class RoleCreateSecurityTest {
         assertThat(call(HttpMethod.GET, ROLES, bearer(List.of("role:read")), null).getResponse().getStatus()).isEqualTo(200);
     }
 
-    /** XC-33: /roles/{id} (mọi method) vẫn bị chặn, không chạm service. */
+    /** XC-33 (cập nhật ở 0045): đoạn nhiều tầng /roles/{id}/x (mọi method) vẫn bị chặn, không chạm service. */
     @Test
     void deeperPathsAreStillDenied() throws Exception {
         String token = bearer(List.of("role:read", "role:manage"));
         for (HttpMethod method : List.of(HttpMethod.GET, HttpMethod.POST, HttpMethod.PATCH, HttpMethod.DELETE)) {
-            assertThat(call(method, ROLES + "/" + ROLE_ID, token, null).getResponse().getStatus()).as(method.name()).isIn(401, 403, 404);
+            assertThat(call(method, ROLES + "/" + ROLE_ID + "/x", token, null).getResponse().getStatus()).as(method.name()).isIn(401, 403, 404);
         }
         verify(roleCreateService, never()).create(any(), any(), any());
     }

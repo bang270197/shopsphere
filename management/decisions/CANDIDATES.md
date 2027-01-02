@@ -141,3 +141,10 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - **Thiếu `Content-Type: application/json`** ra 415 hoặc 400 (như `PATCH /users`).
 - **`code` kiểm trên giá trị gốc rồi mới UPPERCASE** để ký tự Unicode (`ß`, `ı`) không thành ASCII hợp lệ.
 - **QA 0044:** ký tự NUL/điều khiển có thể gây 500 ở các API ghi khác (`PATCH /users` username/email/…), chưa kiểm; kiểm bằng ca chuẩn "NUL/C0/DEL" cho mọi trường chuỗi tự do. C1 (U+0080..9F) vẫn được nhận. Bộ hồi quy 0043 bản gốc (`run1/run2`) lỗi thời sau ADR 0030, dùng bản cập nhật trong `docs/backlog-0044-identity-create-role/qa-evidence/regression/`.
+
+## Ghi lại từ ticket 0045 (`PATCH /roles/{id}`, ADR 0031; làm sau)
+- **API xóa mềm role sau này phải tăng `version`**, nếu không một PATCH đang chạy có thể cập nhật dòng vừa bị xóa mềm (ghi ở conventions 10H).
+- **`ROLE_UPDATE_CONFLICT`** dùng thông điệp tiếng Việt, khác ví dụ tiếng Anh trong design 6.1.
+- **`strip()` của Java cắt cả U+001C–U+001F ở hai đầu** (bị bỏ chứ không 400; giữa chuỗi vẫn chặn), giống 0044.
+- **Version trong request (`If-Match`)**: hiện khóa lạc quan chỉ bảo vệ hai request chồng nhau; thêm version từ client nếu cần chống ghi từ trạng thái cũ.
+- **File design `design-update-role.md` bị cắt cuối mục 11**; nhờ Owner bổ sung nếu có tiêu chí còn thiếu.
