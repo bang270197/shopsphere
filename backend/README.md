@@ -155,7 +155,17 @@ curl -i -X PATCH "http://127.0.0.1:8081/api/v1/roles/$ROLE_ID" -H "Authorization
   -d '{"name":"Order Supervisor","description":null,"isAssignable":false}'
 # 200 {"success":true,"data":{"id":"...","code":"ORDER_MANAGER","name":"Order Supervisor","description":null,...,"isAssignable":false,...},...}
 # system role: 403 SYSTEM_ROLE_MODIFICATION_NOT_ALLOWED; unknown id: 404 ROLE_NOT_FOUND; bad id: 400 INVALID_UUID; {} : 400 INVALID_REQUEST;
-# field "code": 400 UNSUPPORTED_FIELD; STAFF/CUSTOMER token: 403 FORBIDDEN; GET/POST/PUT/DELETE /roles/{id}: 405 Allow: PATCH
+# field "code": 400 UNSUPPORTED_FIELD; STAFF/CUSTOMER token: 403 FORBIDDEN; GET/POST/PUT /roles/{id}: 405 Allow: PATCH, DELETE
+```
+
+## Delete role (ticket 0046, ADR 0032)
+`DELETE /api/v1/roles/{id}` soft-deletes a custom role for an ADMIN (system roles ADMIN/STAFF/CUSTOMER cannot be deleted, even when nobody holds them). It needs `Authorization: Bearer <access token>` whose `perms` claim contains `role:manage` and `X-Client-Message-Id`; the request has **no body** (any byte, even `{}`, is `400 INVALID_REQUEST`). It is refused with `409 ROLE_IN_USE` while any non-deleted user still holds the role (any user status). On success the role gets `deleted_at`/`updated_at` and `version + 1`, its active `role_permissions` are soft-deleted, `user_roles` and `permissions` are untouched, and one `ROLE_DELETED` audit event is written in the same transaction. The role code stays reserved (creating it again is `409 ROLE_CODE_ALREADY_EXISTS`); there is no restore. A second delete is `404 ROLE_NOT_FOUND`; a lock wait longer than 3 s is `409 ROLE_DELETE_CONFLICT`.
+```shell
+ID="admin01-$(date -u +%Y%m%d%H%M%S)000"
+curl -i -X DELETE "http://127.0.0.1:8081/api/v1/roles/$ROLE_ID" -H "Authorization: Bearer $ADMIN_ACCESS_TOKEN" -H "X-Client-Message-Id: $ID"
+# 200 {"success":true,"data":{"id":"...","deleted":true,"deletedAt":"2027-01-02T03:04:05.678Z"},...}
+# held by a user: 409 ROLE_IN_USE; ADMIN/STAFF/CUSTOMER role: 403 SYSTEM_ROLE_DELETION_NOT_ALLOWED; unknown or already deleted: 404 ROLE_NOT_FOUND;
+# bad id: 400 INVALID_UUID; with a body: 400 INVALID_REQUEST; STAFF/CUSTOMER token: 403 FORBIDDEN; DELETE /roles (no id): 405 Allow: GET, POST
 ```
 
 ## Logging and request correlation (ADR 0018)

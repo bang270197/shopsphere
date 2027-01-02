@@ -55,7 +55,7 @@ public class SecurityConfig {
     /** Danh sách vai trò: chỉ GET, cần Bearer và quyền {@code role:read} trong claim {@code perms} (ticket 0043, ADR 0029); đúng một đoạn, không có {@code /roles/*}. */
     private static final String ROLES_PATH = "/api/v1/roles";
 
-    /** Vai trò theo id: đúng một đoạn sau {@code /roles}; chỉ PATCH có handler (ticket 0045, ADR 0031 điểm 10), {@code /roles/x/y} vẫn denyAll. */
+    /** Vai trò theo id: đúng một đoạn sau {@code /roles}; chỉ PATCH và DELETE có handler (ticket 0045, ADR 0031 điểm 10; ticket 0046, ADR 0032 điểm 11), {@code /roles/x/y} vẫn denyAll. */
     private static final String ROLE_DETAIL_PATH = "/api/v1/roles/*";
 
     /** Mã quyền xem vai trò (khớp {@code PermissionCode.ROLE_READ}); mở mọi method để method sai ra 405 + Allow: GET sau 401, 403. */
@@ -126,6 +126,9 @@ public class SecurityConfig {
                         // Sửa vai trò (ticket 0045): PATCH /roles/{id} cần role:manage; method khác trên /roles/{id} cần role:read rồi
                         // 405 Allow: PATCH (401 → 403 → 405). Đoạn nhiều tầng (/roles/x/y) không khớp mẫu nào → denyAll.
                         .requestMatchers(HttpMethod.PATCH, ROLE_DETAIL_PATH).hasAuthority(ROLE_MANAGE_AUTHORITY)
+                        // Xóa mềm vai trò (ticket 0046): DELETE /roles/{id} cũng cần role:manage, khai báo trước dòng chung; method khác
+                        // trên /roles/{id} vẫn role:read rồi 405 Allow: PATCH, DELETE.
+                        .requestMatchers(HttpMethod.DELETE, ROLE_DETAIL_PATH).hasAuthority(ROLE_MANAGE_AUTHORITY)
                         .requestMatchers(ROLE_DETAIL_PATH).hasAuthority(ROLE_READ_AUTHORITY)
                         .anyRequest().denyAll())
                 .addFilterBefore(new BearerAuthenticationFilter(verifier,

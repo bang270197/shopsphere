@@ -170,7 +170,16 @@ public enum ErrorCode {
             "Không được sửa vai trò hệ thống"),
     /** Sửa vai trò (ticket 0045, ADR 0031 điểm 8): vai trò vừa bị request khác sửa (khóa lạc quan); client tải lại rồi gọi lại. */
     ROLE_UPDATE_CONFLICT("ROLE_UPDATE_CONFLICT", HttpStatus.CONFLICT,
-            "Vai trò vừa được một yêu cầu khác thay đổi, vui lòng tải lại và thử lại");
+            "Vai trò vừa được một yêu cầu khác thay đổi, vui lòng tải lại và thử lại"),
+    /** Xóa vai trò (ticket 0046, ADR 0032 điểm 2): vai trò hệ thống (ADMIN, STAFF, CUSTOMER) không bao giờ xóa được, kể cả khi không ai giữ. */
+    SYSTEM_ROLE_DELETION_NOT_ALLOWED("SYSTEM_ROLE_DELETION_NOT_ALLOWED", HttpStatus.FORBIDDEN,
+            "Không được xóa vai trò hệ thống"),
+    /** Xóa vai trò (ticket 0046, ADR 0032 điểm 5): còn người dùng (chưa xóa mềm) đang giữ vai trò; không tự thu hồi. Thông điệp không echo id. */
+    ROLE_IN_USE("ROLE_IN_USE", HttpStatus.CONFLICT,
+            "Vai trò đang được gán cho một hoặc nhiều người dùng nên không thể xóa"),
+    /** Xóa vai trò (ticket 0046, ADR 0032 điểm 2): xung đột đồng thời xác định được (hết thời gian chờ khóa, deadlock, khóa lạc quan); client thử lại. */
+    ROLE_DELETE_CONFLICT("ROLE_DELETE_CONFLICT", HttpStatus.CONFLICT,
+            "Vai trò đang được xử lý bởi một yêu cầu khác, vui lòng thử lại sau");
 
     /** Mã chuỗi ổn định trả về trong {@code error.code} (luôn trùng tên enum). */
     private final String code;

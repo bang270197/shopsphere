@@ -1,11 +1,15 @@
 package com.shopsphere.identity.repository;
 
 import com.shopsphere.identity.domain.Role;
+import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -67,4 +71,36 @@ public interface RoleRepository extends JpaRepository<Role, UUID> {
             order by r.createdAt asc, r.code asc
             """)
     List<RoleSummary> findAllSummaries();
+
+    /**
+     * Tải vai trò chưa xóa mềm và <b>khóa dòng</b> ({@code SELECT ... FOR UPDATE}, {@code PESSIMISTIC_WRITE}) tới hết transaction
+     * (ticket 0046, ADR 0032 điểm 4, 9): đây là khóa chung của Delete và (sau này) Assign role. Request đến sau chờ khóa rồi, ở
+     * {@code READ COMMITTED}, đánh giá lại điều kiện {@code deleted_at IS NULL} nên thấy vai trò đã xóa mềm → rỗng. Phải gọi trong
+     * transaction; đặt {@link #setLocalLockTimeout} trước để thời gian chờ khóa hữu hạn.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from Role r where r.id = :id")
+    Optional<Role> findByIdForUpdate(@Param("id") UUID id);
+
+    /**
+     * Đặt {@code lock_timeout} <b>chỉ cho transaction hiện tại</b> ({@code set_config(..., is_local = true)}); hết thời gian chờ khóa
+     * dòng thì Postgres báo SQLSTATE 55P03 (Spring: {@code PessimisticLockingFailureException}). Hibernate với Postgres bỏ qua gợi ý
+     * {@code jakarta.persistence.lock.timeout} dương, nên dùng cách này. Phải gọi trong transaction, trước khi khóa.
+     *
+     * @param timeout giá trị Postgres hiểu được, ví dụ {@code 3s}
+     * @return giá trị vừa đặt (chỉ để truy vấn có kết quả)
+     */
+    @Query(value = "select set_config('lock_timeout', :timeout, true)", nativeQuery = true)
+    String setLocalLockTimeout(@Param("timeout") String timeout);
+
+    /**
+     * Xóa mềm vai trò (ticket 0046, ADR 0032 điểm 6): đặt {@code deleted_at}, {@code updated_at} <b>cùng một giá trị</b> và tăng
+     * {@code version} (để một PATCH đang chạy nhận {@code ROLE_UPDATE_CONFLICT} thay vì ghi vào dòng đã xóa). Viết native thay vì
+     * sửa entity vì {@code @PreUpdate} của entity đặt {@code updated_at = Instant.now()} và làm lệch {@code deleted_at}. Chỉ xóa
+     * vai trò tùy chỉnh chưa xóa mềm; trả 0 nếu không khớp.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "update identity.roles set deleted_at = :now, updated_at = :now, version = version + 1 "
+            + "where id = :id and deleted_at is null and is_system = false", nativeQuery = true)
+    int softDelete(@Param("id") UUID id, @Param("now") Instant now);
 }

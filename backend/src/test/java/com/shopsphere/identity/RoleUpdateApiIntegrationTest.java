@@ -761,12 +761,12 @@ class RoleUpdateApiIntegrationTest {
         assertError(collection, 405, ErrorCode.METHOD_NOT_ALLOWED);
         assertThat(java.util.Set.of(collection.header("Allow").split(",\\s*"))).containsExactlyInAnyOrder("GET", "POST");
 
-        for (String method : List.of("GET", "POST", "PUT", "DELETE")) {
+        for (String method : List.of("GET", "POST", "PUT")) {
             assertError(RealHttp.send(port, method, ROLES + "/" + id, Map.of("Content-Type", "application/json"), "{}"), 401, ErrorCode.MISSING_ACCESS_TOKEN);
             assertError(RealHttp.send(port, method, ROLES + "/" + id, bearer(token("role:manage")), "{}"), 403, ErrorCode.FORBIDDEN);
             Response r = RealHttp.send(port, method, ROLES + "/" + id, bearer(adminToken()), "{}");
             assertError(r, 405, ErrorCode.METHOD_NOT_ALLOWED);
-            assertThat(java.util.Set.of(r.header("Allow").split(",\\s*"))).containsExactlyInAnyOrder("PATCH");
+            assertThat(java.util.Set.of(r.header("Allow").split(",\\s*"))).containsExactlyInAnyOrder("PATCH", "DELETE");
         }
         for (String method : List.of("GET", "POST", "PATCH", "DELETE")) {
             for (String path : List.of(ROLES + "/" + id + "/x", ROLES + "/x/y")) {

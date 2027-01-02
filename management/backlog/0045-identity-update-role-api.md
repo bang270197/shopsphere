@@ -45,3 +45,11 @@ Theo design + ADR 0031. Tóm tắt:
   6. `PATCH /roles` (không id) vẫn cần `role:read` mới ra 405 `Allow: GET, POST`; token chỉ có `role:manage` ra 403 (như 0044).
   7. Lưu ý kỹ thuật cho test sau: `Mockito.callRealMethod()` trên `@MockitoSpyBean` của repository Spring Data không dùng được (proxy), và `JdbcTemplate` gọi từ luồng request dùng chung kết nối transaction đang chạy (bị rollback theo): giả lập thay đổi "ngoài transaction" phải dùng kết nối JDBC riêng (đã ghi ở coding-conventions 10H).
 - **Harness-delta:** `none` (không đổi workflow/agent/skill/hook; lưu ý chung đã ghi ở coding-conventions 10G/10H: mỗi controller/service mới phải `@MockitoBean` ở mọi `@WebMvcTest` nạp toàn bộ controller, kể cả `SecurityEnvelopeTest`).
+
+### Đóng ticket (PM, 2027-01-02)
+- **Files changed:** xem commit `db5bfa7` (`backend/src/main/.../identity/{controller/RoleController, domain/Role, dto/UpdateRoleRequest, service/RoleUpdateService, service/RoleUpdateWriter}`, `common/{error/ErrorCode, security/SecurityConfig}`, `db/migration/V8__identity_role_version.sql`, test tương ứng).
+- **Verified via:** `sh ./mvnw -B clean verify` BUILD SUCCESS, 1791 test, 0 lỗi (java-api); `curl` thật trên app profile dev (xem Outcome ở trên).
+- **Evidence:** qa chạy HTTP thật trên Postgres 16: 131 đạt / 0 lỗi / 0 bị chặn (133 lần kiểm; 2 lỗi lần đầu là lỗi harness của qa, đạt khi chạy lại); XRU-28 `N/A` (hoãn 0036); XRU-26 và XRU-31 chỉ đạt một phần (phần còn lại do `RoleVersionMigrationTest` và ArchUnit trong `verify` của java-api phủ). Đua ghi 2–16 luồng × 10 vòng: chỉ `200`/`409`, version tăng đúng bằng số `200` và số audit, không mất cập nhật; rollback bằng trigger Postgres; hồi quy 0038–0044 đạt.
+- **Docs:** `docs/backlog-0045-identity-update-role/` (`use-case.md`, `api-design-java-api.md`, `test-cases.md`, `qa-report.md`, `qa-evidence/`).
+- **QA:** PASS 131/0/0 — [qa-report](../docs/backlog-0045-identity-update-role/qa-report.md).
+- **Harness-delta:** none (qa xác nhận không có mâu thuẫn giữa test-cases, use-case và ADR 0031). Ghi nhận cho frontend sau: `409 ROLE_UPDATE_CONFLICT` xảy ra nhiều khi tranh chấp (139/160 ở 16 luồng, kể cả sửa khác trường), cần xử lý tải lại rồi thử lại.

@@ -10,7 +10,6 @@
 
 | ID | Title | Priority | Status | Agents |
 |----|-------|----------|--------|--------|
-| [0045](0045-identity-update-role-api.md) | Identity — API sửa role `PATCH /api/v1/roles/{id}` (+ migration V8 cột `version`), ADR 0031 | High | `java-api` xong (1791 test xanh); chờ `qa` | java-api, qa |
 | [0037](0037-frontend-api-client-correlation-captcha.md) | Frontend — API client gửi `X-Client-Message-Id`, hiện mã tham chiếu khi lỗi, CAPTCHA ở login | High | Ghi nhớ, làm sau (Owner chốt 2026-12-28) | app |
 | [0036](0036-identity-auth-rate-limiting.md) | Identity — rate limiting cho API auth (429 + `Retry-After`) | Medium | Ghi nhớ, làm sau (Owner chốt 2026-12-28); chi tiết ở `decisions/CANDIDATES.md` | java-api |
 
@@ -20,6 +19,8 @@
 
 | ID | Title | Waiting on | Detail |
 |----|-------|-----------|--------|
+| [0046](0046-identity-delete-role-api.md) | Identity — `DELETE /api/v1/roles/{id}` xóa mềm (chặn role đang dùng và system role), ADR 0032; không migration | Owner đọc code + `api-design-java-api.md`; rồi commit + push (chưa commit) | Built; clean verify 1849 test xanh; QA PASS 33/0/0 (+1 N/A, 0036); đua xóa/PATCH/gán mô phỏng không lệch dữ liệu; [qa-report](../docs/backlog-0046-identity-delete-role/qa-report.md) |
+| [0045](0045-identity-update-role-api.md) | Identity — `PATCH /api/v1/roles/{id}` + migration V8 cột `version`, ADR 0031 | Owner đọc code + `api-design-java-api.md`; rồi merge (đã commit `db5bfa7`, đã push) | Built; clean verify 1791 test xanh; QA PASS 131/0/0 (XRU-28 N/A, 0036); đua ghi 2–16 luồng chỉ 200/409, không mất cập nhật; [qa-report](../docs/backlog-0045-identity-update-role/qa-report.md) |
 | [0044](0044-identity-create-role-api.md) | Identity — `POST /api/v1/roles` + migration V7 chỉ mục `UPPER(code)`, ADR 0030 | Owner đọc code + `api-design-java-api.md`; rồi commit | Built; clean verify 1726 test xanh (3 lần ở 1717 + kiểm lại 1726); QA PASS 34/34 (XC-23 N/A, 0036) + QA-03 sửa và kiểm lại 37/37; đua ghi 54 vòng; mutation 31 mutant (survivor đều tương đương); [qa-report](../docs/backlog-0044-identity-create-role/qa-report.md) |
 | [0043](0043-identity-list-roles-api.md) | Identity — `GET /api/v1/roles` + migration V6 quyền `role:read`, ADR 0029 | Owner đọc code + `api-design-java-api.md`; rồi commit | Built; clean verify 1622 test ×3 xanh; QA PASS 23/23 (XR-12 N/A, 0036) + hồi quy 0038–0042; mutation 25 mutant (survivor đều tương đương); [qa-report](../docs/backlog-0043-identity-list-roles/qa-report.md) |
 | [0042](0042-identity-delete-user-api.md) | Identity — `DELETE /api/v1/users/{id}` xóa mềm + migration V5 quyền `user:delete`, ADR 0028 | Owner đọc code + `api-design-java-api.md`; rồi commit | Built; clean verify 1587 test ×3 xanh; QA PASS 38/38 + hồi quy 0038–0041 37/37; mutation 27 mutant (4 sống đều tương đương); [qa-report](../docs/backlog-0042-identity-delete-user/qa-report.md) |

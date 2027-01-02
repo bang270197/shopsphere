@@ -148,3 +148,9 @@ Chưa mở ticket; mở khi identity xong. Các mục trùng với danh sách tr
 - **`strip()` của Java cắt cả U+001C–U+001F ở hai đầu** (bị bỏ chứ không 400; giữa chuỗi vẫn chặn), giống 0044.
 - **Version trong request (`If-Match`)**: hiện khóa lạc quan chỉ bảo vệ hai request chồng nhau; thêm version từ client nếu cần chống ghi từ trạng thái cũ.
 - **File design `design-update-role.md` bị cắt cuối mục 11**; nhờ Owner bổ sung nếu có tiêu chí còn thiếu.
+
+## Ghi lại từ ticket 0046 (`DELETE /roles/{id}`, ADR 0032; làm sau)
+- **Ràng buộc cho ticket API gán/thu hồi role cho user:** phải khóa role bằng cùng `PESSIMISTIC_WRITE` (`SELECT … FOR UPDATE`) và kiểm `deleted_at IS NULL` + `is_assignable = true` trong transaction trước khi tạo `user_roles`; nếu không, đua với DELETE có thể để lại liên kết active trỏ role đã xóa. Giao thức ghi ở `coding-conventions.md` mục 10I; test đua 0046 (XRD-24) mới dùng bản mô phỏng.
+- **Thông điệp `INVALID_REQUEST`** dùng chung từ 0040 vẫn nói "có ít nhất một trường cần cập nhật", không hợp với DELETE có body; đổi là quyết định hợp đồng chung (0040–0046).
+- **`lock_timeout` 3 giây** đang là hằng số trong `RoleDeleteWriter`; cân nhắc cấu hình được khi có nhu cầu.
+- **Role đã gán cho user chưa có cách gỡ bằng API** tới khi có API thu hồi role; tới lúc đó chỉ gỡ được qua DB (ADR 0032).

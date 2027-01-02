@@ -27,6 +27,7 @@ import com.shopsphere.identity.service.AuthRegistrationService;
 import com.shopsphere.identity.service.CaptchaService;
 import com.shopsphere.identity.service.JwtTokenService;
 import com.shopsphere.identity.service.RoleCreateService;
+import com.shopsphere.identity.service.RoleDeleteService;
 import com.shopsphere.identity.service.RoleListService;
 import com.shopsphere.identity.service.RoleUpdateService;
 import com.shopsphere.identity.service.UserDeleteService;
@@ -79,6 +80,7 @@ class RoleUpdateSecurityTest {
     @MockitoBean RoleListService roleListService;
     @MockitoBean RoleCreateService roleCreateService;
     @MockitoBean RoleUpdateService roleUpdateService;
+    @MockitoBean RoleDeleteService roleDeleteService;
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
@@ -238,15 +240,15 @@ class RoleUpdateSecurityTest {
         assertError(call(HttpMethod.PATCH, ROLE, bearer(List.of("role:manage")), BODY), 409, ErrorCode.ROLE_UPDATE_CONFLICT);
     }
 
-    /** XRU-22: method khác trên /roles/{id}: 401 không token, 403 thiếu role:read, 405 + Allow: PATCH khi đủ quyền; không chạm service. */
+    /** XRU-22: method khác trên /roles/{id}: 401 không token, 403 thiếu role:read, 405 + Allow: PATCH, DELETE khi đủ quyền (DELETE đã có handler từ ticket 0046); không chạm service. */
     @Test
     void otherMethodsOnRoleAre405WithAllowPatch() throws Exception {
-        for (HttpMethod method : List.of(HttpMethod.GET, HttpMethod.POST, HttpMethod.PUT, HttpMethod.DELETE)) {
+        for (HttpMethod method : List.of(HttpMethod.GET, HttpMethod.POST, HttpMethod.PUT)) {
             assertError(call(method, ROLE, null, "{}"), 401, ErrorCode.MISSING_ACCESS_TOKEN);
             assertError(call(method, ROLE, bearer(List.of("role:manage")), "{}"), 403, ErrorCode.FORBIDDEN);
             MvcResult r = call(method, ROLE, bearer(List.of("role:read")), "{}");
             assertError(r, 405, ErrorCode.METHOD_NOT_ALLOWED);
-            assertThat(Set.of(r.getResponse().getHeader("Allow").split(",\\s*"))).containsExactlyInAnyOrder("PATCH");
+            assertThat(Set.of(r.getResponse().getHeader("Allow").split(",\\s*"))).containsExactlyInAnyOrder("PATCH", "DELETE");
         }
         verifyNoServiceCall();
     }
